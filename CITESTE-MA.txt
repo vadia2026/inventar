@@ -1,8 +1,8 @@
 INVENTAR RULMENȚI - stoc comun pentru echipă (Firebase)
-Versiunea 9.0
+Versiunea 11.0
 
 VERSIUNEA APLICAȚIEI
-- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 9.0”.
+- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 11.0”.
 - Fiecare actualizare primește numărul următor: 2.0, 3.0, 4.0 ...
 - Apasă butonul ca să verifici dacă pe site a apărut o versiune nouă. Dacă da, aplicația
   o instalează și repornește singură. Dacă nu, scrie „Ai ultima versiune.”
@@ -30,6 +30,16 @@ INVENTARIERE (numărarea periodică, raft cu raft)
 - „Termină raftul”: rezumat; pentru cele negăsite alegi să le lași așa sau să le pui 0 bucăți.
 - Bifele le văd toți colegii și rămân până apeși „Numărare nouă pe acest raft”.
 - Butonul „Adaugă” (fostul „Pornește inventarierea”) e pentru rulmenți noi în stoc.
+- „Redenumește raftul” (pe ecranul raftului): toate seriile de pe raft primesc numele nou dintr-o dată.
+  Dacă raftul nou există deja, aplicația întreabă; rulmenții care ar ajunge de două ori îi poți uni.
+
+DREPTURI PE CONT (de la versiunea 11.0)
+- Administratorii (cei din lista admin() din regulile Firebase) au toate drepturile și văd, în fereastra
+  contului, butonul „Utilizatori și drepturi”. Acolo bifează pentru fiecare coleg „Import” și „Inventariere”.
+- Cine nu are „Import” nu vede Importă; cine nu are „Inventariere” nu vede meniul Inventariere.
+  Restul (căutare, stoc, Adaugă, modificări, Istoric, export) rămâne pentru toți.
+- Serverul refuză și el importul și inventarierea fără drept, chiar dacă cineva ar umbla la aplicație.
+- Regulile Firebase sunt în fișierul trimis separat (REGULI-FIREBASE-v11.txt). Nu-l urcați pe GitHub.
 
 VERSIUNEA PC / TABLETĂ
 - Pe ecrane late (calculator, tabletă ținută orizontal) aplicația se deschide singură în

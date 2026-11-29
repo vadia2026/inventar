@@ -230,11 +230,18 @@ h1{margin:5px 0 0;font:700 40px/.95 var(--f-display);text-wrap:balance}
 .sh-empty{margin:0;padding:22px 16px;text-align:center;color:var(--muted)}
 /* ---------- Search ---------- */
 .search{display:grid;gap:7px;padding-block:8px;margin-inline:-12px;
-  grid-template-areas:"top" "fl" "st" "res" "q" "n" "act";
-  grid-template-rows:minmax(66px,auto) auto auto minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.3fr) 52px}
-.search.nokb,.search.dict{grid-template-areas:"top" "fl" "st" "res" "act";grid-template-rows:minmax(66px,auto) auto auto minmax(0,1fr) 52px}
+  grid-template-areas:"top" "af" "st" "res" "fl" "q" "n" "act";
+  grid-template-rows:minmax(66px,auto) auto auto minmax(0,1fr) auto minmax(0,1.3fr) minmax(0,1.3fr) 52px}
+.search.nokb,.search.dict{grid-template-areas:"top" "af" "st" "res" "fl" "act";grid-template-rows:minmax(66px,auto) auto auto minmax(0,1fr) auto 52px}
 .search.nokb .kbq,.search.nokb .kbn,.search.dict .kbq,.search.dict .kbn,.search.dict .mic{display:none}
-#q-filters{grid-area:fl;display:flex;flex-direction:column;gap:6px;min-width:0}
+#q-filters{grid-area:fl;display:flex;flex-direction:column;gap:6px;min-width:0;padding-top:4px;border-top:1px solid var(--line)}
+/* the filters chosen, on top, each with its ✕ */
+.qa{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+#q-active{grid-area:af;padding:0 4px}
+.qa .sg{font-weight:700}
+.qa .qa-clear{min-height:36px;padding:0 12px;font-size:14px}
+.qf-dep{flex:none;align-self:center;font:700 11px/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:0 2px 0 8px}
+.qf-dep:first-child{padding-left:0}
 .qf-row{display:flex;align-items:center;gap:6px;min-width:0}
 .qf-chips{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:1px 0}
 .qf-chips::-webkit-scrollbar{display:none}
@@ -421,6 +428,9 @@ body.is-desk{padding-left:0;padding-right:0}
 .dk-cols{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:start}
 .dk-fl{display:flex;flex-direction:column;gap:14px;position:sticky;top:0}
 .dk-fg h4{margin:0 0 8px;font:600 13px/1 var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.dk-fg h5{margin:10px 0 6px;font:700 12px/1 var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.dk-fg h4 + h5{margin-top:0}
+.dk-qa{margin:0 0 4px}
 .dk-chips{display:flex;flex-wrap:wrap;gap:6px}
 .dk-res{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;align-content:start}
 .dk-res > .eqh,.dk-res > .eqn,.dk-res > .eqs,.dk-res > .q-more{grid-column:1 / -1}
@@ -505,12 +515,31 @@ body.is-desk{padding-left:0;padding-right:0}
 .ivc-in{height:56px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:700 26px var(--f-mono);padding:0 14px;width:100%}
 .ivc-in:focus{outline:none;border-color:var(--steel);box-shadow:0 0 0 3px var(--steel-soft)}
 .iv-err{margin:0;color:var(--err);font-weight:600}
+.ivr-in{font-size:22px;text-transform:uppercase}
+#ivr .dlg-box{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto}
 /* PC: shelves on the left, the shelf on the right */
 .dkv{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:18px;min-height:0;height:100%}
 .dkv-l,.dkv-r{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:16px 4px 16px 0}
 .dkv-r{padding-right:20px}
 .dkv-head h2{margin:0;font:700 26px/1 var(--f-display)}
 @media (max-width: 1100px){ .dkv{grid-template-columns:minmax(0,1fr)} .dkv-l{max-height:40vh} }
+/* ---------- Utilizatori și drepturi ---------- */
+#rt .dlg-box{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto}
+.rt-list{display:flex;flex-direction:column}
+.rt-r{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;padding:10px 0;border-top:1px solid var(--line)}
+.rt-r:first-child{border-top:0}
+.rt-who{display:flex;flex-direction:column;min-width:0}
+.rt-who b{font-size:16px}
+.rt-who span{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.rt-sw{display:flex;gap:6px;flex-wrap:wrap}
+.rt-t{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--muted);font:600 15px/1 var(--f-body)}
+.rt-t::before{content:"";width:16px;height:16px;border-radius:4px;border:2px solid currentColor;box-sizing:border-box}
+.rt-t.on{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.rt-t.on::before{background:currentColor;box-shadow:inset 0 0 0 2px var(--ok-soft)}
+.rt-adm{font-size:14px;font-weight:600;color:var(--steel)}
+.rt-add{display:flex;gap:8px;margin-top:8px}
+.rt-add input{flex:1;min-width:0;height:46px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:500 16px var(--f-body);padding:0 12px}
+.rt-add input:focus{outline:none;border-color:var(--steel);box-shadow:0 0 0 3px var(--steel-soft)}
 /* ---------- Import dialog & toast ---------- */
 .modal{position:fixed;inset:0;z-index:30;background:var(--scrim);display:grid;place-items:end center;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .modal-box{width:100%;max-width:520px;background:var(--surface);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 40px var(--shadow)}
@@ -661,6 +690,7 @@ body.is-desk{padding-left:0;padding-right:0}
         <button type="button" class="btn" id="iv-miss">Pe raft e ceva ce nu e în listă</button>
         <button type="button" class="btn primary" id="iv-fin">Termină raftul</button>
         <button type="button" class="btn ghost" id="iv-new">Numărare nouă pe acest raft</button>
+        <button type="button" class="btn ghost" id="iv-ren">Redenumește raftul</button>
       </div>
     </div>
   </section>
@@ -793,9 +823,10 @@ body.is-desk{padding-left:0;padding-right:0}
         <span>Dictează</span>
       </button>
     </form>
-    <div class="qf" id="q-filters"></div>
+    <div class="qa" id="q-active" hidden></div>
     <p class="q-status" id="q-status"></p>
     <div class="q-res" id="q-res"></div>
+    <div class="qf" id="q-filters"></div>
     <div class="kbq" id="kb-q2"></div>
     <div class="kbn" id="kb-n2"></div>
     <div class="q-actions">
@@ -880,6 +911,7 @@ body.is-desk{padding-left:0;padding-right:0}
           <input class="dk-in" id="dk-q" type="text" spellcheck="false" placeholder="Caută: 6208, 6208-2RS SKF, R2A" aria-label="Caută în stoc">
           <button type="submit" class="btn primary">Caută</button>
         </form>
+        <div class="qa dk-qa" id="dk-qactive" hidden></div>
         <p class="q-status" id="dk-qst"></p>
         <div class="dk-cols">
           <aside class="dk-fl" id="dk-qf"></aside>
@@ -927,6 +959,7 @@ body.is-desk{padding-left:0;padding-right:0}
                 <button type="button" class="btn" id="dkv-miss">Pe raft e ceva ce nu e în listă</button>
                 <button type="button" class="btn primary" id="dkv-fin">Termină raftul</button>
                 <button type="button" class="btn ghost" id="dkv-new">Numărare nouă pe acest raft</button>
+                <button type="button" class="btn ghost" id="dkv-ren">Redenumește raftul</button>
               </div>
             </div>
           </div>
@@ -1007,6 +1040,20 @@ body.is-desk{padding-left:0;padding-right:0}
     </div>
   </div>
 </div>
+<div id="ivr" class="dlg" role="dialog" aria-modal="true" aria-labelledby="ivr-t" hidden>
+  <form class="dlg-box" id="ivr-form" autocomplete="off" novalidate>
+    <h3 id="ivr-t">Redenumește raftul</h3>
+    <p id="ivr-msg"></p>
+    <input class="ivc-in ivr-in" id="ivr-in" type="text" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Numele nou al raftului">
+    <p class="iv-err" id="ivr-err" hidden></p>
+    <div id="ivr-dup"></div>
+    <div class="dlg-act">
+      <button type="submit" class="btn primary" id="ivr-ok">Redenumește</button>
+      <button type="button" class="btn" id="ivr-sep" hidden>Lasă-le separate</button>
+      <button type="button" class="btn ghost" id="ivr-no">Renunță</button>
+    </div>
+  </form>
+</div>
 <div id="ivf" class="dlg" role="dialog" aria-modal="true" aria-labelledby="ivf-t" hidden>
   <div class="dlg-box">
     <h3 id="ivf-t">Termină raftul</h3>
@@ -1016,6 +1063,20 @@ body.is-desk{padding-left:0;padding-right:0}
       <button type="button" class="btn danger" id="ivf-zero">Le pun 0 bucăți</button>
       <button type="button" class="btn ghost" id="ivf-no">Înapoi la raft</button>
     </div>
+  </div>
+</div>
+<div id="rt" class="dlg" role="dialog" aria-modal="true" aria-labelledby="rt-t" hidden>
+  <div class="dlg-box">
+    <h3 id="rt-t">Utilizatori și drepturi</h3>
+    <p class="who">Bifează ce are voie să facă fiecare coleg. Administratorii au toate drepturile.
+      „Import” = importul din Excel, inclusiv „Înlocuiește stocul”. „Inventariere” = meniul Inventariere, cu bifele și redenumirea rafturilor.</p>
+    <div class="rt-list" id="rt-list"></div>
+    <form class="rt-add" id="rt-add" autocomplete="off" novalidate>
+      <input id="rt-email" type="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="emailul unui coleg nou" aria-label="Emailul colegului">
+      <button type="submit" class="btn">Adaugă</button>
+    </form>
+    <p class="iv-err" id="rt-err" hidden></p>
+    <div class="dlg-act"><button type="button" class="btn ghost" id="rt-no">Închide</button></div>
   </div>
 </div>
 <div id="imp" class="modal" role="dialog" aria-modal="true" aria-labelledby="imp-t" hidden>
@@ -1048,6 +1109,7 @@ body.is-desk{padding-left:0;padding-right:0}
     <div class="dlg-act" id="ac-main">
       <button type="button" class="btn" id="ac-name">Schimbă numele</button>
       <button type="button" class="btn" id="ac-pass">Schimbă parola</button>
+      <button type="button" class="btn" id="ac-rights" hidden>Utilizatori și drepturi</button>
       <button type="button" class="btn danger" id="ac-out">Ieși din cont</button>
       <button type="button" class="btn ver" id="ac-ver">Versiunea</button>
       <p class="who ac-vmsg" id="ac-vmsg" hidden></p>
@@ -1315,6 +1377,20 @@ function firebaseAdapter(){
       const s = await fs.getCountFromServer(fs.query(fs.collection(db, 'istoric'), fs.where('t', '>=', from), fs.where('t', '<', to)));
       return s.data().count;
     },
+    // rights: drepturi/{email} = {import, inv}; set by an administrator. Errors go to onErr (old rules: permission-denied)
+    watchRights(email, cb, onErr){
+      return fs.onSnapshot(fs.doc(db, 'drepturi', email), s => cb(s.exists() ? s.data() : null), onErr);
+    },
+    async listRights(){
+      const s = await fs.getDocs(fs.collection(db, 'drepturi'));
+      return s.docs.map(d => Object.assign({email:d.id}, d.data()));
+    },
+    async setRights(email, v){ await fs.setDoc(fs.doc(db, 'drepturi', email), v, {merge:true}); },
+    // only administrators may read admin/acces (the document need not exist)
+    async adminProbe(){
+      try{ await fs.getDocFromServer(fs.doc(db, 'admin', 'acces')); return true; }
+      catch(e){ if(e && e.code === 'permission-denied') return false; throw e; }
+    },
     async histFirst(){
       const s = await fs.getDocs(fs.query(fs.collection(db, 'istoric'), fs.orderBy('t', 'asc'), fs.limit(1)));
       if(s.metadata.fromCache) throw Object.assign(new Error('offline'), {offline:true});
@@ -1349,7 +1425,7 @@ function send(ops, undo){
   FB.commit(ops).then(done, err => {
     done();
     if(undo) undo();
-    toast(err && err.code === 'permission-denied' ? 'Modificarea a fost respinsă: contul tău nu are drept de scriere în stoc.' : 'Modificarea nu a putut fi salvată. Încearcă din nou.', 'err');
+    toast(err && err.code === 'permission-denied' ? 'Modificarea a fost respinsă: contul tău nu are acest drept. Cere-l unui administrator.' : 'Modificarea nu a putut fi salvată. Încearcă din nou.', 'err');
   });
 }
 function putRow(id, data, meta){
@@ -1398,7 +1474,7 @@ function importRows(list, replace, note, adds){
   if(replace) sortedRows().forEach(r => {
     docsMap[r.id] = Object.assign({}, docsMap[r.id], {del:true});
     ops.push({col:'rulmenti', id:r.id, data:Object.assign({del:true}, stamp()), merge:true});
-    ops.push(hist('del', r.id, r, ROW_F.filter(k => r[k]).map(k => ({f:k, o:r[k], n:''})), 'stoc înlocuit la import'));
+    ops.push(hist('repl', r.id, r, ROW_F.filter(k => r[k]).map(k => ({f:k, o:r[k], n:''})), 'stoc înlocuit la import'));
   });
   list.forEach(({id, row}, i) => {
     const r = {}; ROW_F.forEach(k => { r[k] = String(row[k] == null ? '' : row[k]); });
@@ -1412,7 +1488,7 @@ function importRows(list, replace, note, adds){
     const before = parseInt(old.buc, 10) || 0, after = before + a.n;
     docsMap[a.id] = Object.assign({}, old, {buc:String(after)});
     ops.push({col:'rulmenti', id:a.id, data:Object.assign({n:FB.inc(a.n)}, stamp()), merge:true});
-    ops.push(hist('qty', a.id, old, [{f:'buc', o:String(before), n:String(after)}], '+' + a.n + ' buc · ' + note));
+    ops.push(hist('impadd', a.id, old, [{f:'buc', o:String(before), n:String(after)}], '+' + a.n + ' buc · ' + note));
   });
   invalidate(); onData();
   for(let i = 0; i < ops.length; i += 400) send(ops.slice(i, i + 400));
@@ -1969,16 +2045,42 @@ function searchIndex(){
   const rows = sortedRows();
   if(qIndex && qIndex.rows === rows) return qIndex;
   const items = rows.map(r => ({r, k:qKeys(r)}));
-  const bc = new Map(), lc = new Map();
+  const bc = new Map(), spell = new Map();
   rows.forEach(r => {
-    const b = normSame(r.brand), l = normSame(r.loc);
+    const b = normSame(r.brand), l = sameKey(r.loc);
     if(b) bc.set(b, (bc.get(b) || 0) + 1);
-    if(l) lc.set(l, (lc.get(l) || 0) + 1);
+    if(l){ const v = normSame(r.loc), m = spell.get(l) || new Map(); m.set(v, (m.get(v) || 0) + 1); spell.set(l, m); }
   });
-  qIndex = {rows, items,
+  const locLab = new Map([...spell].map(([k, m]) => [k, [...m].sort((a, b) => b[1] - a[1])[0][0]]));
+  qIndex = {rows, items, locLab,
     brands:[...bc.keys()].sort((a, b) => bc.get(b) - bc.get(a) || coll.compare(a, b)),
-    locs:[...lc.keys()].sort(coll.compare)};
+    locs:[...locLab.keys()].sort((a, b) => locCmp(locLab.get(a), locLab.get(b)))};
   return qIndex;
+}
+// shelves: the depot is the first word of the place (CAPUS, PLOIESTI); inside a depot, natural order (R2, R7, R10)
+const locDepot = loc => up(loc).trim().split(/[\s_\-.\/]+/)[0] || '';
+function locShort(loc){ const d = locDepot(loc), u = up(loc).trim(); return u.slice(d.length).replace(/^[\s_\-.\/]+/, '') || u; }
+function locCmp(a, b){
+  const da = locDepot(a), db = locDepot(b);
+  return (da === '') - (db === '') || coll.compare(da, db) || coll.compare(sameKey(locShort(a)), sameKey(locShort(b))) || coll.compare(a, b);
+}
+const locLabel = k => searchIndex().locLab.get(k) || k;
+// the filters chosen, shown on top: brand names and full shelf names, each one removes itself
+function activeFiltersHtml(){
+  const b = [...S.q.brands].map(v => ({f:'b', v, l:v})), l = [...S.q.locs].map(v => ({f:'l', v, l:locLabel(v)}));
+  const all = b.concat(l);
+  return all.map(x => `<button type="button" class="sg on" data-f="${x.f}" data-v="${esc(x.v)}" aria-label="Scoate filtrul ${esc(x.l)}">${esc(x.l)} ✕</button>`).join('') +
+    (all.length > 1 ? '<button type="button" class="btn ghost qa-clear" data-clear="1">Șterge filtrele</button>' : '');
+}
+// shelf chips with the depot written before each group
+function locChipsHtml(list, set, chip){
+  let dep = null, html = '';
+  list.forEach(k => {
+    const lab = locLabel(k), d = locDepot(lab);
+    if(d !== dep){ dep = d; html += `<span class="qf-dep">${esc(d || 'fără loc')}</span>`; }
+    html += chip('l', k, set.has(k), locShort(lab));
+  });
+  return html;
 }
 function parseQuery(raw){ return normalize(FIELDS[0], raw).split(/\s+/).map(compact).filter(Boolean); }
 // how one word matches one row: 2 exact, 1 partial, 0 not at all
@@ -2030,15 +2132,15 @@ function runSearch(){
     const score = rowScore(toks, k);
     if(score >= 0) hits.push({r, score});
   }
-  const inB = h => !fb.size || fb.has(normSame(h.r.brand)), inL = h => !fl.size || fl.has(normSame(h.r.loc));
+  const inB = h => !fb.size || fb.has(normSame(h.r.brand)), inL = h => !fl.size || fl.has(sameKey(h.r.loc));
   // the quick filters offer only the brands and locations found by this search
   const bc = new Map(), lc = new Map();
   hits.forEach(h => {
-    const b = normSame(h.r.brand), l = normSame(h.r.loc);
+    const b = normSame(h.r.brand), l = sameKey(h.r.loc);
     if(b && inL(h)) bc.set(b, (bc.get(b) || 0) + 1);
     if(l && inB(h)) lc.set(l, (lc.get(l) || 0) + 1);
   });
-  S.q.facets = {brands:[...bc.keys()].sort((a, b) => bc.get(b) - bc.get(a) || coll.compare(a, b)), locs:[...lc.keys()].sort(coll.compare)};
+  S.q.facets = {brands:[...bc.keys()].sort((a, b) => bc.get(b) - bc.get(a) || coll.compare(a, b)), locs:[...lc.keys()].sort((a, b) => locCmp(locLabel(a), locLabel(b)))};
   return groupRows(hits.filter(h => inB(h) && inL(h)));
 }
 
@@ -2121,16 +2223,17 @@ function groupHtml(g){
     '</div>';
 }
 function renderFilters(){
-  const box = $('#q-filters');
-  if(S.q.eq){ box.hidden = true; return; }
+  const box = $('#q-filters'), act = $('#q-active');
+  if(S.q.eq){ box.hidden = true; act.hidden = true; return; }
   const idx = searchIndex(), fc = S.q.facets || {brands:idx.brands, locs:idx.locs};
-  const chip = (f, v, on) => `<button type="button" class="sg${on ? ' on' : ''}" data-f="${f}" data-v="${esc(v)}">${esc(v)}</button>`;
-  const row = (label, f, list, set) => {
-    const all = list.concat([...set].filter(v => list.indexOf(v) < 0));
-    return all.length ? `<div class="qf-row"><span class="qf-l">${label}</span><div class="qf-chips">${all.map(v => chip(f, v, set.has(v))).join('')}</div></div>` : '';
-  };
-  const html = row('Brand', 'b', fc.brands, S.q.brands) + row('Loc', 'l', fc.locs, S.q.locs);
+  const chip = (f, v, on, lab) => `<button type="button" class="sg${on ? ' on' : ''}" data-f="${f}" data-v="${esc(v)}">${esc(lab || v)}</button>`;
+  const brands = fc.brands.concat([...S.q.brands].filter(v => fc.brands.indexOf(v) < 0));
+  const locs = fc.locs.concat([...S.q.locs].filter(v => fc.locs.indexOf(v) < 0));
+  const row = (label, inner) => inner ? `<div class="qf-row"><span class="qf-l">${label}</span><div class="qf-chips">${inner}</div></div>` : '';
+  const html = row('Brand', brands.map(v => chip('b', v, S.q.brands.has(v))).join('')) + row('Raft', locChipsHtml(locs, S.q.locs, chip));
   box.innerHTML = html; box.hidden = !html;
+  const ah = activeFiltersHtml();
+  act.innerHTML = ah; act.hidden = !ah;
 }
 function renderSearch(){ if(D.on){ dkRenderSearch(); return; } renderResults(); renderFilters(); }
 function renderResults(box, st){
@@ -2285,6 +2388,7 @@ function exportXlsx(){
 /* ---------- Excel import (restore a backup or bring rows from another phone) ---------- */
 let pendingImport = null, repArm = false;
 function readImport(file){
+  if(!can('import')){ noRight('import'); return; }
   const fr = new FileReader();
   fr.onload = () => {
     try{
@@ -2441,12 +2545,15 @@ function bind(){
   $('#q-go').addEventListener('click', searchGo);
   $('#q-kb').addEventListener('click', () => { qinp.blur(); setQKb(!S.q.kb); });
   $('#q-back').addEventListener('click', () => { qinp.blur(); go('home'); });
-  $('#q-filters').addEventListener('click', e => {
+  const onFilter = e => {
+    if(e.target.closest('[data-clear]')){ S.q.brands.clear(); S.q.locs.clear(); S.q.eq = ''; renderSearch(); return; }
     const b = e.target.closest('.sg[data-f]'); if(!b) return;
     const set = b.dataset.f === 'b' ? S.q.brands : S.q.locs, v = b.dataset.v;
     if(set.has(v)) set.delete(v); else set.add(v);
     S.q.eq = ''; renderFilters(); renderSearch();
-  });
+  };
+  $('#q-filters').addEventListener('click', onFilter);
+  $('#q-active').addEventListener('click', onFilter);
   $('#q-res').addEventListener('click', e => {
     if(e.target.closest('.eq-x')){ S.q.eq = ''; renderSearch(); return; }
     const b = e.target.closest('.rl[data-id]'); if(!b) return;
@@ -2465,7 +2572,7 @@ function bind(){
   $('#hm-export').addEventListener('click', exportXlsx);
   $('#hm-unhide').addEventListener('click', () => { hiddenChips = {}; lsSet(LS_HID, null); renderHome(); toast('Am reafișat toate chenarele ascunse.'); });
   $('#hm-discard').addEventListener('click', () => { S.draft = null; lsSet(LS_DRAFT, null); renderHome(); toast('Am renunțat la rândul început.'); });
-  $('#hm-import').addEventListener('click', () => $('#imp-file').click());
+  $('#hm-import').addEventListener('click', () => { if(!can('import')){ noRight('import'); return; } $('#imp-file').click(); });
   $('#imp-file').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if(f) readImport(f); e.target.value = ''; });
   $('#imp-add').addEventListener('click', () => applyImport(false));
   $('#imp-sum').addEventListener('click', () => applyImport(false, 'sum'));
@@ -2628,8 +2735,8 @@ async function startCloud(){
   catch(e){ showLogin('fail', 'Nu pot porni legătura cu stocul comun. La prima deschidere, aplicația are nevoie de internet.'); return; }
   FB.onAuth(user => {
     C.user = user;
-    if(!user){ stopRows(); docsMap = {}; invalidate(); showLogin('login'); return; }
-    startRows();
+    if(!user){ stopRows(); stopRights(); docsMap = {}; invalidate(); showLogin('login'); return; }
+    startRows(); startRights();
     if(!user.displayName) showLogin('name'); else enterApp();
   });
 }
@@ -2678,7 +2785,7 @@ async function acOut(){
 
 /* ---------- app version: shown in the account window; a tap checks the site for a newer one and restarts into it ---------- */
 // keep the same number in sw.js (const VERSION); every update goes up by one: 1.0, 2.0, 3.0 ...
-const APP_VER = '9.0', LS_VER = 'app_ver_from';
+const APP_VER = '11.0', LS_VER = 'app_ver_from';
 let verBusy = false;
 const verNum = v => parseFloat(v) || 0;
 function verMsg(msg){ const e = $('#ac-vmsg'); e.hidden = !msg; e.textContent = msg || ''; }
@@ -2750,7 +2857,8 @@ function migrate(){
 
 /* ---------- history ---------- */
 const ACT = {add:['Adăugat', 'k-add'], edit:['Modificat', 'k-edit'], qty:['Bucăți', 'k-qty'], del:['Șters', 'k-del'],
-  merge:['Unit', 'k-merge'], import:['Import', 'k-import'], restore:['Restaurat', 'k-restore']};
+  merge:['Unit', 'k-merge'], import:['Import', 'k-import'], restore:['Restaurat', 'k-restore'], raft:['Raft redenumit', 'k-edit'],
+  impadd:['Import', 'k-import'], repl:['Șters la înlocuire', 'k-del']};
 const FLABEL = {seria:'Seria', brand:'Brand', buc:'Bucăți', loc:'Localizare', obs:'Observații'};
 const HS = {range:'azi', seria:'', items:[], last:null, more:false, users:new Set(), loading:false, err:'', cache:false};
 function dayStart(back){ const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - back); return d.getTime(); }
@@ -2868,7 +2976,7 @@ function renderHist(){
     if(d !== day){ day = d; html += `<p class="hs-day">${esc(d)}</p>`; }
     const [al, ak] = ACT[x.act] || [x.act || '–', 'k-edit'];
     const row = x.rid ? docsMap[x.rid] : null, canRestore = !!(row && row.del), canOpen = !!(row && !row.del);
-    const tag = canOpen || canRestore ? 'button' : 'div', del = x.act === 'del';
+    const tag = canOpen || canRestore ? 'button' : 'div', del = x.act === 'del' || x.act === 'repl';
     html += `<${tag}${tag === 'button' ? ' type="button"' : ''} class="he" data-rid="${esc(x.rid || '')}">` +
       `<span class="he-h"><span class="he-a ${ak}">${esc(al)}</span><span class="he-u">${esc(x.nm || x.em || '')}</span><span class="he-t">${hTime(x.t)}</span></span>` +
       (x.seria || x.brand || x.loc ? `<span class="he-r"><b>${esc(x.seria || '–')}</b>${x.brand ? ' · ' + esc(x.brand) : ''}${x.loc ? ' · ' + esc(x.loc) : ''}</span>` : '') +
@@ -3099,12 +3207,21 @@ function dkRenderSearch(){
   const box = $('#dk-qf');
   if(S.q.eq){ box.innerHTML = ''; return; }
   const idx = searchIndex(), fc = S.q.facets || {brands:idx.brands, locs:idx.locs};
-  const grp = (label, f, list, set) => {
-    const all = list.concat([...set].filter(v => list.indexOf(v) < 0));
-    return all.length ? `<div class="dk-fg"><h4>${label}</h4><div class="dk-chips">` +
-      all.map(v => `<button type="button" class="sg${set.has(v) ? ' on' : ''}" data-f="${f}" data-v="${esc(v)}">${esc(v)}</button>`).join('') + '</div></div>' : '';
-  };
-  box.innerHTML = grp('Brand', 'b', fc.brands, S.q.brands) + grp('Loc', 'l', fc.locs, S.q.locs);
+  const chip = (f, v, on, lab) => `<button type="button" class="sg${on ? ' on' : ''}" data-f="${f}" data-v="${esc(v)}">${esc(lab || v)}</button>`;
+  const brands = fc.brands.concat([...S.q.brands].filter(v => fc.brands.indexOf(v) < 0));
+  const locs = fc.locs.concat([...S.q.locs].filter(v => fc.locs.indexOf(v) < 0));
+  // shelves: one group per depot, in natural order
+  let lh = '', dep = null;
+  locs.forEach(k => {
+    const lab = locLabel(k), d = locDepot(lab);
+    if(d !== dep){ lh += (dep === null ? '' : '</div>') + `<h5>${esc(d || 'fără loc')}</h5><div class="dk-chips">`; dep = d; }
+    lh += chip('l', k, S.q.locs.has(k), locShort(lab));
+  });
+  if(dep !== null) lh += '</div>';
+  box.innerHTML = (brands.length ? `<div class="dk-fg"><h4>Brand</h4><div class="dk-chips">${brands.map(v => chip('b', v, S.q.brands.has(v))).join('')}</div></div>` : '') +
+    (locs.length ? `<div class="dk-fg"><h4>Raft</h4>${lh}</div>` : '');
+  const ah = activeFiltersHtml(), act = $('#dk-qactive');
+  act.innerHTML = ah; act.hidden = !ah;
 }
 
 // inventory: one row form
@@ -3192,7 +3309,7 @@ function dkRenderHist(){
   if(!list.length){ body.innerHTML = `<tr><td colspan="9" class="sh-empty">${HS.loading ? 'Se încarcă…' : 'Nicio modificare ' + (HS.seria ? 'pentru această serie.' : 'în perioada aleasă.')}</td></tr>`; return; }
   body.innerHTML = list.map(x => {
     const [al, ak] = ACT[x.act] || [x.act || '–', 'k-edit'];
-    const row = x.rid ? docsMap[x.rid] : null, clk = !!row, del = x.act === 'del';
+    const row = x.rid ? docsMap[x.rid] : null, clk = !!row, del = x.act === 'del' || x.act === 'repl';
     const ch = (x.ch || []).map(c => `${esc(FLABEL[c.f] || c.f)}: ` + (del ? `<b>${esc(c.o)}</b>` : (c.o ? `<s>${esc(c.o)}</s> → ` : '') + `<b>${c.n ? esc(c.n) : '(gol)'}</b>`)).join('<br>');
     return `<tr${clk ? ` data-rid="${esc(x.rid)}" class="clk${x.rid === D.sel ? ' sel' : ''}"` : ''}><td class="mut">${hDate(x.t)}</td><td class="mut">${hTime(x.t)}</td><td>${esc(x.nm || x.em || '')}</td>` +
       `<td><span class="he-a ${ak}">${esc(al)}</span></td><td class="b">${esc(x.seria || '')}</td><td>${esc(x.brand || '')}</td><td class="mono">${esc(x.loc || '')}</td>` +
@@ -3249,7 +3366,7 @@ function bindDesk(){
   window.addEventListener('resize', () => { if(!D.on && S.screen === 'home') $('#hm-view').hidden = window.innerWidth < 600; });
   document.querySelector('.dk-nav').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if(b) dkShow(b.dataset.v); });
   $('#dk-exp').addEventListener('click', exportXlsx);
-  $('#dk-imp').addEventListener('click', () => $('#imp-file').click());
+  $('#dk-imp').addEventListener('click', () => { if(!can('import')){ noRight('import'); return; } $('#imp-file').click(); });
   $('#dk-acct').addEventListener('click', openAcct);
   // table
   $('#dk-tq').addEventListener('input', dkRenderTable);
@@ -3263,12 +3380,15 @@ function bindDesk(){
   // search
   $('#dk-q').addEventListener('input', () => { qinp.value = up($('#dk-q').value); S.q.eq = ''; renderSearch(); });
   $('#dk-qform').addEventListener('submit', e => { e.preventDefault(); qinp.value = up($('#dk-q').value); searchGo(); $('#dk-q').value = qinp.value; });
-  $('#dk-qf').addEventListener('click', e => {
+  const dkFilter = e => {
+    if(e.target.closest('[data-clear]')){ S.q.brands.clear(); S.q.locs.clear(); S.q.eq = ''; renderSearch(); return; }
     const b = e.target.closest('.sg[data-f]'); if(!b) return;
     const set = b.dataset.f === 'b' ? S.q.brands : S.q.locs, v = b.dataset.v;
     if(set.has(v)) set.delete(v); else set.add(v);
     S.q.eq = ''; renderSearch();
-  });
+  };
+  $('#dk-qf').addEventListener('click', dkFilter);
+  $('#dk-qactive').addEventListener('click', dkFilter);
   $('#dk-qres').addEventListener('click', e => {
     if(e.target.closest('.eq-x')){ S.q.eq = ''; renderSearch(); return; }
     const b = e.target.closest('.rl[data-id]'); if(b) dkOpenPanel(b.dataset.id);
@@ -3360,7 +3480,6 @@ function bindDesk(){
 // A tick lives on the row: vt (when), vn / ve (who), vq (pieces counted), vb (pieces in stock before, when they differed).
 const IV = {depot:null, shelf:'', q:'', back:false, ask:'', fin:null};
 const LS_IVDEP = 'inv_depot';
-const ivDepotOf = loc => up(loc).trim().split(/[\s_\-.\/]+/)[0] || '';
 const ivChecked = r => !!r.vt;
 const ivKey = loc => sameKey(loc) || '-';   // '-' = rows without a place
 const ivFixed = r => !!r.vt && r.vb !== '' && r.vb !== r.vq;
@@ -3374,9 +3493,8 @@ function ivShelves(){
   });
   m.forEach(sh => {
     sh.name = [...sh.names].sort((a, b) => b[1] - a[1])[0][0] || '';
-    sh.depot = sh.name ? ivDepotOf(sh.name) : '';
-    const rest = up(sh.name).trim().slice(sh.depot.length).replace(/^[\s_\-.\/]+/, '');
-    sh.label = sh.name ? (rest || sh.name) : 'Fără locație';
+    sh.depot = sh.name ? locDepot(sh.name) : '';
+    sh.label = sh.name ? locShort(sh.name) : 'Fără locație';
     sh.done = sh.rows.filter(ivChecked).length;
   });
   return m;
@@ -3388,7 +3506,7 @@ function ivEls(){
     title:$(D.on ? '#dkv-title' : '#iv-title'), pick:D.on ? null : $('#iv-pick'), hint:D.on ? $('#dkv-hint') : null,
     newb:$('#' + p + '-new')};
 }
-function openInv(){ IV.shelf = ''; IV.q = ''; if(D.on) dkShow('nv'); else go('inv'); }
+function openInv(){ if(!can('inv')){ noRight('inv'); return; } IV.shelf = ''; IV.q = ''; if(D.on) dkShow('nv'); else go('inv'); }
 function renderInv(){
   const E = ivEls(), all = ivShelves();
   const depots = [...new Set([...all.values()].map(x => x.depot))].sort((a, b) => (a === '') - (b === '') || coll.compare(a, b));
@@ -3549,6 +3667,98 @@ function ivNewCount(){
   confirmDlg('Numărare nouă pe ' + (sh.name || 'fără locație') + '?', `Șterg bifele de pe acest raft (${fmt(sh.done)} ${sh.done === 1 ? 'serie numărată' : 'serii numărate'}). Bucățile din stoc rămân cum sunt.`,
     'Șterge bifele', () => setChecks(sh.rows.filter(ivChecked).map(r => ({id:r.id, vt:false}))));
 }
+/* rename a shelf: every row on it (any spelling of the place) gets the new name at once */
+const IVR = {step:'', name:'', target:null, pairs:[]};
+function ivrErr(t){ const e = $('#ivr-err'); e.textContent = t || ''; e.hidden = !t; }
+function ivRename(){
+  const sh = ivShelf(); if(!sh) return;
+  Object.assign(IVR, {step:'name', name:'', target:null, pairs:[]});
+  $('#ivr-msg').innerHTML = `Raftul <b>${esc(sh.name || 'fără locație')}</b> are ${fmt(sh.rows.length)} ${sh.rows.length === 1 ? 'serie' : 'serii'}. ` +
+    'Scrie numele nou: toate primesc noul nume dintr-o dată.';
+  const el = $('#ivr-in'); el.value = sh.name; el.hidden = false;
+  $('#ivr-dup').innerHTML = ''; ivrErr('');
+  $('#ivr-ok').textContent = 'Redenumește'; $('#ivr-sep').hidden = true;
+  $('#ivr').hidden = false;
+  setTimeout(() => { el.focus(); el.select(); }, 30);
+}
+function ivRenameNext(){
+  const sh = ivShelf(); if(!sh){ $('#ivr').hidden = true; return; }
+  if(IVR.step === 'name'){
+    const name = normalize(FIELDS[3], $('#ivr-in').value).trim();
+    if(!name){ ivrErr('Scrie numele nou al raftului.'); return; }
+    if(sh.rows.every(r => r.loc === name)){ ivrErr('Raftul are deja exact acest nume.'); return; }
+    IVR.name = name; ivrErr('');
+    const t = ivShelves().get(ivKey(name));
+    if(t && t.key !== sh.key){
+      IVR.target = t; IVR.step = 'join';
+      $('#ivr-in').hidden = true;
+      $('#ivr-msg').innerHTML = `Raftul <b>${esc(t.name)}</b> există deja, cu ${fmt(t.rows.length)} ${t.rows.length === 1 ? 'serie' : 'serii'}. ` +
+        `Pun cele ${fmt(sh.rows.length)} de pe <b>${esc(sh.name || 'fără locație')}</b> împreună cu ele?`;
+      $('#ivr-ok').textContent = 'Pune-le împreună';
+      return;
+    }
+    ivRenameGo(false); return;
+  }
+  if(IVR.step === 'join'){
+    const pairs = [];
+    sh.rows.forEach(r => {
+      const d = IVR.target.rows.find(x => sameKey(x.seria) === sameKey(r.seria) && sameKey(x.brand) === sameKey(r.brand));
+      if(d) pairs.push({src:r, dst:d});
+    });
+    if(pairs.length){
+      IVR.pairs = pairs; IVR.step = 'dup';
+      $('#ivr-msg').innerHTML = `${pairs.length === 1 ? 'Un rulment ar ajunge' : fmt(pairs.length) + ' rulmenți ar ajunge'} de două ori pe <b>${esc(IVR.target.name)}</b>:`;
+      $('#ivr-dup').innerHTML = '<div class="ivm-list">' + pairs.map(({src, dst}) =>
+        `<div class="ivm-r"><span><b>${esc(src.seria || '–')}</b> ${esc(src.brand || 'fără brand')} · ${esc(src.buc || '0')} buc de aici + ${esc(dst.buc || '0')} buc pe ${esc(IVR.target.name)}</span></div>`).join('') +
+        '</div><p class="who">„Unește-le” pune fiecare rulment pe un singur rând, cu bucățile adunate. „Lasă-le separate” păstrează două rânduri.</p>';
+      $('#ivr-ok').textContent = 'Unește-le'; $('#ivr-sep').hidden = false;
+      return;
+    }
+    ivRenameGo(false); return;
+  }
+  if(IVR.step === 'dup') ivRenameGo(true);
+}
+function ivRenameGo(merge){
+  const sh = ivShelf(); $('#ivr').hidden = true; if(!sh) return;
+  const done = renameShelf(sh.rows, IVR.name, merge ? IVR.pairs : []);
+  IV.shelf = ivKey(IVR.name); IV.q = ''; ivEls().q.value = '';
+  renderInv();
+  toast(`Raftul se numește acum ${IVR.name}: ${fmt(done.moved)} ${done.moved === 1 ? 'serie mutată' : 'serii mutate'}` +
+    (done.joined ? `, ${fmt(done.joined)} ${done.joined === 1 ? 'unită' : 'unite'} cu rândurile existente.` : '.'));
+}
+// one batch: new place on every row, and the rows that were joined into a row already on that place
+function renameShelf(rows, loc, merges){
+  const ops = [], prev = {}, gone = new Set();
+  const keep = id => { if(!(id in prev)) prev[id] = Object.assign({}, docsMap[id]); };
+  merges.forEach(({src, dst}) => {
+    const ia = src.id, ib = dst.id, a = docsMap[ia], b = docsMap[ib];
+    if(!a || !b || a.del || b.del || ia === ib) return;
+    keep(ia); keep(ib); gone.add(ia);
+    const n = parseInt(a.buc, 10) || 0, before = parseInt(b.buc, 10) || 0;
+    if(n){
+      docsMap[ib] = Object.assign({}, b, {buc:String(before + n)});
+      ops.push({col:'rulmenti', id:ib, data:Object.assign({n:FB.inc(n)}, stamp()), merge:true});
+      ops.push(hist('raft', ib, b, [{f:'buc', o:String(before), n:String(before + n)}], `raft redenumit: unit cu rândul de pe ${a.loc || 'fără locație'}`));
+    }
+    docsMap[ia] = Object.assign({}, a, {del:true});
+    ops.push({col:'rulmenti', id:ia, data:Object.assign({del:true}, stamp()), merge:true});
+    ops.push(hist('del', ia, a, ROW_F.filter(k => a[k]).map(k => ({f:k, o:a[k], n:''})), `raft redenumit: unit în rândul de pe ${loc}`));
+  });
+  let moved = 0;
+  rows.forEach(r => {
+    const old = docsMap[r.id]; if(!old || old.del || gone.has(r.id) || old.loc === loc) return;
+    keep(r.id); moved++;
+    docsMap[r.id] = Object.assign({}, old, {loc});
+    ops.push({col:'rulmenti', id:r.id, data:Object.assign({loc}, stamp()), merge:true});
+    ops.push(hist('raft', r.id, old, [{f:'loc', o:old.loc || '', n:loc}], 'raft redenumit'));
+  });
+  if(ops.length){
+    invalidate(); onData();
+    const undo = () => { Object.keys(prev).forEach(id => { docsMap[id] = prev[id]; }); invalidate(); onData(); };
+    for(let i = 0; i < ops.length; i += 450) send(ops.slice(i, i + 450), i === 0 ? undo : null);
+  }
+  return {moved, joined:gone.size};
+}
 function bindInv(){
   const onTabs = e => { const b = e.target.closest('[data-dep]'); if(!b) return; IV.depot = b.dataset.dep; lsSet(LS_IVDEP, IV.depot); IV.shelf = ''; renderInv(); };
   const onGrid = e => { const b = e.target.closest('[data-sh]'); if(!b) return; IV.shelf = b.dataset.sh; IV.q = ''; ivEls().q.value = ''; renderInv(); if(D.on) $('#dkv-q').focus(); else $('#scr-inv').scrollTop = 0; };
@@ -3563,6 +3773,7 @@ function bindInv(){
     $('#' + p + '-miss').addEventListener('click', ivMissing);
     $('#' + p + '-fin').addEventListener('click', ivFinish);
     $('#' + p + '-new').addEventListener('click', ivNewCount);
+    $('#' + p + '-ren').addEventListener('click', ivRename);
   });
   $('#iv-back').addEventListener('click', () => { if(IV.shelf){ IV.shelf = ''; IV.q = ''; renderInv(); } else go('home'); });
   $('#hm-inv').addEventListener('click', openInv);
@@ -3573,9 +3784,105 @@ function bindInv(){
   $('#ivm-res').addEventListener('click', e => { const b = e.target.closest('[data-mv]'); if(b) ivMove(b.dataset.mv); });
   $('#ivm-add').addEventListener('click', ivAddNew);
   $('#ivm-no').addEventListener('click', () => { $('#ivm').hidden = true; });
+  $('#ivr-form').addEventListener('submit', e => { e.preventDefault(); ivRenameNext(); });
+  $('#ivr-sep').addEventListener('click', () => ivRenameGo(false));
+  $('#ivr-no').addEventListener('click', () => { $('#ivr').hidden = true; });
   $('#ivf-keep').addEventListener('click', () => ivFinishDone(false));
   $('#ivf-zero').addEventListener('click', () => ivFinishDone(true));
   $('#ivf-no').addEventListener('click', () => { $('#ivf').hidden = true; IV.fin = null; });
+}
+/* ---------- rights per account ---------- */
+// RT.mode: 'open' = old rules, nothing enforced (everyone may do everything, as before); 'on' = rights apply
+const RT = {mode:'open', admin:false, import:false, inv:false, unsub:null, list:[]};
+const LS_ADM = 'is_admin';
+const lowEm = e => String(e || '').trim().toLowerCase();
+const can = d => RT.mode === 'open' || RT.admin || !!RT[d];
+function startRights(){
+  stopRights();
+  const em = lowEm(me().em);
+  RT.admin = lsGet(LS_ADM) === em;   // last known, until the server answers
+  RT.unsub = FB.watchRights(em, v => {
+    RT.mode = 'on'; RT.import = !!(v && v.import); RT.inv = !!(v && v.inv);
+    applyRights();
+  }, err => {
+    // old rules: the rights cannot be read, so nothing is enforced yet
+    if(err && err.code === 'permission-denied'){ RT.mode = 'open'; applyRights(); }
+  });
+  FB.adminProbe().then(a => {
+    RT.admin = a; lsSet(LS_ADM, a ? em : null); applyRights();
+    if(a) FB.setRights(em, {admin:true, nm:me().nm || em}).catch(() => {});
+  }, () => {});
+  applyRights();
+}
+function stopRights(){
+  if(RT.unsub){ try{ RT.unsub(); }catch(e){} RT.unsub = null; }
+  Object.assign(RT, {mode:'open', admin:false, import:false, inv:false});
+}
+function applyRights(){
+  const imp = can('import'), inv = can('inv');
+  const set = (sel, show) => { const e = $(sel); if(e) e.hidden = !show; };
+  set('#hm-import', imp); set('#dk-imp', imp);
+  set('#hm-inv', inv); set(".dk-nav [data-v='nv']", inv);
+  set('#ac-rights', RT.admin && RT.mode === 'on');
+  if(!inv){
+    if(S.screen === 'inv') go('home');
+    if(D.on && D.view === 'nv') dkShow('stoc');
+    ['#ivc', '#ivm', '#ivf', '#ivr'].forEach(x => { const e = $(x); if(e) e.hidden = true; });
+  }
+  if(!imp){ const e = $('#imp'); if(e && !e.hidden){ e.hidden = true; pendingImport = null; } }
+}
+function noRight(d){ toast(d === 'inv' ? 'Contul tău nu are acces la Inventariere. Cere-l unui administrator.' : 'Contul tău nu are drept de import. Cere-l unui administrator.', 'err'); }
+// the rights screen: colleagues known from the rights list and from the stock and history, plus any added by email
+async function openRights(){
+  if(!RT.admin) return;
+  $('#acct').hidden = true;
+  $('#rt-list').innerHTML = '<p class="who">Se încarcă…</p>'; rtErr('');
+  $('#rt').hidden = false;
+  try{ RT.list = await FB.listRights(); }
+  catch(e){ RT.list = []; rtErr('Nu pot citi drepturile. Verifică internetul și regulile din Firebase.'); }
+  renderRights();
+}
+function rtErr(t){ const e = $('#rt-err'); e.textContent = t || ''; e.hidden = !t; }
+function renderRights(){
+  // the name each colleague used most recently
+  const names = new Map(), add = (em, nm) => { em = lowEm(em); if(!em) return; if(nm && lowEm(nm) !== em) names.set(em, nm); else if(!names.has(em)) names.set(em, ''); };
+  (HS.items || []).slice().sort((x, y) => (x.t || 0) - (y.t || 0)).forEach(x => add(x.em, x.nm));
+  Object.values(docsMap).sort((x, y) => (x.u || 0) - (y.u || 0)).forEach(r => add(r.em, r.nm));
+  RT.list.forEach(x => add(x.email, x.nm));
+  add(me().em, me().nm);
+  const by = new Map(RT.list.map(x => [lowEm(x.email), x]));
+  const mine = lowEm(me().em);
+  const list = [...names.keys()].sort((a, b) => (b === mine) - (a === mine) || coll.compare(names.get(a) || a, names.get(b) || b));
+  $('#rt-list').innerHTML = list.map(em => {
+    const v = by.get(em) || {}, adm = !!v.admin || em === mine;
+    const t = (d, l) => `<button type="button" class="rt-t${v[d] ? ' on' : ''}" data-e="${esc(em)}" data-d="${d}" aria-pressed="${v[d] ? 'true' : 'false'}">${l}</button>`;
+    return `<div class="rt-r"><div class="rt-who"><b>${esc(names.get(em) || em)}</b><span>${esc(em)}</span></div>` +
+      (adm ? '<span class="rt-adm">Administrator · toate drepturile</span>' : `<div class="rt-sw">${t('import', 'Import')}${t('inv', 'Inventariere')}</div>`) + '</div>';
+  }).join('');
+}
+async function toggleRight(em, d){
+  const cur = RT.list.find(x => lowEm(x.email) === em) || {email:em};
+  const nv = !cur[d];
+  cur[d] = nv; if(!RT.list.includes(cur)) RT.list.push(cur);
+  renderRights(); rtErr('');
+  try{ await FB.setRights(em, {[d]:nv, by:lowEm(me().em), u:Date.now()}); toast('Salvat.'); }
+  catch(e){ cur[d] = !nv; renderRights(); rtErr('Nu s-a salvat. Verifică internetul și că regulile din Firebase sunt actualizate.'); }
+}
+async function addColleague(){
+  const em = lowEm($('#rt-email').value);
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ rtErr('Scrie o adresă de email validă.'); return; }
+  if(!RT.list.find(x => lowEm(x.email) === em)){
+    try{ await FB.setRights(em, {import:false, inv:false, by:lowEm(me().em), u:Date.now()}); RT.list.push({email:em, import:false, inv:false}); }
+    catch(e){ rtErr('Nu s-a salvat. Verifică internetul și că regulile din Firebase sunt actualizate.'); return; }
+  }
+  $('#rt-email').value = ''; rtErr(''); renderRights();
+  toast('Adăugat. Nu uita să-l adaugi și în Firebase (Authentication și lista din Rules).');
+}
+function bindRights(){
+  $('#ac-rights').addEventListener('click', openRights);
+  $('#rt-no').addEventListener('click', () => { $('#rt').hidden = true; });
+  $('#rt-list').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if(b) toggleRight(b.dataset.e, b.dataset.d); });
+  $('#rt-add').addEventListener('submit', e => { e.preventDefault(); addColleague(); });
 }
 /* ---------- start ---------- */
 buildKeys();
@@ -3583,6 +3890,7 @@ bind();
 bindCloud();
 bindDesk();
 bindInv();
+bindRights();
 const saved = lsGet(LS_DRAFT);
 if(saved && saved.d && hasContent(saved.d)){ S.draft = saved.d; S.fi = Math.min(Math.max(saved.fi | 0, 0), FIELDS.length - 1); S.ctx = 'new'; }
 renderInstall();
