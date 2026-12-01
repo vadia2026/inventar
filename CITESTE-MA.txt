@@ -1,8 +1,8 @@
 INVENTAR RULMENȚI - stoc comun pentru echipă (Firebase)
-Versiunea 11.0
+Versiunea 16.0
 
 VERSIUNEA APLICAȚIEI
-- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 11.0”.
+- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 16.0”.
 - Fiecare actualizare primește numărul următor: 2.0, 3.0, 4.0 ...
 - Apasă butonul ca să verifici dacă pe site a apărut o versiune nouă. Dacă da, aplicația
   o instalează și repornește singură. Dacă nu, scrie „Ai ultima versiune.”
@@ -29,7 +29,7 @@ INVENTARIERE (numărarea periodică, raft cu raft)
 - „Pe raft e ceva ce nu e în listă”: o muți aici de la alt raft sau o adaugi ca rând nou.
 - „Termină raftul”: rezumat; pentru cele negăsite alegi să le lași așa sau să le pui 0 bucăți.
 - Bifele le văd toți colegii și rămân până apeși „Numărare nouă pe acest raft”.
-- Butonul „Adaugă” (fostul „Pornește inventarierea”) e pentru rulmenți noi în stoc.
+- Butonul „Adaugă în stoc” (fostul „Pornește inventarierea”) e pentru rulmenți noi în stoc.
 - „Redenumește raftul” (pe ecranul raftului): toate seriile de pe raft primesc numele nou dintr-o dată.
   Dacă raftul nou există deja, aplicația întreabă; rulmenții care ar ajunge de două ori îi poți uni.
 
@@ -39,11 +39,84 @@ DREPTURI PE CONT (de la versiunea 11.0)
 - Cine nu are „Import” nu vede Importă; cine nu are „Inventariere” nu vede meniul Inventariere.
   Restul (căutare, stoc, Adaugă, modificări, Istoric, export) rămâne pentru toți.
 - Serverul refuză și el importul și inventarierea fără drept, chiar dacă cineva ar umbla la aplicație.
-- Regulile Firebase sunt în fișierul trimis separat (REGULI-FIREBASE-v11.txt). Nu-l urcați pe GitHub.
+- De la versiunea 14.0 există și dreptul „Facturare” (meniul Ofertare / Facturare).
+- Regulile Firebase sunt în fișierul trimis separat (REGULI-FIREBASE-v16.txt). Nu-l urcați pe GitHub.
+
+MENIURI (de la versiunea 14.0)
+- Ordinea, la fel pe telefon și pe PC: Caută în stoc · Adaugă în stoc · Inventariere · Vezi stocul ·
+  Ofertare / Facturare · Istoric. Pe telefon, Exportă Excel e ultimul.
+- Versiunea PC se deschide pe „Caută în stoc”. În căsuțele de căutare de pe PC (Caută în stoc,
+  Vezi stocul, Istoric), „✕” de la capăt șterge ce ai scris.
+
+OFERTARE / FACTURARE (de la versiunea 14.0)
+- „Nou” → alegi Ofertă, Proformă sau Factură → clientul (îl cauți după nume sau CUI; unul nou se salvează
+  singur la emitere) → produsele: „+ Din stoc” (cauți seria și apeși pe raftul de unde iei rulmentul),
+  „+ Linie liberă” (ce nu e în stoc, servicii) sau „+ Transport”. Pe fiecare linie: cantitate, preț fără TVA,
+  discount %. Jos, discount pe tot documentul (procent sau sumă) și Mențiuni.
+- Seriile: oferte VAD OF (număr doar pentru evidența internă, nu apare pe oferta trimisă clientului),
+  proforme VAD PF, facturi VAD CJ, toate de la 000001. Numărul îl dă serverul, de aceea emiterea are
+  nevoie de internet. Două persoane nu pot primi același număr și nu se sare peste numere.
+- Moneda și TVA-ul se aleg singure după țara clientului: România → lei, TVA 21%; client din UE cu cod de TVA →
+  euro, 0% livrare intracomunitară; client din afara UE → euro, 0% export. Se pot schimba de mână.
+  Pe documentele cu 0% apare mențiunea de scutire din Codul fiscal (art. 294).
+- Stocul: oferta și proforma doar rezervă bucățile (în Caută în stoc și Vezi stocul apare „2 rez.”);
+  stocul scade abia la factură. O ofertă rezervă până la data de valabilitate; după aceea apare „Expirată”
+  și se poate prelungi. O proformă rezervă până devine factură sau o anulați.
+- Pe un document: „Descarcă PDF” (cu antetul firmei), „Fă proformă din ofertă”, „Fă factură din ...”,
+  „Modifică” (doar oferte și proforme), „Anulează”, „Document nou după acesta”.
+- O factură emisă nu se mai modifică. O greșeală se corectează cu „Stornează factura”: se emite o factură
+  nouă VAD CJ cu minus, iar bucățile pot fi aduse înapoi în stoc (bifă).
+- e-Factura (SPV): pentru facturile cu TVA 21% (și pentru storno) apăsați „Fișier e-Factura (XML)”, urcați
+  fișierul în SPV, apoi „Marchează trimisă în SPV”. Până atunci factura e „Netrimisă în SPV”, cu termenul de
+  5 zile lucrătoare (fără weekend și sărbători legale). Pe pagina principală și pe fila de PC apare
+  avertismentul. Facturile de export și livrare în UE nu se trimit în SPV.
+- Primele facturi și fișiere XML verificați-le și cu contabilul (sau cu validatorul ANAF) înainte de a vă
+  baza pe ele.
+- „Date firmă” (doar administratorii, din butonul cu numele): antetul, conturile bancare, scadența implicită a
+  facturii și valabilitatea ofertei (15 zile), mențiunea de pe fiecare factură.
+- Conturile bancare (de la versiunea 16.0): toate conturile pentru plată, în lei și în euro, la oricâte bănci
+  (banca, IBAN, moneda, SWIFT opțional). Aplicația verifică cifrele de control ale fiecărui IBAN. În fișierul
+  e-Factura intră toate conturile în moneda facturii; pe PDF conturile se văd din antet (fără antet, le scrie
+  aplicația).
+
+PLATA, EXPEDIȚIA, DATA FACTURII (de la versiunea 15.0)
+- Plata: modul (implicit ordin de plată / virament bancar) și termenul cu butoanele La vedere, 15, 30, 45, 60 de
+  zile, sau scadența aleasă din calendar. Pe document apare „Modalitate de plată: …”; trece și în e-Factura.
+  Peste 60 de zile între firme apare un avertisment (Legea 72/2013); la numerar peste 5.000 lei, un avertisment
+  despre plafonul din Legea 70/2015.
+- Pe fiecare factură apare automat: „Factura este valabilă fără semnătură și ștampilă, conform legislației în
+  vigoare.” Textul se schimbă din „Date firmă”; facturile emise înainte își păstrează textul lor.
+- Date privind expediția (opțional pe factură, mereu pe aviz): delegat, carte de identitate (opțional), număr auto,
+  data și ora, cod UIT. Delegații și mașinile folosite apar ca propuneri data viitoare. Nu se cere CNP.
+- Referințe (opțional): data livrării, numărul avizului, comanda și contractul clientului; trec și în e-Factura.
+- Notă internă: se vede doar în aplicație, nu pe documente.
+- Factura poate avea o dată din viitor, cel mult 30 de zile. Până la acea dată nu se mai poate emite o factură cu
+  dată mai veche, iar fișierul e-Factura se urcă în SPV începând cu ziua de pe factură (aplicația întreabă).
+
+AVIZE DE ÎNSOȚIRE A MĂRFII (de la versiunea 15.0)
+- „Nou” → „Aviz” → motivul: Vânzare, Transfer între depozite, Prelucrare sau reparație, Retur la furnizor.
+  Seria VAD AV, de la 000001, cu numărul dat de server (are nevoie de internet). Avizul nu se trimite în SPV.
+- Vânzare: bucățile primesc statusul „avizat” (în Caută în stoc și Vezi stocul apare „3 aviz.”) și se scad din
+  stoc abia la factură. Din aviz: „Fă factură din aviz”; în factură se pot bifa și alte avize ale aceluiași
+  client. Factura le menționează (și în e-Factura). Până atunci avizul e „Nefacturat”, cu termenul 15 ale lunii
+  următoare și avertisment pe pagina principală. Pe aviz apar prețurile.
+- Transfer între depozite: alegeți raftul de destinație; la emitere bucățile se mută acolo (pe rulmentul deja
+  existent pe raft sau pe un rând nou). Pe aviz: „Fără factură”, fără prețuri.
+- Prelucrare sau reparație: bucățile sunt „avizate” până apăsați „Au revenit în stoc”, sau „Nu mai revin”
+  (atunci se scad din stoc). Pe aviz: „Pentru prelucrare la terți”.
+- Retur la furnizor: bucățile se scad din stoc la emitere.
+- Din ofertă sau proformă: „Fă aviz din …”; rezervarea devine „avizat”.
+- Un aviz emis nu se modifică. „Anulează avizul”: bucățile nu mai sunt avizate, revin pe raftul de plecare
+  (transfer) sau revin în stoc (retur). Avizul rămâne în listă, „Anulat”.
+- Inventariere: bucățile avizate au plecat de pe raft. Pe ecranul raftului vedeți câte ar trebui să fie pe raft
+  și „N avizate, nu sunt pe raft”; numărați doar ce e pe raft, iar stocul rămâne corect.
+- Codul UIT (e-Transport) îl obțineți din SPV; aplicația doar îl tipărește. La livrările în UE și la export
+  obligația privește orice marfă; când anume e nevoie de cod, verificați cu contabilul.
 
 VERSIUNEA PC / TABLETĂ
 - Pe ecrane late (calculator, tabletă ținută orizontal) aplicația se deschide singură în
-  versiunea PC: meniu sus (Stoc, Caută, Inventariere, Istoric), tabel cu tot stocul,
+  versiunea PC: meniu sus (Caută în stoc, Adaugă în stoc, Inventariere, Vezi stocul,
+  Ofertare / Facturare, Istoric), tabel cu tot stocul,
   ordonat prin clic pe capul de coloană, iar la clic pe un rând se deschide un panou în dreapta.
 - Inventarierea se face pe un singur rând: scrii Seria, Brand, Bucăți, Localizare, Observații,
   treci cu Tab și salvezi cu Enter. Localizarea rămâne pentru rulmentul următor.
@@ -81,5 +154,5 @@ DE ȘTIUT
   Nu trece proiectul pe planul Blaze și nu adăuga card dacă nu vrei costuri.
 - Istoricul nu poate fi modificat sau șters de nimeni.
 
-Licențe: vezi LICENTE.txt (fonturi SIL OFL 1.1, modulul Excel SheetJS Apache 2.0).
+Licențe: vezi LICENTE.txt (fonturi SIL OFL 1.1, modulul Excel SheetJS Apache 2.0, modulul PDF jsPDF MIT).
 Biblioteca Firebase se încarcă de la Google (gstatic.com) și e păstrată în telefon pentru lucru fără semnal.
