@@ -1,8 +1,8 @@
 INVENTAR RULMENȚI - stoc comun pentru echipă (Firebase)
-Versiunea 16.0
+Versiunea 17.0
 
 VERSIUNEA APLICAȚIEI
-- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 16.0”.
+- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 17.0”.
 - Fiecare actualizare primește numărul următor: 2.0, 3.0, 4.0 ...
 - Apasă butonul ca să verifici dacă pe site a apărut o versiune nouă. Dacă da, aplicația
   o instalează și repornește singură. Dacă nu, scrie „Ai ultima versiune.”
@@ -40,7 +40,10 @@ DREPTURI PE CONT (de la versiunea 11.0)
   Restul (căutare, stoc, Adaugă, modificări, Istoric, export) rămâne pentru toți.
 - Serverul refuză și el importul și inventarierea fără drept, chiar dacă cineva ar umbla la aplicație.
 - De la versiunea 14.0 există și dreptul „Facturare” (meniul Ofertare / Facturare).
-- Regulile Firebase sunt în fișierul trimis separat (REGULI-FIREBASE-v16.txt). Nu-l urcați pe GitHub.
+- De la versiunea 17.0 există și dreptul „Bonuri”: cine îl are (de exemplu colegul din depozit) vede în
+  Ofertare / Facturare doar bonurile de comandă; le face, le bifează și le finalizează, dar nu face și nu schimbă
+  oferte, proforme, facturi sau avize. Cine are „Facturare” lucrează și cu bonurile, fără alt drept.
+- Regulile Firebase sunt în fișierul trimis separat (REGULI-FIREBASE-v17.txt). Nu-l urcați pe GitHub.
 
 MENIURI (de la versiunea 14.0)
 - Ordinea, la fel pe telefon și pe PC: Caută în stoc · Adaugă în stoc · Inventariere · Vezi stocul ·
@@ -93,6 +96,55 @@ PLATA, EXPEDIȚIA, DATA FACTURII (de la versiunea 15.0)
 - Factura poate avea o dată din viitor, cel mult 30 de zile. Până la acea dată nu se mai poate emite o factură cu
   dată mai veche, iar fișierul e-Factura se urcă în SPV începând cu ziua de pe factură (aplicația întreabă).
 
+LINIILE DOCUMENTELOR (de la versiunea 17.0)
+- „+ Din stoc” → cauți seria → apeși pe raft: se deschide fereastra liniei, cu denumirea, detaliile, U.M.,
+  cantitatea (cu − și +), prețul (vine ultimul preț folosit), discountul și valoarea. Jos: „Adaugă și caută
+  altul” sau „Adaugă și închide”. Aceeași fereastră pentru „+ Linie liberă” și „+ Transport”.
+- Pe document liniile sunt scurte; apăsați pe o linie ca să o schimbați sau să o ștergeți.
+- Detalii pe linie (opțional): apar pe document, sub denumire, și în fișierul e-Factura. Nu se rețin pentru data
+  viitoare; se reține doar prețul.
+- O serie cu un brand = o singură linie, chiar dacă bucățile vin de pe mai multe rafturi. În fereastră vedeți
+  toate rafturile rulmentului, cu bucățile în stoc, rezervate și libere: bucățile se iau întâi de pe raftul
+  apăsat, iar de pe celelalte le alegeți de mână.
+- „Înlocuiește din stoc”: pe linie rămâne ce cere clientul (de exemplu 10 buc 6300 M), iar din stoc se iau și
+  alte serii (8 buc 6300 M și 2 buc 6300 MB). La o linie liberă („Rulment 6300”, 50 buc) legați 20 de 6300 M,
+  20 de 6300 MB și 10 de 6300 MBW33. Înlocuitorii nu apar pe ofertă, proformă, factură, aviz sau e-Factura;
+  apar doar în aplicație și pe bonul de comandă, cu „înlocuiește …”. Rezervarea, statusul „avizat”, scăderea la
+  factură și revenirea la storno se fac pe bucățile alese efectiv. Doar la vânzare (ofertă, proformă, factură,
+  aviz de vânzare); la transfer, prelucrare și retur se iau piesele exacte.
+- Ce nu e acoperit din stoc trece pe bonul de comandă la „De comandat”. La factură și aviz aplicația vă spune
+  că acele bucăți nu se scad din stoc.
+- Linie liberă: „Produs” (apare pe bon, la „De comandat”) sau „Serviciu” (nu apare pe bon). Transportul e serviciu.
+- Localizarea (raftul) nu apare pe documentele pentru client. O vedeți doar în fereastra liniei, pe bonul de
+  comandă și pe avizul de transfer.
+- O observație: pe factură și aviz trebuie să apară bunurile livrate efectiv. Dacă înlocuitorul e alt produs,
+  poate e mai sigur să folosiți o denumire generală (de ex. „Rulment 6300”); verificați și cu contabilul.
+
+BONURI DE COMANDĂ PENTRU DEPOZIT (de la versiunea 17.0)
+- Seria VAD BC, de la 000001; numărul îl dă serverul, deci crearea are nevoie de internet. Bifele merg și
+  fără internet și se văd imediat pe toate telefoanele.
+- Din ofertă, proformă, factură sau aviz: butonul „Bon de comandă pentru depozit” → „Toată comanda” sau
+  „O etapă”. Fără document: „Nou” → „Bon de comandă” (client opțional, „Gata până la”, notă pentru depozit).
+- Bonul arată rândurile pe depozite (CAPUS, PLOIESTI) și pe rafturi, în ordine: raft, serie, brand, cantitate.
+  Apăsați pe rând ca să-l bifați. Sus: „Pregătite: 3 din 5”. Fără prețuri.
+- „De comandat”: produsele care nu sunt din stoc, cu trei bife (De comandat, Comandat, Ajuns), fiecare cu
+  rubrica ei de mențiuni (furnizor, nr. comandă, termen, factura furnizorului). Lângă fiecare bifă rămâne cine
+  a bifat și când. Bifa „Ajuns” nu adaugă piesele în stoc: ele pleacă direct la client.
+- „Lipsă” pe un rând: piesa nu e pe raft; rândul trece la „De comandat”, cu „lipsă de pe raftul …”.
+  „Era pe raft” îl aduce înapoi.
+- „Finalizare” merge doar când totul e bifat (la produsele de comandat: „Ajuns”). Bonul devine „Pregătit”,
+  cu numele și ora. Stocul nu se schimbă: se scade tot la factură sau aviz. „Redeschide bonul” îl redeschide.
+- Bonul trece de la ofertă la proformă și la factură, cu bifele păstrate. Dacă la transformare se schimbă
+  cantitatea unui rând, rândul pierde bifa și apare „modificat: era 10, acum 12”; un bon finalizat se redeschide.
+- Bonul făcut fără document rezervă bucățile (ca o ofertă) până faceți din el ofertă, proformă, factură sau aviz
+  (butoanele de pe bon) sau până îl anulați. Bonul făcut dintr-un document nu rezervă a doua oară.
+- Livrare în etape: din ofertă sau proformă, „O etapă” → câte bucăți pleacă acum. Fiecare etapă are bonul ei;
+  din bonul etapei faceți factura sau avizul doar pentru acea cantitate, cu prețurile din ofertă. Pe ofertă apare
+  „Livrat 60 din 100 buc”; rămâne rezervat doar ce n-a plecat. La ultima etapă oferta se închide singură.
+  Serviciile (transport, montaj) le adăugați pe documentul etapei, dacă e cazul.
+- Dacă documentul se anulează sau se stornează, bonul lui apare „Anulat”.
+- „Descarcă PDF” pe bon: același conținut, cu căsuțe de bifat, „Pregătit de”, „Verificat de”, data și ora.
+
 AVIZE DE ÎNSOȚIRE A MĂRFII (de la versiunea 15.0)
 - „Nou” → „Aviz” → motivul: Vânzare, Transfer între depozite, Prelucrare sau reparație, Retur la furnizor.
   Seria VAD AV, de la 000001, cu numărul dat de server (are nevoie de internet). Avizul nu se trimite în SPV.
@@ -133,6 +185,9 @@ VERSIUNEA PC / TABLETĂ
 ACTUALIZAREA PE GITHUB
 În depozit: „Add file” → „Upload files” → selectezi toate cele 8 fișiere din această arhivă
 (le înlocuiesc pe cele vechi) → „Commit changes”. Așteaptă 1–2 minute.
+La versiunea 17.0: întâi copiați în Firebase regulile din REGULI-FIREBASE-v17.txt (Publish), apoi urcați
+fișierele. Actualizați aplicația în aceeași zi pe toate telefoanele și calculatoarele (butonul cu numele →
+„Versiunea …”): versiunile vechi nu cunosc bonurile și liniile cu bucăți de pe mai multe rafturi.
 
 PRIMA DESCHIDERE (pe fiecare telefon, cu internet)
 1. Deschide aplicația de două ori: prima dată descarcă versiunea nouă, a doua oară o afișează.
