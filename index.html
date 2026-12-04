@@ -67,6 +67,10 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 button:focus-visible,input:focus-visible{outline:3px solid var(--steel);outline-offset:2px}
 #app{height:100%;max-width:560px;margin:0 auto;position:relative}
 .screen{height:100%}
+.nav-mv{box-shadow:-12px 0 28px rgba(0,0,0,.18);will-change:transform}
+#nav-arr{position:fixed;z-index:20;left:max(8px,env(safe-area-inset-left,0px));width:44px;height:44px;margin-top:-22px;border-radius:50%;display:grid;place-items:center;
+  background:var(--surface);border:2px solid var(--line);color:var(--ink);font:700 28px/1 var(--f-display);opacity:0;pointer-events:none;transition:background .12s,border-color .12s,color .12s}
+#nav-arr.go{background:var(--signal);border-color:var(--signal);color:var(--on-signal)}
 .mono{font-family:var(--f-mono)}
 .colbadge{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:5px;background:var(--steel-soft);color:var(--steel);font:700 13px/1 var(--f-mono);flex:none}
 
@@ -1379,7 +1383,7 @@ body.is-desk .fx-home{display:none}
     <h3 id="ivf-t">Termină raftul</h3>
     <div id="ivf-msg"></div>
     <div class="dlg-act">
-      <button type="button" class="btn primary" id="ivf-keep">Le las așa</button>
+      <button type="button" class="btn" id="ivf-keep">Le las așa</button>
       <button type="button" class="btn danger" id="ivf-zero">Le pun 0 bucăți</button>
       <button type="button" class="btn ghost" id="ivf-no">Înapoi la raft</button>
     </div>
@@ -1458,8 +1462,8 @@ body.is-desk .fx-home{display:none}
     <h3 id="cf-t"></h3>
     <p id="cf-msg"></p>
     <div class="dlg-act">
-      <button type="button" class="btn primary" id="cf-ok"></button>
-      <button type="button" class="btn ghost" id="cf-no">Renunță</button>
+      <button type="button" class="btn" id="cf-ok"></button>
+      <button type="button" class="btn" id="cf-no">Înapoi</button>
     </div>
   </div>
 </div>
@@ -2353,6 +2357,7 @@ function go(name){
   if(name === 'hist'){ renderHist(); wakeOff(); }
   if(name === 'fc'){ fxRender(); wakeOff(); }
   syncUI();
+  navGuard();
 }
 function onData(){
   if(D.on){ dkRender(); return; }
@@ -3576,7 +3581,7 @@ async function acOut(){
 
 /* ---------- app version: shown in the account window; a tap checks the site for a newer one and restarts into it ---------- */
 // keep the same number in sw.js (const VERSION); every update goes up by one: 1.0, 2.0, 3.0 ...
-const APP_VER = '17.0', LS_VER = 'app_ver_from';
+const APP_VER = '18.0', LS_VER = 'app_ver_from';
 let verBusy = false;
 const verNum = v => parseFloat(v) || 0;
 function verMsg(msg){ const e = $('#ac-vmsg'); e.hidden = !msg; e.textContent = msg || ''; }
@@ -3623,8 +3628,9 @@ function verAfterRestart(){
   if(verNum(APP_VER) > verNum(from)) toast('Aplicația a fost actualizată la versiunea ' + APP_VER + '.');
   else toast('Versiunea nouă nu s-a încărcat încă. Încearcă din nou peste un minut.', 'err');
 }
-function confirmDlg(title, msg, okLabel, fn){
-  $('#cf-t').textContent = title; $('#cf-msg').textContent = msg; $('#cf-ok').textContent = okLabel;
+// both buttons look the same (white), so neither is pressed by reflex; the second one only closes the question
+function confirmDlg(title, msg, okLabel, fn, noLabel){
+  $('#cf-t').textContent = title; $('#cf-msg').textContent = msg; $('#cf-ok').textContent = okLabel; $('#cf-no').textContent = noLabel || 'Înapoi';
   CF.fn = fn; $('#cf').hidden = false;
 }
 
@@ -5929,6 +5935,8 @@ function fxEdBuild(){
     '<p class="fx-err" id="fe-err" hidden></p>' +
     `<div class="fx-edbar"><div class="tt"><span>${BC ? 'Bucăți' : 'Total'}</span><b id="fe-total"></b></div><button type="button" class="btn primary" data-a="ed-save" id="fe-save"></button></div>`;
   FX.edBuilt = true;
+  // what the editor held when it opened: leaving an edited document asks only if something changed since
+  if(FX.ed0k !== e){ FX.ed0k = e; FX.ed0 = null; setTimeout(() => { if(FX.ed === e && FX.ed0 == null) FX.ed0 = edSig(e); }, 0); }
   if(!BC){ edCli(); edMt(); edPl(); edEx(); edRf(); edAvs(); edDisc(); }
   edLines(); edBar();
 }
@@ -6109,7 +6117,7 @@ function fxAsk(title, html, btns){
   $('#fxq-t').textContent = title; $('#fxq-body').innerHTML = html;
   const act = $('#fxq-act'); act.innerHTML = '';
   btns.forEach(b => {
-    const x = document.createElement('button'); x.type = 'button'; x.className = 'btn ' + (b.cls || (b.fn ? 'primary' : 'ghost')); x.textContent = b.l;
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'btn' + (b.cls === 'danger' ? ' danger' : ''); x.textContent = b.l;   // all white
     x.addEventListener('click', () => { $('#fxq').hidden = true; if(b.fn) b.fn(); });
     act.appendChild(x);
   });
@@ -7007,10 +7015,18 @@ function bindFact(){
     else if(act === 'storno') fxStorno(id);
     else if(act === 'ed-back'){
       const ed = FX.ed;
-      if(ed && ed.mode === 'new' && (ed.linii.length || ed.client.den)) confirmDlg('Renunți la document?', 'Ce ai completat se șterge.', 'Renunță', () => { lsSet(LS_FXED, null); FX.ed = null; fxPage('list'); });
-      else if(ed && ed.tip === 'BC' && ed.mode === 'edit'){ FX.ed = null; fxPage('bon'); }
-      else if(ed && ed.bon && FX.bons[ed.bon]){ FX.ed = null; FX.bsel = ed.bon; fxPage('bon'); }
-      else { FX.ed = null; fxPage(ed && (ed.mode === 'edit' || ed.mode === 'conv') ? 'doc' : 'list'); }
+      const leave = () => {
+        if(!ed){ fxPage('list'); return; }
+        if(ed.mode === 'new'){ lsSet(LS_FXED, null); FX.ed = null; fxPage('list'); }
+        else if(ed.tip === 'BC' && ed.mode === 'edit'){ FX.ed = null; fxPage('bon'); }
+        else if(ed.bon && FX.bons[ed.bon]){ FX.ed = null; FX.bsel = ed.bon; fxPage('bon'); }
+        else { FX.ed = null; fxPage(ed.mode === 'edit' || ed.mode === 'conv' ? 'doc' : 'list'); }
+      };
+      const lost = !!ed && (ed.mode === 'new' ? !!(ed.linii.length || ed.client.den) : FX.ed0 != null && edSig(ed) !== FX.ed0);
+      if(!lost) leave();
+      else confirmDlg(ed.mode === 'edit' ? 'Renunțați la modificări?' : 'Renunțați la ' + ({OF:'ofertă', PF:'proformă', FC:'factură', AV:'aviz', BC:'bonul de comandă'}[ed.tip] || 'document') + '?',
+        ed.mode === 'edit' ? 'Ce ați modificat se va șterge; ' + (ed.tip === 'BC' ? 'bonul rămâne' : 'documentul rămâne') + ' cum era.' : 'Ce ați completat se va șterge.',
+        'Da, renunț', leave, ed.tip === 'BC' ? 'Continui bonul' : 'Continui documentul');
     }
     else if(act === 'ed-save') fxSave();
     else if(act === 'l-stoc') fxPickOpen();
@@ -7097,6 +7113,7 @@ function cliSug(){
     : '<p class="fx-empty" style="padding:10px">Niciun client salvat cu acest nume. Completează datele mai jos; clientul se salvează la emitere.</p>';
   box.hidden = false;
 }
+const edSig = e => JSON.stringify(e, (k, v) => k === 'k' ? undefined : v);
 /* the stock picker: "Adaugă" opens the line window; in the line window, "Înlocuiește din stoc" uses it to pick a replacement */
 function fxPickOpen(mode){
   FX.pick = mode || '';
@@ -7300,6 +7317,21 @@ function lwSave(next){
   if(next === 'more'){ toast('Adăugat: ' + name); fxPickOpen(); }
   else if(from === 'pick' && w.i < 0) toast('Adăugat: ' + name);
 }
+// a tap in a box of quantity, price or discount selects what is written in it, so a new value replaces it at once
+(function(){
+  const SEL = '#fxl [data-w="cant"], #fxl [data-w="pret"], #fxl [data-w="disc"], #fxl [data-ws], #fxq [data-stg]';
+  const all = t => { if(t.readOnly) return; try{ if(t.type === 'number') t.select(); else t.setSelectionRange(0, t.value.length); }catch(e){ try{ t.select(); }catch(_){} } };
+  // only the tap that enters the box selects; a second tap in a box already in use places the cursor (to fix one digit)
+  let entering = null;
+  document.addEventListener('pointerdown', e => { const t = e.target; entering = t && t.matches && t.matches(SEL) && document.activeElement !== t ? t : null; }, true);
+  document.addEventListener('focusin', e => {
+    const t = e.target; if(!t || !t.matches || !t.matches(SEL)) return;
+    all(t); setTimeout(() => { if(document.activeElement === t) all(t); }, 0);
+  });
+  // the tap that put the cursor in the box would leave it where the finger touched: select again after it
+  document.addEventListener('mouseup', e => { if(entering && e.target === entering){ e.preventDefault(); all(entering); } });
+  document.addEventListener('click', e => { if(entering && e.target === entering){ all(entering); entering = null; } });
+})();
 function bindLineWin(){
   const box = $('#fxl');
   const onIn = ev => {
@@ -7337,6 +7369,84 @@ function bindLineWin(){
     else if(a === 'no'){ const from = w.from, nw = w.i < 0; lwClose(); if(from === 'pick' && nw) fxPickOpen(); }
   });
 }
+/* ---------- back by swiping (phone) ----------
+   From the left edge of the screen to the right = the back button at the top of the page (where something written
+   would be lost, the same question comes). In the iPhone app added to the home screen the page follows the finger;
+   the phone's own back (Android's button or gesture, Safari's swipe) does the same, through one entry kept in the
+   browser history. Nothing happens while a window is open over the page. The PC view does not change. */
+const NAV = {skip:false};
+function navBackBtn(){
+  if(D.on || !S.screen || S.screen === 'home' || S.screen === 'login') return null;
+  let b;
+  if(S.screen === 'fc') b = FX.page === 'doc' ? $('#fx-doc [data-a="to-list"]') : FX.page === 'ed' ? $('#fx-ed [data-a="ed-back"]') : FX.page === 'bon' ? $('#fx-bon [data-a="b-back"]') : $('#fx-back');
+  else { const sec = $('#scr-' + S.screen); b = sec ? sec.querySelector('[id$="-back"]') : null; }
+  return b && !b.disabled && b.offsetParent !== null ? b : null;
+}
+const navWinOpen = () => !!document.querySelector('[role="dialog"]:not([hidden])');
+function navBack(){ if(navWinOpen()) return false; const b = navBackBtn(); if(!b) return false; b.click(); return true; }
+const navIn = () => !D.on && S.screen && S.screen !== 'home' && S.screen !== 'login';
+function navGuard(){
+  if(D.on || !window.history || !history.pushState) return;
+  const on = !!(history.state && history.state.invBack);
+  if(navIn()){ if(!on) try{ history.pushState({invBack:1}, ''); }catch(e){} }
+  else if(on && (S.screen === 'home' || S.screen === 'login')){ NAV.skip = true; try{ history.back(); }catch(e){ NAV.skip = false; } }
+}
+function bindNav(){
+  window.addEventListener('popstate', () => {
+    if(NAV.skip){ NAV.skip = false; if(navIn()) try{ history.pushState({invBack:1}, ''); }catch(e){} return; }
+    if(!navIn()) return;   // from the home page the phone leaves the app, as it expects
+    navBack();
+    if(navIn()) try{ history.pushState({invBack:1}, ''); }catch(e){}
+  });
+  // the page following the finger: only in the iPhone app (elsewhere the phone has its own back gesture)
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if(!(ios && navigator.standalone === true)) return;
+  const EDGE = 30, arr = document.createElement('div');
+  arr.id = 'nav-arr'; arr.setAttribute('aria-hidden', 'true'); arr.textContent = '‹'; document.body.appendChild(arr);
+  let st = null;
+  const reset = el => { el.classList.remove('nav-mv'); el.style.transition = ''; el.style.transform = ''; arr.style.opacity = '0'; arr.classList.remove('go'); };
+  const where = () => S.screen + '|' + (S.screen === 'fc' ? FX.page : '');
+  document.addEventListener('touchstart', e => {
+    st = null;
+    if(e.touches.length !== 1 || D.on || navWinOpen() || !navBackBtn()) return;
+    const t = e.touches[0]; if(t.clientX > EDGE) return;
+    const el = document.querySelector('#app > .screen:not([hidden])'); if(!el) return;
+    st = {x0:t.clientX, y0:t.clientY, t0:Date.now(), dx:0, eng:false, el};
+  }, {passive:true});
+  document.addEventListener('touchmove', e => {
+    if(!st) return;
+    const t = e.touches[0], dx = t.clientX - st.x0, dy = t.clientY - st.y0;
+    if(!st.eng){
+      if(Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)){ st = null; return; }   // scrolling up or down
+      if(dx < 10) return;
+      st.eng = true; st.el.classList.add('nav-mv'); st.el.style.transition = 'none';
+      const a = document.activeElement; if(a && a !== document.body && a.blur) a.blur();
+    }
+    if(e.cancelable) e.preventDefault();
+    st.dx = Math.max(0, dx);
+    const p = Math.min(1, st.dx / (window.innerWidth * 0.35));
+    st.el.style.transform = 'translateX(' + st.dx + 'px)';
+    arr.style.top = t.clientY + 'px'; arr.style.opacity = String(Math.min(1, p * 1.3)); arr.classList.toggle('go', p >= 1);
+  }, {passive:false});
+  const end = cancel => {
+    const s = st; st = null; if(!s || !s.eng) return;
+    const w = window.innerWidth, v = s.dx / Math.max(1, Date.now() - s.t0);
+    s.el.style.transition = 'transform .16s ease-out';
+    // released before about a third of the screen (and not a quick flick): the page stays
+    if(cancel || !(s.dx > w * 0.35 || (v > 0.6 && s.dx > 50))){ s.el.style.transform = ''; arr.style.opacity = '0'; setTimeout(() => reset(s.el), 180); return; }
+    s.el.style.transform = 'translateX(' + w + 'px)';
+    const before = where();
+    setTimeout(() => {
+      navBack();
+      // still on the same page (a question was asked): the page comes back in
+      if(!s.el.hidden && where() === before){ s.el.style.transition = 'transform .2s ease-out'; s.el.style.transform = ''; arr.style.opacity = '0'; setTimeout(() => reset(s.el), 220); }
+      else reset(s.el);
+    }, 160);
+  };
+  document.addEventListener('touchend', () => end(false), {passive:true});
+  document.addEventListener('touchcancel', () => end(true), {passive:true});
+}
+
 /* ---------- start ---------- */
 buildKeys();
 bind();
@@ -7345,6 +7455,7 @@ bindDesk();
 bindInv();
 bindRights();
 bindFact();
+bindNav();
 const saved = lsGet(LS_DRAFT);
 if(saved && saved.d && hasContent(saved.d)){ S.draft = saved.d; S.fi = Math.min(Math.max(saved.fi | 0, 0), FIELDS.length - 1); S.ctx = 'new'; }
 renderInstall();
