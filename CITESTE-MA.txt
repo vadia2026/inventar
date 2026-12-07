@@ -1,5 +1,5 @@
 INVENTAR RULMENȚI - stoc comun pentru echipă (Firebase)
-Versiunea 20.0
+Versiunea 20.0 (pachet urcat din nou pe 08.12.2026, conținut identic)
 
 VERSIUNEA APLICAȚIEI
 - O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 20.0”.
