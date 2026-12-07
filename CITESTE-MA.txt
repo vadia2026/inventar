@@ -1,8 +1,8 @@
 INVENTAR RULMENȚI - stoc comun pentru echipă (Firebase)
-Versiunea 18.0
+Versiunea 19.0
 
 VERSIUNEA APLICAȚIEI
-- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 18.0”.
+- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 19.0”.
 - Fiecare actualizare primește numărul următor: 2.0, 3.0, 4.0 ...
 - Apasă butonul ca să verifici dacă pe site a apărut o versiune nouă. Dacă da, aplicația
   o instalează și repornește singură. Dacă nu, scrie „Ai ultima versiune.”
@@ -62,7 +62,7 @@ DREPTURI PE CONT (de la versiunea 11.0)
 - De la versiunea 17.0 există și dreptul „Bonuri”: cine îl are (de exemplu colegul din depozit) vede în
   Ofertare / Facturare doar bonurile de comandă; le face, le bifează și le finalizează, dar nu face și nu schimbă
   oferte, proforme, facturi sau avize. Cine are „Facturare” lucrează și cu bonurile, fără alt drept.
-- Regulile Firebase sunt în fișierul trimis separat (REGULI-FIREBASE-v17.txt). Nu-l urcați pe GitHub.
+- Regulile Firebase sunt în fișierul trimis separat (REGULI-FIREBASE-v19.txt). Nu-l urcați pe GitHub.
 
 MENIURI (de la versiunea 14.0)
 - Ordinea, la fel pe telefon și pe PC: Caută în stoc · Adaugă în stoc · Inventariere · Vezi stocul ·
@@ -87,7 +87,8 @@ OFERTARE / FACTURARE (de la versiunea 14.0)
 - Pe un document: „Descarcă PDF” (cu antetul firmei), „Fă proformă din ofertă”, „Fă factură din ...”,
   „Modifică” (doar oferte și proforme), „Anulează”, „Document nou după acesta”.
 - O factură emisă nu se mai modifică. O greșeală se corectează cu „Stornează factura”: se emite o factură
-  nouă VAD CJ cu minus, iar bucățile pot fi aduse înapoi în stoc (bifă).
+  nouă VAD CJ cu minus, iar bucățile pot fi aduse înapoi în stoc (bifă). Cât timp factura nu a ajuns la client
+  și nici în SPV, se poate și anula (de la versiunea 19.0, vezi „ANULAREA UNEI FACTURI”).
 - e-Factura (SPV): pentru facturile cu TVA 21% (și pentru storno) apăsați „Fișier e-Factura (XML)”, urcați
   fișierul în SPV, apoi „Marchează trimisă în SPV”. Până atunci factura e „Netrimisă în SPV”, cu termenul de
   5 zile lucrătoare (fără weekend și sărbători legale). Pe pagina principală și pe fila de PC apare
@@ -114,6 +115,49 @@ PLATA, EXPEDIȚIA, DATA FACTURII (de la versiunea 15.0)
 - Notă internă: se vede doar în aplicație, nu pe documente.
 - Factura poate avea o dată din viitor, cel mult 30 de zile. Până la acea dată nu se mai poate emite o factură cu
   dată mai veche, iar fișierul e-Factura se urcă în SPV începând cu ziua de pe factură (aplicația întreabă).
+
+MONEDA, PLATA ÎN LEI, TERMENUL DIN SPV (de la versiunea 19.0)
+- Moneda are trei variante: „Lei (RON)”, „Euro (EUR)” și „Euro, plata în lei”. La „Euro, plata în lei” prețurile
+  și totalurile rămân în euro, iar sub totaluri apare: „Plata se face în lei, la cursul …: 1 EUR = x lei. Total de
+  plată: … lei.” Cursul pentru plată e cursul BNR sau un curs fix (convenit cu clientul), pe care îl scrieți voi.
+- Cursul BNR se completează singur de pe www.cursbnr.ro, pentru data documentului: ultimul curs publicat de BNR
+  până în acea zi (BNR publică în zilele lucrătoare, după ora 13). Dedesubt scrie din ce zi e. Îl puteți schimba
+  de mână; atunci aplicația nu-l mai înlocuiește singură. „Actualizează” (sau „Ia cursul BNR”) îl ia din nou.
+  Fără internet, scrieți-l de mână.
+- TVA-ul în lei (pe facturile în euro cu TVA) se calculează mereu la cursul BNR; pe document apare și data cursului.
+- Merge la oferte, proforme și facturi. În fișierul e-Factura, textul cu plata în lei intră ca mențiune.
+- Termenul de plată poate curge de la „Data facturii” sau de la „Data încărcării în SPV”. Cu SPV, pe factură
+  (PDF și e-Factura) nu apare data scadenței, ci doar „în 15 zile de la data încărcării facturii în SPV”. În
+  aplicație, scadența se calculează din ziua în care marcați factura „trimisă în SPV”.
+
+SUCURSALĂ / PUNCT DE LUCRU (de la versiunea 19.0)
+- La client, bifați „Sucursală / punct de lucru” și completați felul (sucursală sau punct de lucru), denumirea și
+  adresa. Sucursala nu are CUI sau Nr. Reg. Com. propriu.
+- Pe document apar datele firmei (denumire, CUI, Reg. Com., sediu), urmate de „prin Sucursala X, adresa …”.
+  În fișierul e-Factura cumpărătorul rămâne firma, iar sucursala apare ca loc de livrare.
+- Sucursalele folosite rămân la client: data viitoare le alegeți din „Folosite înainte”.
+- Merge la oferte, proforme, facturi și avize.
+
+PREVIZUALIZARE ȘI NUMĂRUL DOCUMENTULUI (de la versiunea 19.0)
+- „Previzualizează” (jos, în documentul pe care îl completați): PDF-ul exact cum va arăta, cu „PREVIZUALIZARE”
+  scris peste pagină. Nu se emite nimic și nu se folosește niciun număr. Pe calculator se deschide într-o filă
+  nouă; pe telefon vine ca fișier PDF.
+- Sub titlu scrie numărul pe care îl va primi documentul, de ex. „Va primi numărul VAD CJ 000007”. Se schimbă
+  singur dacă un coleg emite între timp. Numărul nu e rezervat: dacă un coleg emite chiar înaintea voastră,
+  documentul primește numărul următor, iar aplicația vă spune.
+
+ANULAREA UNEI FACTURI (de la versiunea 19.0)
+- „Anulează factura” apare doar cât timp factura nu e marcată „trimisă în SPV”. Bifați confirmarea că factura nu a
+  fost trimisă clientului și nici încărcată în SPV (art. 330 alin. (1) lit. a) din Codul fiscal). După încărcarea
+  în SPV, o greșeală se corectează doar prin stornare.
+- Factura rămâne în listă, marcată „Anulată” (cine și când); pe PDF apare „ANULATĂ”. Nu mai apare la
+  „De trimis în SPV”.
+- Numărul rămâne folosit: dacă anulați VAD CJ 000006, următoarea factură primește VAD CJ 000007.
+- Bucățile revin în stoc (bifă, ca la storno; bucățile venite din avize revin mereu, ca avizate).
+- Dacă factura era făcută din ofertă sau proformă, aceasta redevine activă și rezervă din nou stocul, iar bonul ei
+  de comandă revine la ea. Avizele facturate prin ea redevin nefacturate.
+- Anularea are nevoie de internet și de regulile Firebase din versiunea 19.0.
+- Spuneți-i contabilului: facturile anulate se raportează și ele (declarația 394).
 
 LINIILE DOCUMENTELOR (de la versiunea 17.0)
 - „+ Din stoc” → cauți seria → apeși pe raft: se deschide fereastra liniei, cu denumirea, detaliile, U.M.,
@@ -207,7 +251,9 @@ VERSIUNEA PC / TABLETĂ
 ACTUALIZAREA PE GITHUB
 În depozit: „Add file” → „Upload files” → selectezi toate cele 8 fișiere din această arhivă
 (le înlocuiesc pe cele vechi) → „Commit changes”. Așteaptă 1–2 minute.
-La versiunea 18.0 regulile Firebase rămân cele din 17.0 (REGULI-FIREBASE-v17.txt); nu e nimic de schimbat acolo.
+La versiunea 19.0: întâi copiați în Firebase regulile din REGULI-FIREBASE-v19.txt (Publish), apoi urcați
+fișierele. Noile reguli permit anularea unei facturi netrimise în SPV; restul merge și cu regulile din 17.0.
+La versiunea 18.0 regulile Firebase au rămas cele din 17.0.
 La versiunea 17.0: întâi copiați în Firebase regulile din REGULI-FIREBASE-v17.txt (Publish), apoi urcați
 fișierele. Actualizați aplicația în aceeași zi pe toate telefoanele și calculatoarele (butonul cu numele →
 „Versiunea …”): versiunile vechi nu cunosc bonurile și liniile cu bucăți de pe mai multe rafturi.

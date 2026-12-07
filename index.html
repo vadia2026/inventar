@@ -593,6 +593,12 @@ body.is-desk{padding-left:0;padding-right:0}
 .fx-sec h3{margin:0;font:600 13px/1 var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .fx-party b{display:block;font-size:17px;line-height:1.25;overflow-wrap:anywhere}
 .fx-party span{display:block;font-size:14px;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
+.fx-party .fx-sucl{color:var(--ink);font-weight:600}
+.fx-suc{display:flex;flex-direction:column;gap:10px;padding:10px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.fe-nr b{font-family:var(--f-mono);color:var(--ink)}
+.fx-prev{display:flex;flex-direction:column;gap:6px}
+.fx-prev .btn{min-height:48px;font-size:17px}
+.fx-tot .pl{grid-column:1 / -1;margin-top:4px;padding:8px 10px;border-radius:8px;background:var(--steel-soft);color:var(--ink);font-size:14px;line-height:1.4;white-space:normal;text-align:left}
 .fx-kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:15px;margin:0}
 .fx-kv dt{color:var(--muted)}
 .fx-kv dd{margin:0;font-weight:600;overflow-wrap:anywhere}
@@ -3581,7 +3587,7 @@ async function acOut(){
 
 /* ---------- app version: shown in the account window; a tap checks the site for a newer one and restarts into it ---------- */
 // keep the same number in sw.js (const VERSION); every update goes up by one: 1.0, 2.0, 3.0 ...
-const APP_VER = '18.0', LS_VER = 'app_ver_from';
+const APP_VER = '19.0', LS_VER = 'app_ver_from';
 let verBusy = false;
 const verNum = v => parseFloat(v) || 0;
 function verMsg(msg){ const e = $('#ac-vmsg'); e.hidden = !msg; e.textContent = msg || ''; }
@@ -4711,6 +4717,7 @@ const numIn = s => {   // "12,5", "1.234,56", "12.5" -> number (NaN when not a n
 };
 const m2 = v => (v || 0).toLocaleString('ro-RO', {minimumFractionDigits:2, maximumFractionDigits:2});
 const qf = v => (v || 0).toLocaleString('ro-RO', {maximumFractionDigits:3});
+const k4 = v => (+v || 0).toLocaleString('ro-RO', {minimumFractionDigits:4, maximumFractionDigits:4});   // an exchange rate
 // VAT regimes: S = standard (21%), IC = intra-community supply, EX = export (both exempt with right of deduction)
 const REG = {
   S:{label:'TVA 21%', cat:'S'},
@@ -4731,7 +4738,9 @@ function docCalc(d){
   const tva = r2(base * cota / 100);
   const total = r2(base + tva);
   const curs = +d.curs || 0;
-  return {lines, sub, ddisc, base, cota, tva, total, tvaRon:d.mon !== 'RON' && cota ? r2(tva * curs) : null};
+  // a document in euro paid in lei: the rate of the payment (fixed, or the BNR rate) and the total in lei
+  const pl = d.plei && d.mon && d.mon !== 'RON' ? (+d.plei.curs || 0) : 0;
+  return {lines, sub, ddisc, base, cota, tva, total, tvaRon:d.mon !== 'RON' && cota ? r2(tva * curs) : null, plCurs:pl, totLei:pl ? r2(total * pl) : null};
 }
 
 // e-Factura XML (UBL 2.1, CIUS-RO 1.0.1) for an invoice to a client in Romania, to upload in SPV.
@@ -4751,16 +4760,27 @@ function taxIds(cui){
   if(/^RO\d+$/.test(c) || /^[A-Z]{2}[0-9A-Z]{2,}$/.test(c)) return {vat:c, legal:c.slice(2)};   // RO… or another EU VAT code (DE…, EL…)
   return {vat:'', legal:c};
 }
-function xmlAddress(a){
+// a branch (sucursală) or a working point of the client: no CUI or J of its own; on the document after the company
+const SUCT = {S:'Sucursala', P:'Punctul de lucru'};
+function sucName(x){ if(!x) return ''; const lab = SUCT[x.tip] || SUCT.S, den = String(x.den || '').trim(); return !den ? lab : /^(sucursal|punct)/i.test(den) ? den : lab + ' ' + den; }
+function sucAddr(x, tara){
+  const ro = (tara || 'RO') === 'RO';
+  return [x.adr, [x.cp, x.loc].filter(Boolean).join(' '), ro ? (x.jud === 'B' ? 'București' : x.jud ? 'jud. ' + (RO_JUD[x.jud] || x.jud) : '') : x.jud]
+    .filter(v => v && String(v).trim()).join(', ');
+}
+function sucText(c){ const x = c && c.suc; if(!x) return ''; const a = sucAddr(x, c.tara); return 'prin ' + sucName(x) + (a ? ', adresa ' + a : ''); }
+const sucKey = x => compact(x.den) + '|' + compact(x.adr) + '|' + compact(x.loc);
+function xmlAddress(a, tag){
+  tag = tag || 'cac:PostalAddress';
   const ro = (a.tara || 'RO') === 'RO';
   const city = ro && a.jud === 'B' ? String(a.loc || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^SECTORUL?/, 'SECTOR') : a.loc;
-  return '<cac:PostalAddress>' +
+  return '<' + tag + '>' +
     `<cbc:StreetName>${xe(cut(a.adr, 150))}</cbc:StreetName>` +
     `<cbc:CityName>${xe(cut(city, 50))}</cbc:CityName>` +
     (a.cp ? `<cbc:PostalZone>${xe(cut(a.cp, 20))}</cbc:PostalZone>` : '') +
     (ro ? `<cbc:CountrySubentity>RO-${xe(a.jud)}</cbc:CountrySubentity>` : (a.jud ? `<cbc:CountrySubentity>${xe(cut(a.jud, 50))}</cbc:CountrySubentity>` : '')) +
     `<cac:Country><cbc:IdentificationCode>${xe(a.tara || 'RO')}</cbc:IdentificationCode></cac:Country>` +
-    '</cac:PostalAddress>';
+    '</' + tag + '>';
 }
 function xmlParty(p, seller){
   const t = taxIds(p.cui);
@@ -4807,6 +4827,8 @@ function efacturaXML(d, firma){
   if(d.sto) notes.push(`Stornare a facturii ${d.sto.serie} ${d.sto.nr} din ${d.sto.dataRo}.`);
   if(REG[reg].text) notes.push(REG[reg].text);
   if(d.ment) notes.push(d.ment);
+  const plt = pleiText(d, c); if(plt) notes.push(plt);
+  const suc = d.client && d.client.suc && d.client.suc.loc ? d.client.suc : null;
   const avz = d.avize || [], ref = d.ref || {};
   if(avz.length > 1) notes.push('Avize de însoțire: ' + avz.map(a => a.serie + ' ' + a.nr + ' din ' + roDate(a.data)).join(', ') + '.');
   const accts = conturi(firma, cur);
@@ -4830,7 +4852,10 @@ function efacturaXML(d, firma){
     (ref.ctr ? `<cac:ContractDocumentReference><cbc:ID>${xe(cut(ref.ctr, 200))}</cbc:ID></cac:ContractDocumentReference>` : '') +
     '<cac:AccountingSupplierParty>' + xmlParty(firma, true) + '</cac:AccountingSupplierParty>' +
     '<cac:AccountingCustomerParty>' + xmlParty(d.client, false) + '</cac:AccountingCustomerParty>' +
-    (ref.livr ? `<cac:Delivery><cbc:ActualDeliveryDate>${ref.livr}</cbc:ActualDeliveryDate></cac:Delivery>` : '') +
+    (ref.livr || suc ? '<cac:Delivery>' + (ref.livr ? `<cbc:ActualDeliveryDate>${ref.livr}</cbc:ActualDeliveryDate>` : '') +
+      (suc ? '<cac:DeliveryLocation>' + xmlAddress(Object.assign({}, suc, {tara:d.client.tara || 'RO'}), 'cac:Address') + '</cac:DeliveryLocation>' +
+        `<cac:DeliveryParty><cac:PartyName><cbc:Name>${xe(cut(sucName(suc), 200))}</cbc:Name></cac:PartyName></cac:DeliveryParty>` : '') +
+      '</cac:Delivery>' : '') +
     (toBank ? accts.map(a => `<cac:PaymentMeans><cbc:PaymentMeansCode>${pm}</cbc:PaymentMeansCode><cac:PayeeFinancialAccount><cbc:ID>${xe(a.iban)}</cbc:ID>` +
         (a.bic ? `<cac:FinancialInstitutionBranch><cbc:ID>${xe(cut(a.bic, 11))}</cbc:ID></cac:FinancialInstitutionBranch>` : '') + '</cac:PayeeFinancialAccount></cac:PaymentMeans>').join('')
       : `<cac:PaymentMeans><cbc:PaymentMeansCode>${pm}</cbc:PaymentMeansCode></cac:PaymentMeans>`) +
@@ -4881,9 +4906,24 @@ function partyLines(p, seller){
     .filter(x => x && String(x).trim()).join(', ');
   if(place) out.push(place);
   if(p.tel || p.email) out.push([p.tel, p.email].filter(Boolean).join(' · '));
+  if(!seller && p.suc) out.push(sucText(p));
   return out;
 }
-async function docPDF(d, firma){
+// a big diagonal word over each page: PREVIZUALIZARE (nothing issued) or ANULATĂ
+function pdfMark(pdf, text, col, W, H, size){
+  const pages = pdf.getNumberOfPages();
+  for(let p = 1; p <= pages; p++){
+    pdf.setPage(p);
+    let gs = false;
+    try{ pdf.setGState(new pdf.GState({opacity:0.13})); gs = true; }catch(e){}
+    pdf.setFont('Bw', 'bold'); pdf.setFontSize(size); pdf.setTextColor(...(gs ? col : [232, 232, 232]));
+    const w = pdf.getTextWidth(text), k = Math.SQRT1_2;
+    pdf.text(text, W / 2 - w / 2 * k + size * 0.12, H / 2 + w / 2 * k + size * 0.12, {angle:45});
+    if(gs) try{ pdf.setGState(new pdf.GState({opacity:1})); }catch(e){}
+  }
+}
+async function docPDF(d, firma, o){
+  o = o || {};
   const {jsPDF} = window.jspdf;
   const pdf = new jsPDF({unit:'mm', format:'a4', compress:true});
   pdf.addFileToVFS('n.ttf', PDF_FONTS.n); pdf.addFont('n.ttf', 'Bw', 'normal');
@@ -4905,6 +4945,7 @@ async function docPDF(d, firma){
   right.push([(d.tip === 'FC' ? 'Data emiterii: ' : 'Data: ') + roDate(d.data), false]);
   if(d.tip === 'OF' && d.valab) right.push(['Valabilă până la: ' + roDate(d.valab), false]);
   if(d.tip !== 'OF' && !av && d.scad) right.push(['Data scadenței: ' + roDate(d.scad), false]);
+  if(d.tip === 'FC' && d.stare === 'anulata') right.push(['Anulată' + (d.anul && d.anul.t ? ' la ' + hDate(d.anul.t) : ''), true]);
   right.forEach(([t, b], i) => { font(b, b ? 11 : 9.5); pdf.text(t, W - M, y + 2 + i * 5, {align:'right'}); });
   y += Math.max(10, right.length * 5 + 2);
   pdf.setDrawColor(...GOLD); pdf.setLineWidth(0.6); pdf.line(M, y, W - M, y); y += 5;
@@ -4992,7 +5033,7 @@ async function docPDF(d, firma){
   if(av) tot = priced ? [['TOTAL (fără TVA)', m2(c.base) + ' ' + cur, true]] : [['CANTITATE TOTALĂ', qf(c.lines.reduce((a, l) => a + l.cant, 0)), true]];
   else {
     tot = [['Total fără TVA', m2(c.base) + ' ' + cur, false], [d.reg === 'S' ? 'TVA ' + c.cota + '%' : 'TVA', m2(c.tva) + ' ' + cur, false]];
-    if(c.tvaRon != null) tot.push([`TVA în lei (curs BNR ${String(d.curs).replace('.', ',')})`, m2(c.tvaRon) + ' RON', false]);
+    if(c.tvaRon != null) tot.push([`TVA în lei (curs BNR ${k4(d.curs)}${d.cursd ? ' din ' + roDate(d.cursd) : ''})`, m2(c.tvaRon) + ' RON', false]);
     tot.push([d.tip === 'OF' ? 'TOTAL' : 'TOTAL DE PLATĂ', m2(c.total) + ' ' + cur, true]);
   }
   room(tot.length * 6 + 6); y += 3;
@@ -5001,6 +5042,9 @@ async function docPDF(d, firma){
     font(b, b ? 12 : 10); pdf.text(l, W - M - 52, y + 4, {align:'right'}); pdf.text(v, W - M, y + 4, {align:'right'}); y += b ? 7 : 5.5;
   });
   y += 4;
+  // paid in lei: right under the totals, so the client sees what to pay
+  const plt = !av ? pleiText(d, c) : '';
+  if(plt){ font(true, 10); const parts = pdf.splitTextToSize(plt, CW); room(parts.length * 4.8 + 3); pdf.text(parts, M, y + 1); y += parts.length * 4.8 + 3; }
   // mentions
   const ment = [];
   if(d.sto) ment.push(`Stornare a facturii ${d.sto.serie} ${d.sto.nr} din ${d.sto.dataRo}.`);
@@ -5043,13 +5087,16 @@ async function docPDF(d, firma){
   const pages = pdf.getNumberOfPages();
   for(let p = 1; p <= pages; p++){
     pdf.setPage(p); font(false, 7.5, MUT);
-    pdf.text((d.tip === 'OF' ? 'Ofertă' : d.serie + ' ' + d.nr) + ' · pagina ' + p + ' din ' + pages, W - M, H - 6, {align:'right'});
+    pdf.text((d.tip === 'OF' ? 'Ofertă' : d.serie + ' ' + d.nr) + (o.mark ? ' · previzualizare' : '') + ' · pagina ' + p + ' din ' + pages, W - M, H - 6, {align:'right'});
   }
+  if(o.mark) pdfMark(pdf, o.mark, [90, 98, 108], W, H, 64);
+  else if((d.tip === 'FC' || d.tip === 'AV') && d.stare === 'anulata') pdfMark(pdf, d.tip === 'FC' ? 'ANULATĂ' : 'ANULAT', [190, 30, 30], W, H, 110);
   return pdf.output('blob');
 }
 
 // the bon de comandă, for the warehouse: no prices, no letterhead; depot by depot, shelf by shelf, with boxes to tick
-async function bonPDF(b, P){
+async function bonPDF(b, P, o){
+  o = o || {};
   const {jsPDF} = window.jspdf;
   const pdf = new jsPDF({unit:'mm', format:'a4', compress:true});
   pdf.addFileToVFS('n.ttf', PDF_FONTS.n); pdf.addFont('n.ttf', 'Bw', 'normal');
@@ -5139,6 +5186,7 @@ async function bonPDF(b, P){
     pdf.setPage(pg); font(false, 7.5, MUT);
     pdf.text('Bon de comandă ' + b.serie + ' ' + b.nr + ' · doar pentru depozit · pagina ' + pg + ' din ' + pages, W - M, H - 6, {align:'right'});
   }
+  if(o.mark) pdfMark(pdf, o.mark, [90, 98, 108], W, H, 64);
   return pdf.output('blob');
 }
 
@@ -5191,7 +5239,7 @@ const COUNTRIES = {RO:'România', AT:'Austria', BE:'Belgia', BG:'Bulgaria', CY:'
   MD:'Republica Moldova', UA:'Ucraina', RS:'Serbia', TR:'Turcia', GB:'Regatul Unit', CH:'Elveția', NO:'Norvegia', US:'Statele Unite', CN:'China'};
 const CLI_F = ['den', 'cui', 'rc', 'adr', 'loc', 'jud', 'cp', 'tara', 'tel', 'email'];
 const LS_WMD = 'fb_wm_documente', LS_WMC = 'fb_wm_clienti', LS_WMB = 'fb_wm_bonuri', LS_FXED = 'fx_draft';
-const FX = {docs:{}, clients:{}, bons:{}, firma:null, err:'', berr:'', ready:false, bready:false, un:[], cliOn:false, firmaOn:false, gen:0,
+const FX = {docs:{}, clients:{}, bons:{}, firma:null, err:'', berr:'', ready:false, bready:false, un:[], cliOn:false, firmaOn:false, gen:0, nums:null, numsOn:false, bnr:'',
   page:'list', filter:'all', q:'', show:60, sel:'', bsel:'', bfrom:'', ed:null, edBuilt:false, busy:false, lw:null, pick:'', bdirty:false};
 
 /* dates: working days in Romania (weekends and legal holidays), for the 5 working days to send an invoice to SPV */
@@ -5217,7 +5265,7 @@ function holidays(y){
 const workday = dt => dt.getDay() !== 0 && dt.getDay() !== 6 && !holidays(dt.getFullYear()).has(isoD(dt));
 function addWork(s, n){ const d = parseD(s); while(n > 0){ d.setDate(d.getDate() + 1); if(workday(d)) n--; } return isoD(d); }
 function spvInfo(d){
-  if(!d || !d.spv) return null;
+  if(!d || !d.spv || d.stare === 'anulata') return null;
   const due = addWork(d.data, 5);
   if(d.spv.s === 'da') return {sent:true, due};
   const t = todayS();
@@ -5232,7 +5280,7 @@ function dueText(s){
   return 'termen ' + roDate(s.due) + ' (' + (s.left === 1 ? 'o zi lucrătoare' : s.left + ' zile lucrătoare') + ')';
 }
 function spvPending(){
-  const list = Object.values(FX.docs).filter(d => d.tip === 'FC' && d.spv && d.spv.s !== 'da').map(spvInfo).sort((a, b) => a.due < b.due ? -1 : a.due > b.due ? 1 : 0);
+  const list = Object.values(FX.docs).filter(d => d.tip === 'FC' && d.spv && d.spv.s !== 'da' && d.stare !== 'anulata').map(spvInfo).sort((a, b) => a.due < b.due ? -1 : a.due > b.due ? 1 : 0);
   return {n:list.length, first:list[0] || null, lvl:list.some(x => x.lvl === 'err') ? 'err' : 'warn'};
 }
 // a sale aviz is invoiced by the 15th of the next month (art. 319 alin. (16) Cod fiscal)
@@ -5354,7 +5402,7 @@ function startFact(){
 function stopFact(){
   FX.gen++;
   FX.un.forEach(u => { try{ u(); }catch(e){} });
-  Object.assign(FX, {docs:{}, clients:{}, bons:{}, firma:null, err:'', berr:'', ready:false, bready:false, un:[], cliOn:false, firmaOn:false, page:'list', sel:'', bsel:'', bfrom:'', ed:null, edBuilt:false, busy:false, lw:null, pick:''});
+  Object.assign(FX, {docs:{}, clients:{}, bons:{}, firma:null, err:'', berr:'', ready:false, bready:false, un:[], cliOn:false, firmaOn:false, nums:null, numsOn:false, bnr:'', page:'list', sel:'', bsel:'', bfrom:'', ed:null, edBuilt:false, busy:false, lw:null, pick:''});
   rzReset();
 }
 function fxEnsure(){
@@ -5367,6 +5415,36 @@ function fxEnsure(){
     FX.firmaOn = true;
     try{ FX.un.push(FB.watchDoc('setari', 'firma', v => { if(gen !== FX.gen) return; FX.firma = v; if(FX.page === 'doc') fxRender(); }, () => {})); }catch(e){}
   }
+  // the counters of the numbers: the editor shows the number a document will get (not reserved: a colleague may take it first)
+  if(!FX.numsOn){
+    FX.numsOn = true;
+    try{ FX.un.push(FB.watchDoc('setari', 'numere', v => { if(gen !== FX.gen) return; FX.nums = v || {}; edNr(); }, () => {})); }catch(e){}
+  }
+}
+const nextN = tip => FX.nums ? String(((+FX.nums[tip]) || 0) + 1).padStart(6, '0') : '';
+const nextNr = tip => nextN(tip) ? SERIE[tip] + ' ' + nextN(tip) : '';
+/* the BNR exchange rate of a day, from cursbnr.ro (free, no key, at most 30 questions a minute): the last rate BNR
+   published on or before that day (weekends and holidays: the one before). BNR publishes after 13:00 on banking days. */
+const BNR_C = {};
+async function bnrRate(day){
+  const t = todayS(); if(day > t) day = t;
+  const saved = lsGet('fx_bnr') || {};
+  const hit = BNR_C[day] || (day < t ? saved[day] : null);
+  if(hit && (day < t || Date.now() - hit.at < 6e5)) return hit;
+  const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+  const tm = setTimeout(() => { if(ctl) ctl.abort(); }, 9000);
+  try{
+    const r = await fetch('https://www.cursbnr.ro/api/v1/rates?currency=EUR&date=' + day, ctl ? {signal:ctl.signal, cache:'no-store'} : {cache:'no-store'});
+    if(!r.ok) return null;
+    const j = await r.json(), rt = j && j.rates ? j.rates : {};
+    const v = +(rt.EUR != null ? rt.EUR : rt.eur != null ? rt.eur : j && j.rate != null ? j.rate : j && j.value);
+    if(!(v > 1 && v < 30)) return null;
+    const out = {v, date:/^\d{4}-\d{2}-\d{2}$/.test(String(j.date || '')) ? j.date : day, at:Date.now()};
+    BNR_C[day] = out;
+    if(day < t){ saved[day] = out; const ks = Object.keys(saved).sort(); ks.slice(0, Math.max(0, ks.length - 60)).forEach(k => delete saved[k]); lsSet('fx_bnr', saved); }
+    return out;
+  }catch(e){ return null; }
+  finally{ clearTimeout(tm); }
 }
 function fxChanged(){ rzReset(); onData(); }
 const firma = () => Object.assign({}, FIRMA_DEF, FX.firma || {});
@@ -5422,6 +5500,7 @@ const pcs = d => (d.linii || []).reduce((a, l) => a + (l.cant > 0 ? surQ(l) : 0)
 function fxChips(d){
   const t = todayS(), c = [];
   if(d.tip === 'FC'){
+    if(d.stare === 'anulata') return [['off', 'Anulată' + (d.anul && d.anul.t ? ' · ' + whenStr(d.anul.t) : '')]];
     if(d.sto) c.push(['off', 'Storno la ' + d.sto.serie + ' ' + d.sto.nr]);
     if(d.stornata) c.push(['off', 'Stornată prin ' + d.stornata.serie + ' ' + d.stornata.nr]);
     if(d.data > t) c.push(['warn', 'Cu data ' + roDate(d.data)]);
@@ -5484,10 +5563,10 @@ function alertHtml(sp, ap){
 function fxRenderList(){
   const all = fxAll(), t = todayS(), F = fxCan(), bons = bnAll();
   if(!F) FX.filter = 'BC';
-  const pend = all.filter(d => d.tip === 'FC' && d.spv && d.spv.s !== 'da'), avf = all.filter(avOpen);
+  const pend = all.filter(d => d.tip === 'FC' && d.spv && d.spv.s !== 'da' && d.stare !== 'anulata'), avf = all.filter(avOpen);
   const er = $('#fx-err'), rules = F ? FX.err || (FX.berr === 'rules' ? 'rules' : '') : FX.berr;
   er.textContent = rules === 'rules'
-    ? (RT.admin ? 'Regulile din Firebase nu sunt încă actualizate pentru Ofertare / Facturare și bonurile de comandă. Copiați în Firebase → Firestore Database → Rules textul din fișierul REGULI-FIREBASE-v17 și apăsați Publish.'
+    ? (RT.admin ? 'Regulile din Firebase nu sunt încă actualizate pentru Ofertare / Facturare și bonurile de comandă. Copiați în Firebase → Firestore Database → Rules textul din fișierul REGULI-FIREBASE-v19 și apăsați Publish.'
       : 'Ofertare / Facturare sau bonurile de comandă nu sunt încă pornite în baza de date. Cereți unui administrator să actualizeze regulile din Firebase.')
     : rules === 'net' ? 'Nu pot citi documentele. Verificați internetul.' : '';
   er.hidden = !rules;
@@ -5522,11 +5601,12 @@ function fxRenderList(){
 /* one document */
 function fxTitle(d){ return d.tip === 'OF' ? 'Ofertă' : (d.sto ? 'Factură storno' : TIPN[d.tip].t) + ' ' + d.serie + ' ' + d.nr; }
 function partyHtml(c){
-  const t = taxIds(c.cui), ro = (c.tara || 'RO') === 'RO';
+  const t = taxIds(c.cui), ro = (c.tara || 'RO') === 'RO', sc = sucText(c);
   const place = [c.adr, [c.cp, c.loc].filter(Boolean).join(' '), ro ? (c.jud === 'B' ? 'București' : c.jud ? 'jud. ' + (RO_JUD[c.jud] || c.jud) : '') : c.jud, COUNTRIES[c.tara] || c.tara].filter(Boolean).join(', ');
   return `<div class="fx-party"><b>${esc(c.den || '–')}</b>` +
     (c.cui ? `<span>${t.vat ? 'Cod TVA' : c.pf ? 'CNP' : 'CUI'}: ${esc(c.cui)}</span>` : '') + (c.rc ? `<span>Reg. Com.: ${esc(c.rc)}</span>` : '') +
-    (place ? `<span>${esc(place)}</span>` : '') + ((c.tel || c.email) ? `<span>${esc([c.tel, c.email].filter(Boolean).join(' · '))}</span>` : '') + '</div>';
+    (place ? `<span>${esc(place)}</span>` : '') + ((c.tel || c.email) ? `<span>${esc([c.tel, c.email].filter(Boolean).join(' · '))}</span>` : '') +
+    (sc ? `<span class="fx-sucl">${esc(sc)}</span>` : '') + '</div>';
 }
 function totHtml(c, d){
   const cur = esc(d.mon || 'RON');
@@ -5536,17 +5616,33 @@ function totHtml(c, d){
     (c.ddisc ? `<span>Total produse</span><b>${m2(c.sub)} ${cur}</b><span>Discount${d.dtip === '%' ? ' ' + qf(+d.dval) + '%' : ''}</span><b>${m2(-c.ddisc)} ${cur}</b>` : '') +
     `<span>Total fără TVA</span><b>${m2(c.base)} ${cur}</b>` +
     `<span>${d.reg === 'S' ? 'TVA ' + c.cota + '%' : 'TVA 0% (' + (d.reg === 'IC' ? 'livrare în UE' : 'export') + ')'}</span><b>${m2(c.tva)} ${cur}</b>` +
-    (c.tvaRon != null ? `<span>TVA în lei (curs ${esc(String(d.curs).replace('.', ','))})</span><b>${m2(c.tvaRon)} RON</b>` : '') +
-    `<span style="color:var(--ink);font-weight:700">Total${d.tip === 'OF' ? '' : ' de plată'}</span><b class="big" style="font:700 24px/1.1 var(--f-display)">${m2(c.total)} ${cur}</b></div>`;
+    (c.tvaRon != null ? `<span>TVA în lei (curs BNR ${esc(k4(d.curs))}${d.cursd ? ' din ' + roDate(d.cursd) : ''})</span><b>${m2(c.tvaRon)} RON</b>` : '') +
+    `<span style="color:var(--ink);font-weight:700">Total${d.tip === 'OF' ? '' : ' de plată'}</span><b class="big" style="font:700 24px/1.1 var(--f-display)">${m2(c.total)} ${cur}</b>` +
+    (c.totLei != null ? `<span style="color:var(--ink);font-weight:700">Total de plată în lei</span><b style="font:700 19px/1.1 var(--f-display)">${m2(c.totLei)} RON</b><b class="pl">${esc(pleiText(d, c))}</b>` : '') + '</div>';
 }
 // payment: "ordin de plată / virament bancar, în 15 zile de la data facturii (scadența 16.12.2026)"
 function plataText(d){
   const p = d.plata; if(!p || d.tip === 'AV') return '';
   const mod = (PLATA[p.mod] || PLATA.OP)[1];
+  // the term runs from the day the invoice is uploaded in SPV: no due date on the document
+  if(p.de === 'spv' && +p.zile > 0) return mod + ', în ' + zile(+p.zile) + ' de la data încărcării facturii în SPV';
   const z = d.tip === 'OF' ? (+p.zile || 0) : Math.max(0, daysBetween(d.data, d.scad || d.data));
   const when = d.tip === 'OF' ? (z ? `în ${zile(z)} de la data facturii` : 'la vedere')
     : (z ? `în ${zile(z)} de la data facturii (scadența ${roDate(d.scad)})` : `la vedere (scadența ${roDate(d.scad || d.data)})`);
   return mod + ', ' + when;
+}
+// paid in lei: "Plata se face în lei, la cursul BNR din 05.12.2026: 1 EUR = 5,0912 lei. Total de plată: 6.162,15 lei."
+function pleiText(d, c){
+  c = c || docCalc(d); if(c.totLei == null) return '';
+  const fix = d.plei.tip === 'fix';
+  return `Plata se face în lei, la ${fix ? 'cursul convenit' : 'cursul BNR' + (d.cursd ? ' din ' + roDate(d.cursd) : '')}: 1 ${d.mon} = ${k4(c.plCurs)} lei. Total de plată: ${m2(c.totLei)} lei.`;
+}
+// a term from the SPV upload: in the app, the due date counts from the day the invoice was marked sent
+function scadSpv(d){
+  const p = d.plata; if(!p || p.de !== 'spv' || !(+p.zile > 0)) return null;
+  const z = +p.zile;
+  if(d.tip === 'FC' && d.spv && d.spv.s === 'da' && d.spv.t){ const from = isoD(new Date(d.spv.t)); return {due:addDays(from, z), from, z}; }
+  return {due:'', from:'', z};
 }
 const expAny = x => !!x && ['del', 'ci', 'auto', 'data', 'ora', 'uit'].some(k => x[k]);
 function refLines(d){
@@ -5570,9 +5666,11 @@ function fxRenderDoc(){
   const acts = [A('pdf', 'Descarcă PDF', 'primary')];
   const active = d.stare === 'activa';
   if(d.tip === 'FC'){
+    const off = d.stare === 'anulata';
     if(s) acts.push(A('xml', 'Fișier e-Factura (XML)'), s.sent ? A('spv-nu', 'Marchează netrimisă în SPV', 'ghost') : A('spv-da', 'Marchează trimisă în SPV', s.lvl === 'err' ? 'warn' : ''));
-    if(!d.sto && !d.stornata) acts.push(A('bon', bonLabel(id)));
-    if(!d.sto && !d.stornata) acts.push(A('storno', 'Stornează factura', 'danger'));
+    if(!d.sto && !d.stornata && !off) acts.push(A('bon', bonLabel(id)));
+    if(fcCanCancel(d)) acts.push(A('fc-cancel', 'Anulează factura', 'danger'));
+    if(!d.sto && !d.stornata && !off) acts.push(A('storno', 'Stornează factura', 'danger'));
     acts.push(A('dup', 'Factură nouă după aceasta', 'ghost'));
   } else if(av){
     if(d.motiv === 'V' && active) acts.push(A('av-fc', 'Fă factură din aviz'));
@@ -5598,7 +5696,11 @@ function fxRenderDoc(){
   if(d.tip === 'OF') kv.push(['Valabilă până la', roDate(d.valab)]);
   const dl = (d.tip === 'OF' || d.tip === 'PF') ? dlvOf(id) : null;
   if(dl) kv.push(['Livrat', fmt(dlvPcs(d, dl)) + ' din ' + fmt(ordPcs(d)) + ' buc, cu ' + (dl.docs.length === 1 ? 'un document' : dl.docs.length + ' documente')]);
-  if(d.tip !== 'OF' && !av && d.scad) kv.push(['Scadența', roDate(d.scad)]);
+  if(d.tip === 'FC' && d.stare === 'anulata') kv.push(['Anulată', (d.anul ? [d.anul.nm, whenStr(d.anul.t)].filter(Boolean).join(', ') : '') || 'da']);
+  const ss = d.tip !== 'OF' && !av ? scadSpv(d) : null;
+  if(ss) kv.push(['Scadența', ss.due ? roDate(ss.due) + ' (' + zile(ss.z) + ' de la ' + roDate(ss.from) + ', ziua marcării în SPV)'
+    : d.tip === 'FC' ? (d.stare === 'anulata' ? '–' : zile(ss.z) + ' de la încărcarea în SPV; se calculează când marcați factura trimisă') : zile(ss.z) + ' de la încărcarea facturii în SPV']);
+  else if(d.tip !== 'OF' && !av && d.scad) kv.push(['Scadența', roDate(d.scad)]);
   if(plataText(d)) kv.push(['Plata', plataText(d)]);
   if(!av) kv.push(['Moneda', d.mon || 'RON'], ['TVA', REG[d.reg] ? REG[d.reg].label : '']);
   else if(d.cp) kv.push(['Moneda', d.mon || 'RON']);
@@ -5677,15 +5779,21 @@ function edFrom(tip, from, mode){
   const F = firma(), t = todayS(), zs = F.zs === '' || F.zs == null || isNaN(+F.zs) ? 15 : +F.zs;
   const e = {mode:mode || 'new', id:'', src:'', tip, client:{tara:'RO', jud:'', pf:false}, cid:'', mon:'RON', reg:'S', curs:'',
     data:t, scad:addDays(t, zs), valab:addDays(t, +F.zo || 15), linii:[], dtip:'%', dval:'', ment:'', tm:false, tr:false,
-    plata:{mod:'OP', zile:String(zs)}, exp:EXP0(), ref:REF0(), nint:'', motiv:'V', cp:true, tcp:false, tloc:'', avize:[],
-    bon:'', part:'', dprep:'', oprep:''};
+    plata:{mod:'OP', zile:String(zs), de:''}, exp:EXP0(), ref:REF0(), nint:'', motiv:'V', cp:true, tcp:false, tloc:'', avize:[],
+    bon:'', part:'', dprep:'', oprep:'',
+    // euro paid in lei (pl): the rate of the payment is the BNR rate or a fixed one (plt, plc); the BNR rate (curs) of cursd,
+    // filled from cursbnr.ro unless typed by hand (cursA), for the date cursq
+    pl:false, plt:'bnr', plc:'', cursd:'', cursq:'', cursA:true};
   if(from){
     e.client = Object.assign({tara:'RO', jud:'', pf:false}, from.client || {});
     e.cid = from.cid || ''; e.mon = from.mon || 'RON'; e.reg = from.reg || 'S'; e.curs = numStr(from.curs || '');
     e.linii = (from.linii || []).map(l => Object.assign(edLine(l), {av:''}));
     e.dtip = from.dtip || '%'; e.dval = numStr(from.dval || ''); e.ment = from.ment || '';
     e.tm = e.tr = true;
-    if(from.plata) e.plata = {mod:from.plata.mod || 'OP', zile:from.plata.zile == null ? String(zs) : String(from.plata.zile)};
+    if(from.plata) e.plata = {mod:from.plata.mod || 'OP', zile:from.plata.zile == null ? String(zs) : String(from.plata.zile), de:from.plata.de || ''};
+    e.pl = !!from.plei; e.plt = from.plei && from.plei.tip === 'fix' ? 'fix' : 'bnr'; e.plc = from.plei && from.plei.tip === 'fix' ? numStr(from.plei.curs) : '';
+    // a new date takes the BNR rate of that date; a change keeps the rate it had, unless its date changes
+    if(mode === 'edit'){ e.cursd = from.cursd || ''; e.cursq = from.cursd ? from.data : ''; e.cursA = !!from.cursd || !from.curs; }
     if(from.ref) Object.assign(e.ref, {cmd:from.ref.cmd || '', ctr:from.ref.ctr || ''});
     if(from.tip === 'AV'){ e.motiv = from.motiv || 'V'; e.cp = !!from.cp; e.tcp = true; e.tloc = from.tloc || ''; e.reg = 'S'; }
     if(mode === 'edit'){
@@ -5775,11 +5883,18 @@ function edDoc(e){
   e = e || FX.ed;
   const av = e.tip === 'AV', pr = priced(e), tr = o => { const x = {}; Object.keys(o).forEach(k => { x[k] = String(o[k] || '').trim(); }); return x; };
   const exp = tr(e.exp), ref = tr(e.ref);
-  const d = {tip:e.tip, client:Object.assign({}, e.client, {pf:!!e.client.pf}), cid:e.cid || '', mon:e.mon, reg:av ? 'S' : e.reg, cota:!av && e.reg === 'S' ? COTA : 0,
-    curs:num0(e.curs), data:e.data, scad:e.tip === 'OF' || av ? '' : e.scad, valab:e.tip === 'OF' ? e.valab : '',
+  // the term from the SPV upload: only for documents with VAT (they go to SPV) and a term of some days
+  const spv = !av && e.reg === 'S' && e.plata.de === 'spv' && +e.plata.zile > 0;
+  const cli = Object.assign({}, e.client, {pf:!!e.client.pf}); delete cli.sucs;
+  if(cli.suc){ const x = cli.suc, tr = k => String(x[k] || '').trim(); cli.suc = {tip:x.tip === 'P' ? 'P' : 'S', den:tr('den'), adr:tr('adr'), loc:tr('loc'), jud:tr('jud'), cp:tr('cp')}; }
+  else delete cli.suc;
+  const eur = e.mon !== 'RON';
+  const d = {tip:e.tip, client:cli, cid:e.cid || '', mon:e.mon, reg:av ? 'S' : e.reg, cota:!av && e.reg === 'S' ? COTA : 0,
+    curs:num0(e.curs), cursd:eur && e.cursA ? e.cursd || '' : '', data:e.data, scad:e.tip === 'OF' || av || spv ? '' : e.scad, valab:e.tip === 'OF' ? e.valab : '',
+    plei:eur && e.pl && !av ? {tip:e.plt === 'fix' ? 'fix' : 'bnr', curs:e.plt === 'fix' ? num0(e.plc) : num0(e.curs)} : null,
     linii:e.linii.map(l => lineOut(l, pr)),
     dtip:av ? '%' : e.dtip, dval:av ? 0 : num0(e.dval), ment:(e.ment || '').trim(), nint:(e.nint || '').trim(),
-    plata:av ? null : {mod:e.plata.mod || 'OP', zile:e.plata.zile === '' ? null : +e.plata.zile},
+    plata:av ? null : Object.assign({mod:e.plata.mod || 'OP', zile:e.plata.zile === '' ? null : +e.plata.zile}, spv ? {de:'spv'} : {}),
     exp:(e.tip === 'FC' || av) && expAny(exp) ? exp : null,
     ref:Object.values(ref).some(Boolean) ? ref : null};
   if(av){ d.motiv = e.motiv; d.cp = !!e.cp; d.tloc = e.motiv === 'T' ? String(e.tloc || '').trim() : ''; if(e.motiv === 'T') d.client = {}; }
@@ -5824,18 +5939,47 @@ function edCliHtml(){
     inp('cui', c.pf ? 'CNP' : 'CUI / cod TVA', '', 'autocapitalize="characters" spellcheck="false"') + inp('rc', 'Nr. Reg. Com.', '', 'autocapitalize="characters" spellcheck="false"') +
     tara + jud + loc + inp('cp', 'Cod poștal', '', 'inputmode="numeric"') + inp('adr', 'Adresa (stradă, număr) *', 'w2') +
     inp('email', 'Email', '', 'type="email" inputmode="email" autocapitalize="off" spellcheck="false"') + inp('tel', 'Telefon', '', 'type="tel" inputmode="tel"') +
-    `<label class="ck w2"><input type="checkbox" data-c="pf"${c.pf ? ' checked' : ''}> Persoană fizică (fără CUI)</label></div>`;
+    `<label class="ck w2"><input type="checkbox" data-c="pf"${c.pf ? ' checked' : ''}> Persoană fizică (fără CUI)</label>` +
+    (e.tip !== 'BC' ? edSucHtml() : '') + '</div>';
 }
+// branches used before for this client (kept on the client, newest first)
+function sucSaved(e){ const c = (e.cid && FX.clients[e.cid]) || e.client; return c && Array.isArray(c.sucs) ? c.sucs.filter(x => x && (x.den || x.adr)) : []; }
+function edSucHtml(){
+  const e = FX.ed, c = e.client, x = c.suc, ro = (c.tara || 'RO') === 'RO';
+  let h = `<label class="ck w2"><input type="checkbox" data-sc="on"${x ? ' checked' : ''}> Sucursală / punct de lucru</label>`;
+  if(!x) return h;
+  const saved = sucSaved(e);
+  const inp = (k, lab, cls, extra) => `<label${cls ? ` class="${cls}"` : ''}>${lab}<input data-sc="${k}" value="${esc(x[k] || '')}" ${extra || ''}></label>`;
+  const sel = (k, lab, opts) => `<label>${lab}<select data-sc="${k}"><option value="">alege…</option>${opts.map(([v, l]) => `<option value="${esc(v)}"${x[k] === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
+  return h + '<div class="fx-suc w2">' +
+    (saved.length ? `<div class="fx-f"><span class="fx-l">Folosite înainte</span><div class="fx-seg">${saved.map((y, i) =>
+      `<button type="button" class="sg${sucKey(y) === sucKey(x) ? ' on' : ''}" data-a="sucp" data-i="${i}">${esc(sucName(y))}${y.loc ? ' · ' + esc(y.loc) : ''}</button>`).join('')}</div></div>` : '') +
+    `<div class="fx-f"><span class="fx-l">Fel</span><div class="fx-seg">${[['S', 'Sucursală'], ['P', 'Punct de lucru']].map(([v, l]) =>
+      `<button type="button" class="sg${(x.tip || 'S') === v ? ' on' : ''}" data-a="suct" data-v="${v}">${l}</button>`).join('')}</div></div>` +
+    '<div class="fx-fg">' + inp('den', 'Denumire *', 'w2', 'spellcheck="false" placeholder="ex. Cluj"') +
+    (ro ? sel('jud', 'Județ *', Object.entries(RO_JUD).sort((a, b) => coll.compare(a[1], b[1]))) : inp('jud', 'Regiune / stat')) +
+    (ro && x.jud === 'B' ? sel('loc', 'Sector *', [1, 2, 3, 4, 5, 6].map(n => ['Sector ' + n, 'Sector ' + n])) : inp('loc', 'Localitate *')) +
+    inp('cp', 'Cod poștal', '', 'inputmode="numeric"') + inp('adr', 'Adresa (stradă, număr) *', 'w2') + '</div>' +
+    `<p class="fl-hint" id="fe-suctx">${esc(sucHint(c))}</p></div>`;
+}
+const sucHint = c => 'Pe document, după datele firmei: „' + (sucText(c) || 'prin Sucursala …, adresa …') + '”. CUI-ul și Nr. Reg. Com. rămân ale firmei.' +
+  ' În fișierul e-Factura, sucursala apare ca loc de livrare.';
 const dateIn = (k, lab, v) => `<label>${lab}<input type="date" data-e="${k}" value="${esc(v || '')}"></label>`;
 function edMtHtml(){
   const e = FX.ed;
   const f = (lab, inner) => `<div class="fx-f"><span class="fx-l">${lab}</span>${inner}</div>`;
-  const money = f('Moneda', segHtml('mon', e.mon, [['RON', 'Lei (RON)'], ['EUR', 'Euro (EUR)']])) +
-    (e.mon !== 'RON' && e.tip !== 'AV' ? `<label>Curs BNR (lei pentru 1 ${esc(e.mon)})<input data-e="curs" inputmode="decimal" value="${esc(e.curs)}" placeholder="ex. 5,0912"></label>` : '');
   if(e.tip === 'AV') return '<div class="fx-row">' + dateIn('data', 'Data avizului', e.data) + '</div>' +
     `<label class="ck"><input type="checkbox" data-e="cp"${e.cp ? ' checked' : ''}> Cu prețuri pe aviz</label>` +
-    (e.cp ? '<div class="fx-row">' + money + '</div>' : '<p class="fl-hint">Avizul arată doar denumirea, U.M. și cantitatea.</p>');
-  return '<div class="fx-row">' + money + '</div>' +
+    (e.cp ? '<div class="fx-row">' + f('Moneda', segHtml('mon', e.mon, [['RON', 'Lei (RON)'], ['EUR', 'Euro (EUR)']])) + '</div>' : '<p class="fl-hint">Avizul arată doar denumirea, U.M. și cantitatea.</p>');
+  // three ways: lei; euro; euro paid in lei (the values stay in euro, the total in lei is written under them)
+  const eur = e.mon !== 'RON', pl = eur && e.pl;
+  const money = f('Moneda', segHtml('monx', !eur ? 'RON' : pl ? 'EURL' : 'EUR', [['RON', 'Lei (RON)'], ['EUR', 'Euro (EUR)'], ['EURL', 'Euro, plata în lei']])) +
+    (eur ? '<div class="fx-row">' + `<label>Curs BNR (lei pentru 1 ${esc(e.mon)})<input data-e="curs" inputmode="decimal" value="${esc(e.curs)}" placeholder="ex. 5,0912"></label>` +
+      (pl && e.plt === 'fix' ? `<label>Curs fix pentru plată<input data-e="plc" inputmode="decimal" value="${esc(e.plc)}" placeholder="ex. 5,10"></label>` : '') + '</div>' +
+      `<p class="fl-hint" id="fe-bnr">${bnrMsg(e)}</p>` : '') +
+    (pl ? f('Plata în lei, la cursul', segHtml('plt', e.plt, [['bnr', 'Cursul BNR'], ['fix', 'Curs fix (convenit)']])) + '<p class="fl-hint" id="fe-pltx"></p>' : '') +
+    (eur && e.reg === 'S' ? '<p class="fl-hint">TVA-ul se trece și în lei, la cursul BNR.</p>' : '');
+  return money +
     f('TVA', segHtml('reg', e.reg, [['S', 'TVA ' + COTA + '%'], ['IC', '0% livrare în UE'], ['EX', '0% export']])) +
     (REG[e.reg].text ? `<p class="fl-hint">Pe document apare: „${esc(REG[e.reg].text)}”${e.tip === 'FC' ? ' Această factură nu se trimite în SPV.' : ''}</p>` : '') +
     '<div class="fx-row">' + dateIn('data', 'Data', e.data) + (e.tip === 'OF' ? dateIn('valab', 'Valabilă până la', e.valab) : '') + '</div>' +
@@ -5844,10 +5988,15 @@ function edMtHtml(){
 function edPlHtml(){
   const e = FX.ed, p = e.plata;
   const mods = Object.entries(PLATA).map(([k, v]) => `<option value="${k}"${p.mod === k ? ' selected' : ''}>${esc(v[0])}</option>`).join('');
+  const spvOk = e.reg === 'S' && +p.zile > 0, spv = spvOk && p.de === 'spv';
   return `<label>Modul de plată<select data-o="plata.mod">${mods}</select></label>` +
     `<div class="fx-f"><span class="fx-l">Termen de plată</span><div class="fx-seg" id="fe-terms">${TERMS.map(([z, l]) => `<button type="button" class="sg${String(z) === String(p.zile) ? ' on' : ''}" data-a="term" data-z="${z}">${l}</button>`).join('')}</div></div>` +
-    (e.tip === 'OF' ? '' : '<div class="fx-row">' + dateIn('scad', 'Scadența (sau alegeți altă dată)', e.scad) + '</div>') +
-    `<p class="fl-hint" id="fe-pltxt"></p>`;
+    (spvOk ? `<div class="fx-f"><span class="fx-l">Termenul curge de la</span><div class="fx-seg">${[['', 'Data facturii'], ['spv', 'Data încărcării în SPV']].map(([v, l]) =>
+      `<button type="button" class="sg${(spv ? 'spv' : '') === v ? ' on' : ''}" data-a="tde" data-v="${v}">${l}</button>`).join('')}</div></div>` : '') +
+    (spv ? `<div class="fx-row"><label>Numărul de zile<input data-o="plata.zile" inputmode="numeric" value="${esc(p.zile)}"></label></div>`
+      : e.tip === 'OF' ? '' : '<div class="fx-row">' + dateIn('scad', 'Scadența (sau alegeți altă dată)', e.scad) + '</div>') +
+    `<p class="fl-hint" id="fe-pltxt"></p>` +
+    (spv && e.tip !== 'OF' ? `<p class="fl-hint">Pe ${e.tip === 'FC' ? 'factură' : 'proformă'} nu apare data scadenței. În aplicație, scadența facturii se calculează din ziua în care o marcați „trimisă în SPV”.</p>` : '');
 }
 function edPlUpd(){
   const e = FX.ed; if(!e || !$('#fe-pltxt')) return;
@@ -5905,7 +6054,7 @@ function fxEdBuild(){
   const types = fxCan() ? [['OF', 'Ofertă'], ['PF', 'Proformă'], ['FC', 'Factură'], ['AV', 'Aviz'], ['BC', 'Bon de comandă']] : [];
   $('#fx-ed').innerHTML =
     `<div class="sh-head fx-head"><button type="button" class="iconbtn" data-a="ed-back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${back}</button>` +
-    `<div class="ttl"><h2 id="fe-title">${esc(edTitle(e))}</h2><p class="sh-sum">${esc(edSub(e))}</p></div></div>` +
+    `<div class="ttl"><h2 id="fe-title">${esc(edTitle(e))}</h2><p class="sh-sum">${esc(edSub(e))}</p><p class="sh-sum fe-nr" id="fe-nr" hidden></p></div></div>` +
     (e.mode === 'new' && types.length ? `<div class="fx-f">${segHtml('tip', e.tip, types)}</div>` : '') +
     (av && e.mode === 'new' ? `<div class="fx-f"><span class="fx-l">Motivul avizului</span>${segHtml('motiv', e.motiv, Object.entries(MOTIV).map(([k, v]) => [k, v.l]))}</div>` : '') +
     '<div class="fx-ed-grid"><div class="fx-col">' +
@@ -5931,14 +6080,48 @@ function fxEdBuild(){
       (e.tip === 'FC' ? `<p class="fl-hint">Pe factură apare și: „${esc(firma().mentFC || MENT_FC)}”</p>` : '') + '</section>') +
     `<section class="fx-sec"><h3>${BC ? 'Notă pentru depozit' : 'Notă internă'}</h3><textarea data-e="nint" rows="2" placeholder="${BC ? 'ex. clientul vine la 14:00' : 'se vede doar în aplicație, nu pe document'}">${esc(e.nint)}</textarea></section>` +
     '<section class="fx-sec" id="fe-tot"></section>' +
+    `<div class="fx-prev"><button type="button" class="btn" data-a="ed-prev">Previzualizează</button><p class="fl-hint">Vedeți PDF-ul exact cum va arăta, cu „PREVIZUALIZARE” peste pagină. Nu se emite nimic și nu se folosește niciun număr.</p></div>` +
     '</div></div>' +
     '<p class="fx-err" id="fe-err" hidden></p>' +
     `<div class="fx-edbar"><div class="tt"><span>${BC ? 'Bucăți' : 'Total'}</span><b id="fe-total"></b></div><button type="button" class="btn primary" data-a="ed-save" id="fe-save"></button></div>`;
   FX.edBuilt = true;
   // what the editor held when it opened: leaving an edited document asks only if something changed since
-  if(FX.ed0k !== e){ FX.ed0k = e; FX.ed0 = null; setTimeout(() => { if(FX.ed === e && FX.ed0 == null) FX.ed0 = edSig(e); }, 0); }
+  if(FX.ed0k !== e){ FX.ed0k = e; FX.ed0 = null; FX.bnr = ''; setTimeout(() => { if(FX.ed === e && FX.ed0 == null) FX.ed0 = edSig(e); }, 0); }
   if(!BC){ edCli(); edMt(); edPl(); edEx(); edRf(); edAvs(); edDisc(); }
-  edLines(); edBar();
+  edLines(); edBar(); edNr();
+  if(e.mode !== 'edit') setTimeout(() => bnrFill(false), 0);
+}
+// "Va primi numărul VAD CJ 000007": live from the counters; not reserved
+function edNr(){
+  const p = $('#fe-nr'), e = FX.ed; if(!p || !e || FX.page !== 'ed') return;
+  if(e.mode === 'edit'){ p.hidden = true; return; }
+  const n = nextNr(e.tip);
+  p.innerHTML = !n ? 'Numărul se dă la emitere (e nevoie de internet).' : e.tip === 'OF' ? `Număr intern: <b>${esc(n)}</b> (nu apare pe ofertă)` : `Va primi numărul <b>${esc(n)}</b>`;
+  p.title = 'Numărul nu e rezervat: dacă un coleg emite între timp, documentul primește numărul următor.';
+  p.hidden = false;
+}
+// the BNR rate: filled for the document's date, unless it was typed by hand
+const bnrMsg = e => FX.bnr === 'busy' ? 'Se ia cursul BNR de pe cursbnr.ro…'
+  : FX.bnr === 'err' ? 'Nu am putut lua cursul BNR (verificați internetul). Scrieți-l de mână sau <button type="button" data-a="bnr">încercați din nou</button>.'
+  : e.cursA && e.cursd ? `Cursul BNR din ${roDate(e.cursd)}, luat de pe cursbnr.ro. Îl puteți schimba. <button type="button" data-a="bnr">Actualizează</button>`
+  : e.curs ? 'Curs scris de mână. <button type="button" data-a="bnr">Ia cursul BNR</button>' : '<button type="button" data-a="bnr">Ia cursul BNR</button>';
+function bnrHint(){ const p = $('#fe-bnr'); if(p && FX.ed) p.innerHTML = bnrMsg(FX.ed); }
+async function bnrFill(force){
+  const e = FX.ed; if(!e || e.mon === 'RON' || e.tip === 'AV' || e.tip === 'BC') return;
+  if(!force && (!e.cursA || (e.cursq === e.data && e.curs))) return;
+  const day = e.data; if(!/^\d{4}-\d{2}-\d{2}$/.test(day || '')) return;
+  FX.bnr = 'busy'; bnrHint();
+  const r = await bnrRate(day);
+  if(FX.ed !== e) return;
+  FX.bnr = r ? '' : 'err';
+  if(r && e.data === day && (force || e.cursA)){
+    const same = FX.ed0 != null && edSig(e) === FX.ed0;
+    e.curs = numStr(r.v); e.cursd = r.date; e.cursq = day; e.cursA = true;
+    if(same) FX.ed0 = edSig(e);
+    const inp = document.querySelector('#fe-mt [data-e="curs"]'); if(inp) inp.value = e.curs;
+    edChange();
+  }
+  bnrHint();
 }
 function edCli(){ const b = $('#fe-cli'); if(b) b.innerHTML = edCliHtml(); }
 function edMt(){ const b = $('#fe-mt'); if(b) b.innerHTML = edMtHtml(); }
@@ -6023,9 +6206,10 @@ function edTotals(){
   const e = FX.ed, d = edDoc(e), c = docCalc(Object.assign({}, d, {tip:e.tip === 'BC' ? 'AV' : d.tip}));
   const tb = $('#fe-tot');
   if(e.tip === 'BC'){ tb.hidden = true; $('#fe-total').textContent = qf(c.lines.reduce((a, l) => a + l.cant, 0)) + ' buc'; edDraft(); return; }
-  tb.innerHTML = '<h3>Totaluri</h3>' + totHtml(c, Object.assign({}, d, {curs:e.curs}));
+  tb.innerHTML = '<h3>Totaluri</h3>' + totHtml(c, d);
   $('#fe-total').textContent = priced(e) ? m2(e.tip === 'AV' ? c.base : c.total) + ' ' + e.mon : qf(c.lines.reduce((a, l) => a + l.cant, 0)) + ' buc';
   const fu = $('#fe-fut'); if(fu) fu.hidden = !(e.data > todayS());
+  const px = $('#fe-pltx'); if(px){ const t = pleiText(d, c); px.textContent = t ? 'Pe document: „' + t + '”' : 'Scrieți cursul ca să vedeți totalul în lei.'; }
   edPlUpd();
 }
 function edChange(){ edTotals(); edDraft(); }
@@ -6078,6 +6262,13 @@ function fxCheck(e){
     }
     if(ro && cl.pf && cui && !/^\d{13}$/.test(cui)) errs.push('CNP-ul are 13 cifre. Dacă nu îl ai, lasă căsuța goală.');
     if(!av && d.reg === 'IC' && !vatLike(cui)) errs.push('Pentru livrare în UE clientul trebuie să aibă cod de TVA (ex. DE123456789).');
+    const sc = cl.suc;
+    if(sc){
+      if(!sc.den) errs.push('Sucursală / punct de lucru: scrieți denumirea.');
+      if(ro && !sc.jud) errs.push('Sucursală / punct de lucru: alegeți județul.');
+      if(!sc.loc) errs.push(ro && sc.jud === 'B' ? 'Sucursală / punct de lucru: alegeți sectorul.' : 'Sucursală / punct de lucru: scrieți localitatea.');
+      if(!sc.adr) errs.push('Sucursală / punct de lucru: scrieți adresa (strada și numărul).');
+    }
   } else {
     if(!d.tloc) errs.push('Scrie raftul de destinație.');
     e.linii.forEach((l, i) => {
@@ -6094,6 +6285,10 @@ function fxCheck(e){
     else if(c.ddisc > c.sub) errs.push('Discountul pe document e mai mare decât totalul.');
     if(d.linii.length && !(c.total > 0) && !errs.length) errs.push('Totalul trebuie să fie mai mare ca 0.');
     if(d.mon !== 'RON' && d.reg === 'S' && d.tip === 'FC' && !(d.curs > 0)) errs.push('Scrie cursul BNR: pe factura în euro cu TVA, TVA-ul se trece și în lei.');
+    if(d.plei && !(d.plei.curs > 0)) errs.push(d.plei.tip === 'fix' ? 'Scrieți cursul fix pentru plata în lei (lei pentru 1 euro).' : 'Scrieți cursul BNR: plata se face în lei la acest curs.');
+    [[d.mon !== 'RON' ? d.curs : 0, 'BNR'], [d.plei && d.plei.tip === 'fix' ? d.plei.curs : 0, 'fix']].forEach(([v, l]) => {
+      if(v > 0 && (v < 2 || v > 15)) warns.push(`Cursul ${l} (${k4(v)} lei pentru 1 euro) pare neobișnuit. Verificați-l.`);
+    });
     if(d.plata && d.plata.mod === 'NUM' && !cl.pf && (d.mon === 'RON' ? c.total : c.total * (d.curs || 5)) > 5000)
       warns.push('Plata în numerar de la o firmă are un plafon zilnic (Legea 70/2015). Verificați plafonul în vigoare.');
   }
@@ -6107,6 +6302,11 @@ function fxCheck(e){
     if(d.scad < d.data) errs.push('Scadența nu poate fi înaintea datei documentului.');
     else if(!cl.pf && daysBetween(d.data, d.scad) > 60) warns.push('Termenul de plată depășește 60 de zile, limita obișnuită între firme (Legea 72/2013).');
   }
+  if(!av && e.plata.de === 'spv' && e.reg === 'S' && e.plata.zile !== '0'){
+    const z = numIn(e.plata.zile);
+    if(isNaN(z) || z < 1 || z !== Math.round(z)) errs.push('Scrieți numărul de zile ale termenului de plată (de la încărcarea în SPV).');
+    else if(!cl.pf && z > 60) warns.push('Termenul de plată depășește 60 de zile, limita obișnuită între firme (Legea 72/2013).');
+  }
   if(d.tip === 'OF' && (!d.valab || d.valab < d.data)) errs.push('Alege până când e valabilă oferta.');
   if(d.exp && d.exp.uit && !/^\d{16}$/.test(d.exp.uit.replace(/\s/g, ''))) warns.push('Codul UIT are de obicei 16 cifre.');
   return {errs, warns};
@@ -6118,7 +6318,7 @@ function fxAsk(title, html, btns){
   const act = $('#fxq-act'); act.innerHTML = '';
   btns.forEach(b => {
     const x = document.createElement('button'); x.type = 'button'; x.className = 'btn' + (b.cls === 'danger' ? ' danger' : ''); x.textContent = b.l;   // all white
-    x.addEventListener('click', () => { $('#fxq').hidden = true; if(b.fn) b.fn(); });
+    x.addEventListener('click', () => { $('#fxq').hidden = true; if(b.fn && b.fn() === false) $('#fxq').hidden = false; });
     act.appendChild(x);
   });
   $('#fxq').hidden = false;
@@ -6127,11 +6327,17 @@ function fxAsk(title, html, btns){
 const lineList = (d, sign) => (d.linii || []).flatMap(l => lineSur(l).filter(x => +x.q > 0).map(x =>
   `<li>${esc(isSubst(l, x) ? prodName(x) + ' (în loc de ' + l.den + ')' : l.den)}${x.loc ? ' (' + esc(x.loc) + ')' : ''}: ${sign}${fmt(+x.q)} buc</li>`)).join('');
 function issueIntro(e, d){
-  if(e.tip === 'BC') return 'Bonul primește următorul număr din seria <b>VAD BC</b>. Se vede la toată echipa; cine pregătește marfa bifează în aplicație.';
-  if(e.tip === 'FC') return 'Factura primește următorul număr din seria <b>VAD CJ</b>. După emitere nu se mai poate modifica; o greșeală se corectează prin stornare.';
-  if(e.tip === 'PF') return 'Proforma primește următorul număr din seria <b>VAD PF</b>.';
-  if(e.tip === 'AV') return 'Avizul primește următorul număr din seria <b>VAD AV</b>. După emitere nu se mai poate modifica, doar anula.';
-  return 'Oferta primește un număr intern din seria <b>VAD OF</b>. Numărul nu apare pe oferta trimisă clientului.';
+  const n = nextNr(e.tip), nr = (w, f) => n ? `${w} numărul <b>${esc(n)}</b>` : f;
+  if(e.tip === 'BC') return `Bonul ${nr('va primi', 'primește următorul număr din seria <b>VAD BC</b>')}. Se vede la toată echipa; cine pregătește marfa bifează în aplicație.`;
+  if(e.tip === 'FC') return `Factura ${nr('va primi', 'primește următorul număr din seria <b>VAD CJ</b>')}. După emitere nu se mai poate modifica; până la trimiterea către client și în SPV se poate anula, după aceea se corectează prin stornare.`;
+  if(e.tip === 'PF') return `Proforma ${nr('va primi', 'primește următorul număr din seria <b>VAD PF</b>')}.`;
+  if(e.tip === 'AV') return `Avizul ${nr('va primi', 'primește următorul număr din seria <b>VAD AV</b>')}. După emitere nu se mai poate modifica, doar anula.`;
+  return `Oferta ${nr('va primi numărul intern', 'primește un număr intern din seria <b>VAD OF</b>')}. Numărul nu apare pe oferta trimisă clientului.`;
+}
+// a colleague issued first: the document got the next number; said in a window, so it is not missed
+function nrMoved(exp, got, what){
+  if(!exp || exp === got) return;
+  fxAsk('Numărul s-a schimbat', `<p>Între timp un coleg a emis un document cu numărul ${esc(exp)}. ${esc(what)} a primit numărul <b>${esc(got)}</b>.</p>`, [{l:'Am înțeles'}]);
 }
 function fxSave(){
   const e = FX.ed; if(!e || FX.busy) return;
@@ -6150,7 +6356,7 @@ function fxSave(){
     fxAsk('Creezi bonul de comandă?', `<p>${issueIntro(e, d)}</p>` + (d.client.den ? `<p>Client: <b style="font-family:inherit">${esc(d.client.den)}</b></p>` : '') +
       (st ? `<p>Se rezervă în stoc, până faceți documentul din bon sau îl anulați:</p><ul>${st}</ul>` : '') +
       (rest ? `<p>De comandat: ${qf(rest)} buc.</p>` : '') + W + '<p class="who">Crearea are nevoie de internet.</p>',
-      [{l:'Creează bonul', fn:() => bonIssue(d)}, {l:'Înapoi'}]);
+      [{l:'Creează bonul', fn:() => bonIssue(d, nextNr('BC'))}, {l:'Înapoi'}]);
     return;
   }
   const src = e.src ? FX.docs[e.src] : null, av = e.tip === 'AV';
@@ -6167,7 +6373,8 @@ function fxSave(){
     (e.part && FX.docs[e.part] ? `<p>${esc(TIPN[FX.docs[e.part].tip].a)} ${esc(FX.docs[e.part].serie + ' ' + FX.docs[e.part].nr)} rămâne activă pentru ce nu s-a livrat încă${partDone(e, d) ? '; cu acest document comanda e livrată toată și se marchează „' + {FC:'Facturată', PF:'Proformă', AV:'Avizată'}[e.tip] + '”' : ''}.</p>` : '') +
     (e.bon && FX.bons[e.bon] ? `<p>Bonul ${esc(FX.bons[e.bon].serie + ' ' + FX.bons[e.bon].nr)} se leagă de ${TIPN[e.tip].art}${FX.bons[e.bon].rez ? ' și nu mai rezervă stocul' : ''}.</p>` : '') +
     W + '<p class="who">Emiterea are nevoie de internet.</p>';
-  fxAsk(TIPN[e.tip].em + '?', html, [{l:TIPN[e.tip].em, fn:() => fxIssue(d)}, {l:'Înapoi'}]);
+  const exp = nextNr(e.tip);
+  fxAsk(TIPN[e.tip].em + '?', html, [{l:TIPN[e.tip].em, fn:() => fxIssue(d, exp)}, {l:'Înapoi'}]);
 }
 function cliRec(c, cid){
   const key = compact(c.cui), kn = compact(c.den) + '|' + compact(c.loc);
@@ -6177,6 +6384,10 @@ function cliRec(c, cid){
   if(!id) id = key ? 'c-' + key : 'c' + newId().slice(1);
   const data = {pf:!!c.pf};
   CLI_F.forEach(k => { data[k] = String(c[k] == null ? '' : c[k]).trim(); });
+  if(c.suc && (c.suc.den || c.suc.adr)){   // the branch goes first in the client's list, for next time
+    const k = sucKey(c.suc), prev = (FX.clients[id] && Array.isArray(FX.clients[id].sucs)) ? FX.clients[id].sucs : [];
+    data.sucs = [Object.assign({}, c.suc)].concat(prev.filter(x => x && sucKey(x) !== k)).slice(0, 20);
+  }
   return {id, data};
 }
 const stripSu = o => { const x = Object.assign({}, o); delete x.su; delete x.st; return x; };
@@ -6235,7 +6446,7 @@ function withTimeout(p, ms){
 }
 function issueErr(err, bon){
   const c = err && err.code;
-  if(bon && c === 'permission-denied'){ toast('Bonul nu a putut fi creat: contul tău nu are dreptul „Bonuri de comandă” sau „Facturare”, sau regulile din Firebase nu sunt cele din v17.', 'err'); return; }
+  if(bon && c === 'permission-denied'){ toast('Bonul nu a putut fi creat: contul tău nu are dreptul „Bonuri de comandă” sau „Facturare”, sau regulile din Firebase nu sunt cele din v19.', 'err'); return; }
   if(c === 'unavailable' || c === 'failed-precondition') toast('Fără internet nu se poate emite: numărul se ia din server. Încearcă din nou când ai conexiune.', 'err');
   else if(c === 'timeout') toast('Serverul nu a răspuns la timp. Verifică lista de documente înainte să încerci din nou.', 'err');
   else if(c === 'state') toast('Un document folosit aici a fost între timp transformat, facturat, anulat sau stornat de un coleg. Verifică lista; nu s-a emis nimic.', 'err');
@@ -6243,7 +6454,7 @@ function issueErr(err, bon){
   else toast('Documentul nu a putut fi emis' + (c ? ' (' + c + ')' : '') + '. Încearcă din nou.', 'err');
 }
 // a numbered document in one step: the number, the document, the client, the documents it comes from and the stock
-async function fxIssue(d){
+async function fxIssue(d, exp){
   const e = FX.ed; if(!e || FX.busy) return;
   if(!navigator.onLine){ issueErr({code:'unavailable'}); return; }
   FX.busy = true; edBar();
@@ -6286,6 +6497,7 @@ async function fxIssue(d){
     }, guards.length ? guards : null), 25000);
   }catch(err){ FX.busy = false; edBar(); issueErr(err); return; }
   FX.busy = false;
+  if(FX.nums) FX.nums = Object.assign({}, FX.nums, {[kind]:Math.max(+FX.nums[kind] || 0, made.doc.n)});
   FX.docs[made.id] = Object.assign({}, FX.docs[made.id] || {}, stripSu(made.doc));
   Object.entries(made.ups).forEach(([uid, data]) => { FX.docs[uid] = Object.assign({}, FX.docs[uid], stripSu(data)); });
   Object.entries(made.bups).forEach(([bid, data]) => { FX.bons[bid] = deepMerge(FX.bons[bid] || {}, stripSu(data)); });
@@ -6295,6 +6507,7 @@ async function fxIssue(d){
   const doc = FX.docs[made.id];
   toast(kind === 'OF' ? 'Oferta a fost emisă (nr. intern ' + doc.serie + ' ' + doc.nr + ').' : made.lab + (kind === 'AV' ? ' a fost emis.' : ' a fost emisă.'));
   fxPage('doc'); onData();
+  nrMoved(exp, doc.serie + ' ' + doc.nr, TIPN[kind].a);
 }
 function fxSaveEdit(){
   const e = FX.ed; if(!e) return;
@@ -6391,7 +6604,7 @@ async function fxIssueStorno(id, back){
   if(!navigator.onLine){ issueErr({code:'unavailable'}); return; }
   const m = me(), now = Date.now(), last = lastOf('FC');
   const t = last && last.data > todayS() ? last.data : todayS();   // never before the last invoice
-  const base = {tip:'FC', client:o.client, cid:o.cid || '', mon:o.mon, reg:o.reg, cota:o.cota, curs:o.curs || 0, data:t, scad:t, valab:'',
+  const base = {tip:'FC', client:o.client, cid:o.cid || '', mon:o.mon, reg:o.reg, cota:o.cota, curs:o.curs || 0, cursd:o.cursd || '', plei:o.plei || null, data:t, scad:t, valab:'',
     linii:(o.linii || []).map(l => Object.assign({}, l, {cant:-(+l.cant || 0)})), dtip:o.dtip || '%', dval:o.dtip === 'v' ? -(+o.dval || 0) : (+o.dval || 0), ment:'',
     plata:o.plata ? {mod:o.plata.mod, zile:0} : null, sto:{id, serie:o.serie, nr:o.nr, data:o.data, dataRo:roDate(o.data)}};
   const c = docCalc(base);
@@ -6412,6 +6625,7 @@ async function fxIssueStorno(id, back){
     }, {col:'documente', id, ok:x => !!x && !x.stornata}), 25000);
   }catch(err){ FX.busy = false; fxRender(); issueErr(err); return; }
   FX.busy = false;
+  if(FX.nums) FX.nums = Object.assign({}, FX.nums, {FC:Math.max(+FX.nums.FC || 0, made.doc.n)});
   FX.docs[made.id] = stripSu(made.doc);
   FX.docs[id] = Object.assign({}, FX.docs[id], stripSu(made.up));
   Object.entries(made.bups).forEach(([bid, x]) => { FX.bons[bid] = deepMerge(FX.bons[bid] || {}, stripSu(x)); });
@@ -6420,6 +6634,107 @@ async function fxIssueStorno(id, back){
   FX.sel = made.id;
   toast('Factura de stornare ' + made.doc.serie + ' ' + made.doc.nr + ' a fost emisă.');
   fxPage('doc'); onData();
+}
+
+/* an invoice cancelled before it reaches the client and SPV (art. 330 alin. (1) lit. a) Cod fiscal): it stays in the
+   list marked "Anulată" and its number stays used; the offer or proforma it was made from is active again (with its
+   bon), its avize are not invoiced any more, the pieces come back to the stock (those of avize always: they are avizate) */
+const fcCanCancel = d => !!d && d.tip === 'FC' && !d.sto && !d.stornata && d.stare !== 'anulata' && !(d.spv && d.spv.s === 'da');
+function fcCancelBonOps(d, id){
+  const o = {}, src = d.src && FX.docs[d.src.id] ? d.src : null;
+  bonsOf(id).filter(bonLive).forEach(b => {
+    if(d.bon && b.id === d.bon.id) return;
+    o[b.id] = src ? {ord:{tip:src.tip, id:src.id, serie:src.serie, nr:src.nr}} : {stare:'anulat'};
+  });
+  bnAll().filter(b => b.etapa && b.fac && b.fac.id === id && b.stare !== 'anulat').forEach(b => { o[b.id] = {fac:null}; });
+  const b = d.bon && FX.bons[d.bon.id];
+  if(b) o[d.bon.id] = Object.assign({fac:null}, !b.etapa && b.ord && b.ord.id === id ? {ord:null} : {});
+  Object.keys(o).forEach(k => Object.assign(o[k], stamp()));
+  return o;
+}
+function fxFcCancel(id){
+  const d = FX.docs[id]; if(!fcCanCancel(d)) return;
+  if(!navigator.onLine){ toast('Anularea facturii are nevoie de internet.', 'err'); return; }
+  const src = d.src && FX.docs[d.src.id], avs = (d.avize || []).filter(a => FX.docs[a.id]), ord = d.part && FX.docs[d.part.id], bon = d.bon && FX.bons[d.bon.id];
+  const own = (d.linii || []).filter(l => !l.av), n = own.reduce((a, l) => a + (+l.cant > 0 ? surQ(l) : 0), 0);
+  const what = [];
+  if(src) what.push(`${TIPN[src.tip].a} ${src.serie} ${src.nr} redevine activă și rezervă din nou stocul` + (bonsOf(id).filter(bonLive).length ? '; bonul de comandă revine la ea' : '') + '.');
+  if(avs.length) what.push((avs.length === 1 ? 'Avizul ' : 'Avizele ') + avs.map(a => a.serie + ' ' + a.nr).join(', ') + (avs.length === 1 ? ' redevine nefacturat' : ' redevin nefacturate') + '; bucățile lor revin în stoc ca avizate.');
+  if(ord) what.push(`${TIPN[ord.tip].a} ${ord.serie} ${ord.nr} ține din nou bucățile acestei etape.`);
+  if(bon && !src) what.push(`Bonul ${bon.serie} ${bon.nr} nu mai e legat de factură` + (bon.rez && !bon.etapa ? ' și rezervă din nou stocul' : '') + '.');
+  if(!src && bonsOf(id).filter(b => bonLive(b) && !(bon && b.id === d.bon.id)).length) what.push('Bonul de comandă făcut din factură se anulează.');
+  fxAsk('Anulați factura ' + d.serie + ' ' + d.nr + '?',
+    `<p>Factura rămâne în listă, marcată „Anulată”, și nu se mai trimite în SPV. Numărul ${esc(d.serie + ' ' + d.nr)} rămâne folosit: următoarea factură primește numărul următor.</p>` +
+    (what.length ? '<ul>' + what.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>' : '') +
+    (n ? `<label class="ck"><input type="checkbox" id="fxq-back" checked> Readu în stoc bucățile facturate (${fmt(n)} buc)</label><ul>${lineList({linii:own}, '+')}</ul>` : '') +
+    '<label class="ck"><input type="checkbox" id="fxq-sure"> Confirm că factura nu a fost trimisă clientului și nu a fost încărcată în SPV.</label>' +
+    '<p class="who">O factură se poate anula doar dacă nu a fost transmisă beneficiarului (art. 330 alin. (1) lit. a) din Codul fiscal). După încărcarea în SPV se corectează doar prin stornare. Anularea are nevoie de internet.</p>',
+    [{l:'Anulează factura', cls:'danger', fn:() => {
+      const ok = $('#fxq-sure');
+      if(!ok || !ok.checked){ toast('Bifați confirmarea că factura nu a fost trimisă clientului și nici în SPV.', 'err'); return false; }
+      const b = $('#fxq-back'); fcCancelDo(id, !!(b && b.checked));
+    }}, {l:'Înapoi'}]);
+}
+function fcCancelDo(id, back){
+  const d = FX.docs[id]; if(!fcCanCancel(d)) return;
+  const m = me(), now = Date.now(), label = 'Anulare factura ' + d.serie + ' ' + d.nr;
+  const so = stockOps({linii:(d.linii || []).filter(l => l.av || back).map(l => Object.assign({}, l, {cant:-(+l.cant || 0)}))}, label);
+  const ups = {};
+  if(d.src && FX.docs[d.src.id]){
+    const s = FX.docs[d.src.id], dest = (s.dest || []).filter(x => x.id !== id);
+    const conv = dest.some(x => { const y = FX.docs[x.id]; return y && y.src && y.src.id === d.src.id && y.stare !== 'anulata'; });
+    ups[d.src.id] = Object.assign({dest}, conv ? {} : {stare:'activa'}, stamp());
+  }
+  (d.avize || []).forEach(a => { if(FX.docs[a.id]) ups[a.id] = Object.assign({stare:'activa', fc:null}, stamp()); });
+  const pu = partUndo(d, id); if(pu) ups[pu.id] = pu.data;
+  const bups = fcCancelBonOps(d, id);
+  const fields = Object.assign({stare:'anulata', anul:{t:now, em:m.em, nm:m.nm}}, stamp());
+  const prev = {[id]:FX.docs[id]}, bprev = {}, before = {};
+  FX.docs[id] = Object.assign({}, FX.docs[id], stripSu(fields));
+  Object.entries(ups).forEach(([k, v]) => { prev[k] = FX.docs[k]; FX.docs[k] = Object.assign({}, FX.docs[k], stripSu(v)); });
+  Object.entries(bups).forEach(([k, v]) => { bprev[k] = FX.bons[k]; FX.bons[k] = deepMerge(FX.bons[k] || {}, stripSu(v)); });
+  so.local.forEach(([rid]) => { before[rid] = docsMap[rid] && Object.assign({}, docsMap[rid]); });
+  applyLocal(so); rzReset();
+  send([{col:'documente', id, data:fields, merge:true}]
+    .concat(Object.entries(ups).map(([k, v]) => ({col:'documente', id:k, data:v, merge:true})))
+    .concat(Object.entries(bups).map(([k, v]) => ({col:'bonuri', id:k, data:v, merge:true})))
+    .concat(so.ops), () => {
+      Object.assign(FX.docs, prev); Object.assign(FX.bons, bprev);
+      Object.entries(before).forEach(([rid, r]) => { if(r) docsMap[rid] = r; });
+      rzReset(); invalidate(); onData();
+    });
+  toast('Factura ' + d.serie + ' ' + d.nr + ' a fost anulată.' + (so.local.length ? ' Bucățile au revenit în stoc.' : ''));
+  fxRender(); onData();
+}
+// the PDF as it will be, before issuing: the number it would get now, "PREVIZUALIZARE" over each page
+async function fxPreview(){
+  const e = FX.ed; if(!e) return;
+  // on a computer the PDF opens in a new tab (opened now, while the tap counts); on a phone it is shared or downloaded
+  const desk = !isIOS() && !/Android/i.test(navigator.userAgent);
+  let win = null;
+  if(desk){ try{ win = window.open('', '_blank'); if(win) win.document.write('<p style="font:16px sans-serif;padding:20px">Se pregătește previzualizarea…</p>'); }catch(err){ win = null; } }
+  if(!loadJsPDF()){ if(win) win.close(); toast('Modulul PDF nu s-a încărcat. Redeschide aplicația.', 'err'); return; }
+  const d = edDoc(e), F = firma(), own = e.mode === 'edit' ? (e.tip === 'BC' ? FX.bons[e.id] : FX.docs[e.id]) : null, m = me();
+  const nr = own ? own.nr : (nextN(e.tip) || '______');
+  let blob, name;
+  try{
+    if(e.tip === 'BC'){
+      const b = Object.assign({}, own || {bife:{}, cmd:{}, lipsa:{}, stare:'deschis'}, d, own ? {ord:own.ord, etapa:own.etapa, data:own.data, rez:own.rez} : {}, {serie:SERIE.BC, nr});
+      if(!own){ b.data = todayS(); b.inm = m.nm; }
+      blob = await bonPDF(b, bonProg(b), {mark:'PREVIZUALIZARE'});
+      name = 'Previzualizare bon de comanda.pdf';
+    } else {
+      Object.assign(d, {serie:SERIE[e.tip], nr, inm:own ? own.inm : m.nm, nm:m.nm});
+      if(e.tip === 'FC') d.mfix = F.mentFC || '';
+      blob = await docPDF(d, F, {mark:'PREVIZUALIZARE'});
+      name = fileSafe('Previzualizare ' + ({OF:'oferta', PF:'proforma', FC:'factura', AV:'aviz'}[e.tip] || '')) + '.pdf';
+    }
+  }catch(err){ if(win) win.close(); toast('Nu am putut crea previzualizarea.', 'err'); return; }
+  if(win){
+    try{ const url = URL.createObjectURL(blob); win.location.href = url; setTimeout(() => URL.revokeObjectURL(url), 120000); return; }
+    catch(err){ try{ win.close(); }catch(x){} }
+  }
+  deliverFile(blob, name, 'application/pdf');
 }
 
 /* PDF and e-Factura */
@@ -6825,7 +7140,7 @@ function bonSaveEdit(){
   FX.bsel = id; fxPage('bon');
 }
 // a bon gets its number on the server, like the documents (it needs internet); ticks work offline
-async function bonIssue(d){
+async function bonIssue(d, exp){
   if(FX.busy) return;
   if(!navigator.onLine){ issueErr({code:'unavailable'}, true); return; }
   FX.busy = true; edBar();
@@ -6839,11 +7154,13 @@ async function bonIssue(d){
     }), 25000);
   }catch(err){ FX.busy = false; edBar(); issueErr(err, true); return; }
   FX.busy = false;
+  if(FX.nums) FX.nums = Object.assign({}, FX.nums, {BC:Math.max(+FX.nums.BC || 0, made.doc.n)});
   FX.bons[made.id] = stripSu(made.doc); rzReset();
   if(FX.ed && FX.ed.tip === 'BC'){ lsSet(LS_FXED, null); FX.ed = null; }
   FX.bsel = made.id; FX.bfrom = d.ord ? d.ord.id : '';
   toast('Bonul ' + SERIE.BC + ' ' + made.doc.nr + ' a fost creat.');
   fxPage('bon'); onData();
+  nrMoved(exp, SERIE.BC + ' ' + made.doc.nr, 'Bonul');
 }
 function bonFromDocIssue(id, qmap){
   const d = FX.docs[id]; if(!d) return;
@@ -6954,6 +7271,13 @@ function bindFact(){
     const g = e.target.closest('[data-go]');
     if(g){ if(FX.docs[g.dataset.go]){ FX.sel = g.dataset.go; fxPage('doc'); } else toast('Documentul nu e încă pe acest aparat.'); return; }
     const sg = e.target.closest('[data-s]');
+    if(sg && FX.ed && sg.dataset.s === 'monx'){
+      const ed = FX.ed, v = sg.dataset.v, mon = v === 'RON' ? 'RON' : 'EUR', pl = v === 'EURL';
+      if(ed.mon === mon && !!ed.pl === pl) return;
+      ed.mon = mon; ed.pl = pl; ed.tm = true;
+      edMt(); edDisc(); edLines(); edDraft(); bnrFill(false);
+      return;
+    }
     if(sg && FX.ed){
       const k = sg.dataset.s, v = sg.dataset.v, ed = FX.ed;
       if(ed[k] === v) return;
@@ -6966,8 +7290,9 @@ function bindFact(){
         if(!ed.tcp) ed.cp = ed.motiv === 'V';
         FX.edBuilt = false; fxEdBuild(); edDraft(); return;
       }
-      if(k === 'mon' || k === 'reg'){ edMt(); edDisc(); ed.linii.forEach((l, i) => edLineUpd(i)); }
+      if(k === 'mon' || k === 'reg'){ edMt(); edDisc(); edLines(); if(k === 'reg') edPl(); }
       else if(k === 'dtip') edDisc();
+      else if(k === 'plt') edMt();
       edChange(); return;
     }
     const cs = e.target.closest('[data-cid]');
@@ -6977,7 +7302,7 @@ function bindFact(){
       ed.tm = ed.tr = false; autoMR(ed);
       $('#fe-cq').value = ''; $('#fe-csug').hidden = true; clrSync();
       if(ed.tip === 'BC'){ const dn = $('#fx-ed [data-c="den"]'); if(dn) dn.value = ed.client.den || ''; edChange(); return; }
-      edCli(); edMt(); edDisc(); edAvs(); ed.linii.forEach((l, i) => edLineUpd(i)); edChange(); return;
+      edCli(); edMt(); edPl(); edDisc(); edAvs(); edLines(); edChange(); bnrFill(false); return;
     }
     const a = e.target.closest('[data-a]'); if(!a) return;
     const act = a.dataset.a, id = FX.sel, d = FX.docs[id], bid = FX.bsel;
@@ -7004,8 +7329,8 @@ function bindFact(){
     else if(act === 'av-gone') fxAvGone(id);
     else if(act === 'term'){
       const ed = FX.ed; ed.plata.zile = a.dataset.z;
-      if(ed.tip !== 'OF'){ ed.scad = addDays(ed.data, +a.dataset.z); const sc = document.querySelector('#fe-pl [data-e="scad"]'); if(sc) sc.value = ed.scad; }
-      edChange();
+      if(ed.tip !== 'OF') ed.scad = addDays(ed.data, +a.dataset.z);
+      edPl(); edChange();
     }
     else if(act === 'edit') fxEditOpen('edit', id);
     else if(act === 'bon') fxBonFromDoc(id);
@@ -7013,6 +7338,16 @@ function bindFact(){
     else if(act === 'extend' && d) fxPatch(id, {valab:addDays(todayS(), +firma().zo || 15)}, 'Oferta e valabilă până la ' + roDate(addDays(todayS(), +firma().zo || 15)) + '.');
     else if(act === 'cancel' && d) confirmDlg('Anulezi ' + TIPN[d.tip].art + '?', `${TIPN[d.tip].a} ${d.serie} ${d.nr} pentru ${(d.client && d.client.den) || ''} rămâne în evidență, marcată „Anulată”, și nu mai rezervă stocul.`, 'Anulează', () => fxPatch(id, {stare:'anulata'}, TIPN[d.tip].a + ' a fost anulată.' + bonCancelMsg(id), null, null, bonCancelOps(id)));
     else if(act === 'storno') fxStorno(id);
+    else if(act === 'fc-cancel') fxFcCancel(id);
+    else if(act === 'ed-prev') fxPreview();
+    else if(act === 'bnr') bnrFill(true);
+    else if(act === 'tde'){
+      const ed = FX.ed; ed.plata.de = a.dataset.v;
+      if(!ed.plata.de && ed.tip !== 'OF') ed.scad = addDays(ed.data, +ed.plata.zile || 0);
+      edPl(); edChange();
+    }
+    else if(act === 'suct'){ const ed = FX.ed; if(ed.client.suc){ ed.client.suc.tip = a.dataset.v; edCli(); edChange(); } }
+    else if(act === 'sucp'){ const ed = FX.ed, x = sucSaved(ed)[+a.dataset.i]; if(x){ ed.client.suc = Object.assign({tip:'S', den:'', adr:'', loc:'', jud:'', cp:''}, x); edCli(); edChange(); } }
     else if(act === 'ed-back'){
       const ed = FX.ed;
       const leave = () => {
@@ -7033,7 +7368,7 @@ function bindFact(){
     else if(act === 'l-free') lwNew('free');
     else if(act === 'l-tr') lwNew('tr');
     else if(act === 'l-open') lwOpen(+a.dataset.i);
-    else if(act === 'cli-new'){ const ed = FX.ed; ed.cid = ''; ed.client = {tara:'RO', jud:'', pf:false}; ed.tm = ed.tr = false; autoMR(ed); edCli(); edMt(); edDisc(); edAvs(); edChange(); $('#fe-cq').focus(); }
+    else if(act === 'cli-new'){ const ed = FX.ed; ed.cid = ''; ed.client = {tara:'RO', jud:'', pf:false}; ed.tm = ed.tr = false; autoMR(ed); edCli(); edMt(); edPl(); edDisc(); edAvs(); edLines(); edChange(); $('#fe-cq').focus(); }
   });
   // typing is handled on 'input'; lists and ticks on 'change'. Nothing is redrawn on blur, so a tap right after typing is not lost
   const edInput = e => {
@@ -7041,14 +7376,27 @@ function bindFact(){
     const discrete = t.tagName === 'SELECT' || t.type === 'checkbox';
     if(discrete ? e.type !== 'change' : e.type !== 'input') return;
     if(t.id === 'fe-cq'){ cliSug(); return; }
-    const relines = () => { edMt(); edDisc(); ed.linii.forEach((l, i) => edLineUpd(i)); };
+    const relines = () => { edMt(); edDisc(); edLines(); };
     if(t.dataset.c){
       const k = t.dataset.c;
       ed.client[k] = t.type === 'checkbox' ? t.checked : t.value;
-      if(k === 'tara'){ if(t.value !== 'RO' || !RO_JUD[ed.client.jud]) ed.client.jud = ''; autoMR(ed); edCli(); relines(); }
+      if(k === 'tara'){ if(t.value !== 'RO' || !RO_JUD[ed.client.jud]) ed.client.jud = ''; if(ed.client.suc && t.value !== 'RO') ed.client.suc.jud = ''; autoMR(ed); edCli(); relines(); edPl(); bnrFill(false); }
       else if(k === 'jud'){ if(t.value === 'B' || /^Sector/.test(ed.client.loc || '')) ed.client.loc = ''; edCli(); }
       else if(k === 'pf') edCli();
-      else if(k === 'cui'){ const was = ed.mon + ed.reg; autoMR(ed); if(ed.mon + ed.reg !== was && ed.tip !== 'AV') relines(); }
+      else if(k === 'cui'){ const was = ed.mon + ed.reg; autoMR(ed); if(ed.mon + ed.reg !== was && ed.tip !== 'AV'){ relines(); edPl(); bnrFill(false); } }
+      edChange(); return;
+    }
+    if(t.dataset.sc){   // the branch / working point
+      const k = t.dataset.sc;
+      if(k === 'on'){
+        if(t.checked){ const sv = sucSaved(ed); ed.client.suc = Object.assign({tip:'S', den:'', adr:'', loc:'', jud:'', cp:''}, sv.length === 1 ? sv[0] : {}); }
+        else delete ed.client.suc;
+        edCli();
+      } else if(ed.client.suc){
+        ed.client.suc[k] = t.value;
+        if(k === 'jud'){ if(t.value === 'B' || /^Sector/.test(ed.client.suc.loc || '')) ed.client.suc.loc = ''; edCli(); }
+        else { const h = $('#fe-suctx'); if(h) h.textContent = sucHint(ed.client); }
+      }
       edChange(); return;
     }
     if(t.dataset.av){
@@ -7066,6 +7414,8 @@ function bindFact(){
     if(t.dataset.e === 'cp'){ ed.cp = t.checked; ed.tcp = true; edMt(); edLines(); edChange(); return; }
     if(t.dataset.e){
       const k = t.dataset.e; ed[k] = t.value;
+      if(k === 'curs'){ ed.cursA = false; ed.cursd = ''; ed.cursq = ''; if(FX.bnr === 'err') FX.bnr = ''; bnrHint(); }
+      if(k === 'data') bnrFill(false);
       if(k === 'data' && ed.tip !== 'OF' && ed.tip !== 'AV' && ed.plata.zile !== ''){ ed.scad = addDays(ed.data, +ed.plata.zile || 0); const sc = document.querySelector('#fe-pl [data-e="scad"]'); if(sc) sc.value = ed.scad; }
       if(k === 'scad' && ed.scad) ed.plata.zile = String(daysBetween(ed.data, ed.scad));
       edChange(); return;
