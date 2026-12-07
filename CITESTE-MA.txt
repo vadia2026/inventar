@@ -1,8 +1,8 @@
 INVENTAR RULMENȚI - stoc comun pentru echipă (Firebase)
-Versiunea 19.0
+Versiunea 20.0
 
 VERSIUNEA APLICAȚIEI
-- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 19.0”.
+- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 20.0”.
 - Fiecare actualizare primește numărul următor: 2.0, 3.0, 4.0 ...
 - Apasă butonul ca să verifici dacă pe site a apărut o versiune nouă. Dacă da, aplicația
   o instalează și repornește singură. Dacă nu, scrie „Ai ultima versiune.”
@@ -133,8 +133,10 @@ MONEDA, PLATA ÎN LEI, TERMENUL DIN SPV (de la versiunea 19.0)
 SUCURSALĂ / PUNCT DE LUCRU (de la versiunea 19.0)
 - La client, bifați „Sucursală / punct de lucru” și completați felul (sucursală sau punct de lucru), denumirea și
   adresa. Sucursala nu are CUI sau Nr. Reg. Com. propriu.
-- Pe document apar datele firmei (denumire, CUI, Reg. Com., sediu), urmate de „prin Sucursala X, adresa …”.
-  În fișierul e-Factura cumpărătorul rămâne firma, iar sucursala apare ca loc de livrare.
+- Pe document apar datele firmei (denumire, CUI, Reg. Com., sediu). Dedesubt, după o linie subțire, titlul mic
+  „PRIN SUCURSALA” (sau „PRIN PUNCTUL DE LUCRU”) și apoi numele și adresa, de ex. „Cluj, Str. Avram Iancu nr. 5,
+  407280 Florești, jud. Cluj” (de la versiunea 20.0). Dacă la denumire scrieți „Sucursala Cluj”, pe document apare
+  doar „Cluj”, ca să nu se repete. În fișierul e-Factura cumpărătorul rămâne firma, iar sucursala apare ca loc de livrare.
 - Sucursalele folosite rămân la client: data viitoare le alegeți din „Folosite înainte”.
 - Merge la oferte, proforme, facturi și avize.
 
@@ -158,6 +160,22 @@ ANULAREA UNEI FACTURI (de la versiunea 19.0)
   de comandă revine la ea. Avizele facturate prin ea redevin nefacturate.
 - Anularea are nevoie de internet și de regulile Firebase din versiunea 19.0.
 - Spuneți-i contabilului: facturile anulate se raportează și ele (declarația 394).
+
+CUI ȘI ATRIBUT FISCAL (de la versiunea 20.0)
+- Pe documente, la furnizor și la client: „CUI: 14399840 · Atribut fiscal: RO” (plătitor de TVA) sau doar
+  „CUI: 14399840” (neplătitor). Persoanele fizice au „CNP: …”, clienții din UE „Cod TVA: DE…”.
+- În datele clientului și în „Date firmă”, căsuța „CUI și atribut fiscal” are două părți: numărul și „RO” sau
+  „fără”. Dacă lipiți „RO14399840”, aplicația îl desparte singură. Clienții salvați înainte apar despărțiți.
+- În fișierul e-Factura codul rămâne întreg, cu RO, cum cere ANAF.
+
+ÎNTOCMIT DE (de la versiunea 20.0)
+- În documentul pe care îl completați (ofertă, proformă, factură, aviz) e căsuța „Întocmit de”: scrieți numele
+  celui care a întocmit documentul și, dacă vreți, actul de identitate. Ce ați scris înainte apare ca propunere.
+- Completată: pe PDF apare un chenar „Întocmit de” cu aceste date (jos, în stânga; pe aviz, lângă „Semnătura
+  delegatului” și „Primit”). Necompletată: pe PDF nu apare nimic despre „Întocmit de”.
+- Numele colegului din aplicație nu mai apare pe PDF. În aplicație, jos în pagina documentului, scrie cine l-a
+  emis și când („Emis în aplicație de …”). Nota internă rămâne cum era.
+- La factură și aviz căsuța se completează înainte de emitere; la ofertă și proformă se poate schimba cu „Modifică”.
 
 LINIILE DOCUMENTELOR (de la versiunea 17.0)
 - „+ Din stoc” → cauți seria → apeși pe raft: se deschide fereastra liniei, cu denumirea, detaliile, U.M.,
@@ -251,6 +269,7 @@ VERSIUNEA PC / TABLETĂ
 ACTUALIZAREA PE GITHUB
 În depozit: „Add file” → „Upload files” → selectezi toate cele 8 fișiere din această arhivă
 (le înlocuiesc pe cele vechi) → „Commit changes”. Așteaptă 1–2 minute.
+La versiunea 20.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 19.0: întâi copiați în Firebase regulile din REGULI-FIREBASE-v19.txt (Publish), apoi urcați
 fișierele. Noile reguli permit anularea unei facturi netrimise în SPV; restul merge și cu regulile din 17.0.
 La versiunea 18.0 regulile Firebase au rămas cele din 17.0.
