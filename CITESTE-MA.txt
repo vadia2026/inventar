@@ -1,8 +1,8 @@
 INVENTAR RULMENȚI - stoc comun pentru echipă (Firebase)
-Versiunea 20.0 (pachet urcat din nou pe 08.12.2026, conținut identic)
+Versiunea 21.0
 
 VERSIUNEA APLICAȚIEI
-- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 20.0”.
+- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 21.0”.
 - Fiecare actualizare primește numărul următor: 2.0, 3.0, 4.0 ...
 - Apasă butonul ca să verifici dacă pe site a apărut o versiune nouă. Dacă da, aplicația
   o instalează și repornește singură. Dacă nu, scrie „Ai ultima versiune.”
@@ -71,7 +71,8 @@ MENIURI (de la versiunea 14.0)
   Vezi stocul, Istoric), „✕” de la capăt șterge ce ai scris.
 
 OFERTARE / FACTURARE (de la versiunea 14.0)
-- „Nou” → alegi Ofertă, Proformă sau Factură → clientul (îl cauți după nume sau CUI; unul nou se salvează
+- „Nou” → se deschide lista: Ofertă, Proformă, Factură, Aviz, Bon de comandă (de la versiunea 21.0); dacă
+  aveți un document început, primul buton e „Continuați: …”. Alegi documentul → clientul (îl cauți după nume sau CUI; unul nou se salvează
   singur la emitere) → produsele: „+ Din stoc” (cauți seria și apeși pe raftul de unde iei rulmentul),
   „+ Linie liberă” (ce nu e în stoc, servicii) sau „+ Transport”. Pe fiecare linie: cantitate, preț fără TVA,
   discount %. Jos, discount pe tot documentul (procent sau sumă) și Mențiuni.
@@ -209,15 +210,35 @@ BONURI DE COMANDĂ PENTRU DEPOZIT (de la versiunea 17.0)
   fără internet și se văd imediat pe toate telefoanele.
 - Din ofertă, proformă, factură sau aviz: butonul „Bon de comandă pentru depozit” → „Toată comanda” sau
   „O etapă”. Fără document: „Nou” → „Bon de comandă” (client opțional, „Gata până la”, notă pentru depozit).
-- Bonul arată rândurile pe depozite (CAPUS, PLOIESTI) și pe rafturi, în ordine: raft, serie, brand, cantitate.
-  Apăsați pe rând ca să-l bifați. Sus: „Pregătite: 3 din 5”. Fără prețuri.
+- Ecranul bonului (de la versiunea 21.0): sus, fixe când derulați: numărul, clientul, „Gata: 3 din 5”, căutarea
+  și cele trei totaluri (De comandat, De pregătit, Pregătite – numărul de poziții). Fără prețuri.
+  - Căutare: seria, brandul sau raftul („22220”, „urb”, „R24”); spațiile și literele mari/mici nu contează.
+    ✕ golește căutarea. După ce bifați un rând găsit, căsuța se golește pentru seria următoare.
+  - Un total apăsat arată doar secțiunea lui; apăsat din nou, arată tot.
+  - Secțiunile, în ordine: De comandat, De pregătit, Pregătite. Un rând bifat trece la „Pregătite” după 2 secunde.
+  - „Ordine”: după raft (drumul prin depozit, pe depozite) sau după serie. Se ține minte pentru fiecare.
+  - Rândul se bifează doar apăsând pătrățelul (la fel etapele de la „De comandat”), nu oriunde pe rând.
+  - „↑ Sus” apare jos când ați derulat. Căutarea, filtrul și locul din listă se țin minte când ieșiți din bon și
+    reveniți, pentru fiecare utilizator, doar pe aparatul lui, cât timp aplicația e deschisă.
 - „De comandat”: produsele care nu sunt din stoc, cu trei bife (De comandat, Comandat, Ajuns), fiecare cu
   rubrica ei de mențiuni (furnizor, nr. comandă, termen, factura furnizorului). Lângă fiecare bifă rămâne cine
   a bifat și când. Bifa „Ajuns” nu adaugă piesele în stoc: ele pleacă direct la client.
 - „Lipsă” pe un rând: piesa nu e pe raft; rândul trece la „De comandat”, cu „lipsă de pe raftul …”.
   „Era pe raft” îl aduce înapoi.
 - „Finalizare” merge doar când totul e bifat (la produsele de comandat: „Ajuns”). Bonul devine „Pregătit”,
-  cu numele și ora. Stocul nu se schimbă: se scade tot la factură sau aviz. „Redeschide bonul” îl redeschide.
+  cu numele și ora. „Redeschide bonul” îl redeschide. Două variante (de la versiunea 21.0):
+  - „Finalizează”: stocul nu se schimbă; se scade la factură sau aviz.
+  - „Finalizează și scade din stoc”: bucățile pregătite se scad acum de pe rafturi (în Istoric: „Bon de comandă”);
+    bonul apare „Pregătit · scăzut din stoc” și nu mai rezervă stocul.
+  - Factura sau avizul făcute după aceea (din bon sau din oferta / proforma bonului) nu mai scad încă o dată ce a
+    scăzut bonul; scad doar ce e în plus. Dacă au mai puține bucăți, întreabă dacă readuce restul pe raft.
+    La un aviz de vânzare, bucățile revin în stoc ca „avizate” și se scad o singură dată, la factură.
+  - La „Redeschide bonul” sau „Anulează bonul”, bucățile scăzute se pot readuce pe rafturi (bifă pusă din start).
+    Fără bifă, bonul ține minte că sunt deja scăzute și nu le mai scade a doua oară.
+  - Anulați factura (sau avizul) făcută după un bon scăzut: bucățile revin pe raft, bonul nu mai e „scăzut”.
+    La anularea ofertei sau proformei bonului, bucățile se pot readuce pe rafturi (bifă).
+  - Scăderea din aplicație arată ce e fizic pe rafturi; pentru contabilitate (Saga), ieșirea din gestiune rămâne
+    cea de pe factură sau aviz.
 - Bonul trece de la ofertă la proformă și la factură, cu bifele păstrate. Dacă la transformare se schimbă
   cantitatea unui rând, rândul pierde bifa și apare „modificat: era 10, acum 12”; un bon finalizat se redeschide.
 - Bonul făcut fără document rezervă bucățile (ca o ofertă) până faceți din el ofertă, proformă, factură sau aviz
@@ -227,7 +248,12 @@ BONURI DE COMANDĂ PENTRU DEPOZIT (de la versiunea 17.0)
   „Livrat 60 din 100 buc”; rămâne rezervat doar ce n-a plecat. La ultima etapă oferta se închide singură.
   Serviciile (transport, montaj) le adăugați pe documentul etapei, dacă e cazul.
 - Dacă documentul se anulează sau se stornează, bonul lui apare „Anulat”.
-- „Descarcă PDF” pe bon: același conținut, cu căsuțe de bifat, „Pregătit de”, „Verificat de”, data și ora.
+- „Descarcă PDF” pe bon (nou în versiunea 21.0): sus, într-un chenar, titlul, numărul, data, clientul (scris mai
+  mare) și „AFERENT” (documentul, etapa, gata până la) sau nota, dacă există. Dedesubt trei chenare cu totalurile
+  (numărul de poziții). Apoi secțiunile De comandat, De pregătit și Pregătite, fiecare produs în chenarul lui, cu
+  aceleași coloane: bifa, produsul (seria, brandul, „lipsă de pe raftul …”), bucățile, raftul sau etapele.
+  Rândurile sunt în ordinea seriilor. Unde nu s-a scris nimic în aplicație, căsuța rămâne goală.
+  Jos: „Pregătit de”, „Verificat de”, data și ora.
 
 AVIZE DE ÎNSOȚIRE A MĂRFII (de la versiunea 15.0)
 - „Nou” → „Aviz” → motivul: Vânzare, Transfer între depozite, Prelucrare sau reparație, Retur la furnizor.
@@ -269,6 +295,7 @@ VERSIUNEA PC / TABLETĂ
 ACTUALIZAREA PE GITHUB
 În depozit: „Add file” → „Upload files” → selectezi toate cele 8 fișiere din această arhivă
 (le înlocuiesc pe cele vechi) → „Commit changes”. Așteaptă 1–2 minute.
+La versiunea 21.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 20.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 19.0: întâi copiați în Firebase regulile din REGULI-FIREBASE-v19.txt (Publish), apoi urcați
 fișierele. Noile reguli permit anularea unei facturi netrimise în SPV; restul merge și cu regulile din 17.0.
