@@ -1,8 +1,8 @@
 INVENTAR RULMENȚI - stoc comun pentru echipă (Firebase)
-Versiunea 21.0
+Versiunea 23.0
 
 VERSIUNEA APLICAȚIEI
-- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 21.0”.
+- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 23.0”.
 - Fiecare actualizare primește numărul următor: 2.0, 3.0, 4.0 ...
 - Apasă butonul ca să verifici dacă pe site a apărut o versiune nouă. Dacă da, aplicația
   o instalează și repornește singură. Dacă nu, scrie „Ai ultima versiune.”
@@ -110,6 +110,12 @@ PLATA, EXPEDIȚIA, DATA FACTURII (de la versiunea 15.0)
   despre plafonul din Legea 70/2015.
 - Pe fiecare factură apare automat: „Factura este valabilă fără semnătură și ștampilă, conform legislației în
   vigoare.” Textul se schimbă din „Date firmă”; facturile emise înainte își păstrează textul lor.
+- De la versiunea 23.0, la fel pe fiecare aviz (vânzare, transfer, prelucrare, retur): „Avizul este valabil fără
+  semnătură și ștampilă, conform legislației în vigoare.” Apare sub produse, după mențiunile scrise de voi, înainte
+  de „Date privind expediția”. Textul îl schimbă sau îl golește un administrator în „Datele firmei” → „Mențiune pe
+  fiecare aviz” (golit: nu mai apare nimic). Se salvează cu avizul la emitere: avizele emise își păstrează textul,
+  iar cele emise înainte de 23.0 rămân fără mențiune. Rândurile pentru semnătura delegatului și a celui care
+  primește rămân pe aviz.
 - Date privind expediția (opțional pe factură, mereu pe aviz): delegat, carte de identitate (opțional), număr auto,
   data și ora, cod UIT. Delegații și mașinile folosite apar ca propuneri data viitoare. Nu se cere CNP.
 - Referințe (opțional): data livrării, numărul avizului, comanda și contractul clientului; trec și în e-Factura.
@@ -272,6 +278,14 @@ AVIZE DE ÎNSOȚIRE A MĂRFII (de la versiunea 15.0)
   (transfer) sau revin în stoc (retur). Avizul rămâne în listă, „Anulat”.
 - Inventariere: bucățile avizate au plecat de pe raft. Pe ecranul raftului vedeți câte ar trebui să fie pe raft
   și „N avizate, nu sunt pe raft”; numărați doar ce e pe raft, iar stocul rămâne corect.
+- Ridicare și livrare (de la versiunea 22.0): în aviz, după client, sunt două căsuțe opționale, „Adresa de
+  ridicare a mărfii” și „Adresa de livrare”, câte un rând fiecare. Butoane: „Adresa firmei” (sediul din
+  „Datele firmei”) la ridicare; „Adresa clientului” (la retur: „Adresa furnizorului”, la prelucrare: „Adresa
+  destinatarului”) și „Adresa sucursalei” (când e aleasă o sucursală / un punct de lucru) la livrare.
+  Adresele folosite rămân în listă; la alegerea clientului se propune ultima lui adresă de livrare (o puteți
+  schimba sau șterge). Pe PDF apar sub furnizor și client, în două coloane („ADRESA DE RIDICARE” în stânga,
+  „ADRESA DE LIVRARE” în dreapta), doar ce ați completat; necompletate, nu apare nimic. În aplicație le vedeți
+  la „Expediție și referințe”. Factura nu are aceste căsuțe.
 - Codul UIT (e-Transport) îl obțineți din SPV; aplicația doar îl tipărește. La livrările în UE și la export
   obligația privește orice marfă; când anume e nevoie de cod, verificați cu contabilul.
 
@@ -295,6 +309,8 @@ VERSIUNEA PC / TABLETĂ
 ACTUALIZAREA PE GITHUB
 În depozit: „Add file” → „Upload files” → selectezi toate cele 8 fișiere din această arhivă
 (le înlocuiesc pe cele vechi) → „Commit changes”. Așteaptă 1–2 minute.
+La versiunea 23.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
+La versiunea 22.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 21.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 20.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 19.0: întâi copiați în Firebase regulile din REGULI-FIREBASE-v19.txt (Publish), apoi urcați

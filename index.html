@@ -628,7 +628,7 @@ body.is-desk{padding-left:0;padding-right:0}
 .fx-seg .sg{font:600 15px/1 var(--f-body);min-height:40px}
 .fx-fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .fx-fg label,.fl-g label,.fx-row label{display:flex;flex-direction:column;gap:5px;min-width:0;font:600 12px/1 var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.fx-fg .w2{grid-column:1 / -1}
+.fx-fg .w2{grid-column:1 / -1} .fx-ad{display:flex;flex-direction:column;gap:8px} .fx-ad label{display:flex;flex-direction:column;gap:5px;min-width:0;font:600 12px/1 var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)} .fx-adb{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 4px} .fx-adb .sg{font:600 13px/1 var(--f-body);min-height:34px}
 .fx input:not([type=checkbox]):not([type=file]),.fx select,.fx textarea,.fxform input:not([type=checkbox]):not([type=file]),.fxform select{height:46px;min-width:0;width:100%;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:500 16px var(--f-body);padding:0 10px;letter-spacing:0;text-transform:none}
 .fx textarea{height:auto;min-height:76px;padding:10px;resize:vertical;line-height:1.4}
 .fx input:focus,.fx select:focus,.fx textarea:focus,.fxform input:focus,.fxform select:focus{outline:none;border-color:var(--steel);box-shadow:0 0 0 3px var(--steel-soft)}
@@ -3626,7 +3626,7 @@ async function acOut(){
 
 /* ---------- app version: shown in the account window; a tap checks the site for a newer one and restarts into it ---------- */
 // keep the same number in sw.js (const VERSION); every update goes up by one: 1.0, 2.0, 3.0 ...
-const APP_VER = '21.0', LS_VER = 'app_ver_from';
+const APP_VER = '23.0', LS_VER = 'app_ver_from';
 let verBusy = false;
 const verNum = v => parseFloat(v) || 0;
 function verMsg(msg){ const e = $('#ac-vmsg'); e.hidden = !msg; e.textContent = msg || ''; }
@@ -5043,6 +5043,18 @@ async function docPDF(d, firma, o){
   }
   const yA = block(L[0], L[1], M), yB = block(R[0], R[1], M + colW + 8, T ? null : sucShow(d.client));
   y = Math.max(yA, yB) + 2;
+  const ad = av && d.adr ? {rid:String(d.adr.rid || '').trim(), liv:String(d.adr.liv || '').trim()} : null;
+  if(ad && (ad.rid || ad.liv)){
+    pdf.setDrawColor(...LINE); pdf.setLineWidth(0.3); pdf.line(M, y, W - M, y); y += 5;
+    const ab = (label, t, x) => {
+      if(!t) return y;
+      font(true, 8, MUT); pdf.text(label, x, y);
+      font(false, 9.5); const parts = pdf.splitTextToSize(t, colW); pdf.text(parts, x, y + 4.8);
+      return y + 4.8 + parts.length * 4.3;
+    };
+    const ya = ab('ADRESA DE RIDICARE', ad.rid, M), yb = ab('ADRESA DE LIVRARE', ad.liv, M + colW + 8);
+    y = Math.max(ya, yb) + 1;
+  }
   // reason (aviz) and references
   const info = [];
   if(av && MOTIV[d.motiv]) info.push('Motivul: ' + MOTIV[d.motiv].pdf + (MOTIV[d.motiv].ment ? ' · ' + MOTIV[d.motiv].ment : ''));
@@ -5132,7 +5144,7 @@ async function docPDF(d, firma, o){
   if(d.tip !== 'OF' && !av && accts.length && !firma.antet && (!d.plata || d.plata.mod === 'OP'))
     ment.push((accts.length === 1 ? 'Plata în contul ' : 'Plata în unul din conturile: ') +
       accts.map(a => a.iban + (a.banca || a.bic ? ' (' + [a.banca, a.bic ? 'SWIFT ' + a.bic : ''].filter(Boolean).join(', ') + ')' : '')).join('; ') + '.');
-  if(d.tip === 'FC' && d.mfix) ment.push(d.mfix);
+  if((d.tip === 'FC' || d.tip === 'AV') && d.mfix) ment.push(d.mfix);
   ment.forEach(t => { const parts = pdf.splitTextToSize(t, CW); room(parts.length * 4.3 + 1); font(false, 9); pdf.text(parts, M, y); y += parts.length * 4.3 + 1; });
   // shipping and signatures: always on an aviz, on an invoice when filled in
   const x = d.exp || {}, ic = String(d.intoc || '').trim();   // "Întocmit de", as written on the document
@@ -5356,10 +5368,11 @@ const TERMS = [[0, 'La vedere'], [15, '15 zile'], [30, '30 de zile'], [45, '45 d
 // Romanian: 1 zi, 2–19 zile, 20 de zile … (and 100, 120 de zile)
 const zile = n => n === 1 ? '1 zi' : n + (n % 100 === 0 || n % 100 >= 20 ? ' de zile' : ' zile');
 const MENT_FC = 'Factura este valabilă fără semnătură și ștampilă, conform legislației în vigoare.';
+const MENT_AV = 'Avizul este valabil fără semnătură și ștampilă, conform legislației în vigoare.';
 const FUT_DAYS = 30;   // an invoice or aviz may carry a date at most this many days ahead
 const COTA = 21;
 // public registry data only; IBANs, phone, email and the letterhead are kept in the database (Date firmă)
-const FIRMA_DEF = {den:'VADIA IMPEX S.R.L.', cui:'RO12037720', rc:'J12/395/1997', adr:'Str. Ploiești nr. 40', loc:'Cluj-Napoca', jud:'CJ', cp:'400157', tara:'RO', zs:15, zo:15, mentFC:MENT_FC};
+const FIRMA_DEF = {den:'VADIA IMPEX S.R.L.', cui:'RO12037720', rc:'J12/395/1997', adr:'Str. Ploiești nr. 40', loc:'Cluj-Napoca', jud:'CJ', cp:'400157', tara:'RO', zs:15, zo:15, mentFC:MENT_FC, mentAV:MENT_AV};
 const EU = ['AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'HU', 'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PL', 'PT', 'SE', 'SI', 'SK'];
 const COUNTRIES = {RO:'România', AT:'Austria', BE:'Belgia', BG:'Bulgaria', CY:'Cipru', CZ:'Cehia', HR:'Croația', DK:'Danemarca', EE:'Estonia',
   FI:'Finlanda', FR:'Franța', DE:'Germania', GR:'Grecia', IE:'Irlanda', IT:'Italia', LV:'Letonia', LT:'Lituania', LU:'Luxemburg', MT:'Malta',
@@ -5856,7 +5869,7 @@ function fxRenderDoc(){
   else if(d.cp) kv.push(['Moneda', d.mon || 'RON']);
   if(s && !s.sent) kv.push(['Trimitere în SPV', dueText(s)]);
   if(s && s.sent) kv.push(['În SPV', 'trimisă' + (d.spv.nm ? ' · marcată de ' + d.spv.nm : '') + (d.spv.t ? ', ' + hDate(d.spv.t) : '')]);
-  const refs = refLines(d), exps = expLines(d.exp);
+  const refs = refLines(d), exps = adrLines(d).concat(expLines(d.exp));
   const link = x => `<button type="button" data-go="${esc(x.id)}">${esc(docRef(x))}</button>`;
   const meta = [`Emis în aplicație de ${esc(d.inm || d.nm || '')}${d.t ? ', ' + whenStr(d.t) : ''}.`];
   if(d.src) meta.push('Făcut din ' + link(d.src) + '.');
@@ -5881,7 +5894,7 @@ function fxRenderDoc(){
       `<span class="q">${priced ? qf(l.cant) + ' ' + esc((UM[l.um] || UM.buc)[0]) + ' × ' + m2(l.pn) + ' ' + esc(d.mon) + (l.disc ? ' (preț listă ' + m2(l.pret) + ', discount ' + qf(l.disc) + '%)' : '') : ''}${av && d.motiv === 'T' && lineSur(l).length ? ' · din ' + esc(surLocs(l)) : ''}${l.av ? ' · din avizul ' + esc((FX.docs[l.av] || {}).nr || '') : ''}</span></div>`).join('')}</section>` +
     bonsSec(id) +
     `<section class="fx-sec">${totHtml(c, d)}</section>` +
-    ((d.ment || (d.tip === 'FC' && d.mfix)) ? `<section class="fx-sec"><h3>Mențiuni</h3><p style="margin:0;white-space:pre-wrap">${esc([d.ment, d.tip === 'FC' ? d.mfix : ''].filter(Boolean).join('\n'))}</p></section>` : '') +
+    ((d.ment || ((d.tip === 'FC' || d.tip === 'AV') && d.mfix)) ? `<section class="fx-sec"><h3>Mențiuni</h3><p style="margin:0;white-space:pre-wrap">${esc([d.ment, d.tip === 'FC' || d.tip === 'AV' ? d.mfix : ''].filter(Boolean).join('\n'))}</p></section>` : '') +
     (refs.length || exps.length ? `<section class="fx-sec"><h3>Expediție și referințe</h3><dl class="fx-kv">${refs.concat(exps).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></section>` : '') +
     (d.nint ? `<section class="fx-sec"><h3>Notă internă (nu apare pe document)</h3><p style="margin:0;white-space:pre-wrap">${esc(d.nint)}</p></section>` : '') +
     '</div><div class="fx-col">' +
@@ -5908,6 +5921,8 @@ const vatLike = s => /^[A-Z]{2}[0-9A-Z]{2,}$/.test(String(s || '').toUpperCase()
 const cap1 = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
 const EXP0 = () => ({del:'', ci:'', auto:'', data:'', ora:'', uit:''});
 const REF0 = () => ({livr:'', aviz:'', cmd:'', ctr:''});
+// an aviz: where the goods are picked up (rid) and where they are delivered (liv); one line each, both optional
+const ADR0 = () => ({rid:'', liv:''});
 // a line while it is edited: amounts as typed; sur = the stock rows and how many pieces from each (whole numbers)
 function edLine(l){
   return {k:++lineK, den:l.den || '', det:l.det || '', um:l.um || 'buc', cant:numStr(l.cant == null ? 1 : l.cant), pret:numStr(l.pret), disc:numStr(l.disc || ''),
@@ -5929,7 +5944,7 @@ function edFrom(tip, from, mode){
   const F = firma(), t = todayS(), zs = F.zs === '' || F.zs == null || isNaN(+F.zs) ? 15 : +F.zs;
   const e = {mode:mode || 'new', id:'', src:'', tip, client:{tara:'RO', jud:'', pf:false}, cid:'', mon:'RON', reg:'S', curs:'',
     data:t, scad:addDays(t, zs), valab:addDays(t, +F.zo || 15), linii:[], dtip:'%', dval:'', ment:'', tm:false, tr:false,
-    plata:{mod:'OP', zile:String(zs), de:''}, exp:EXP0(), ref:REF0(), nint:'', intoc:'', motiv:'V', cp:true, tcp:false, tloc:'', avize:[],
+    plata:{mod:'OP', zile:String(zs), de:''}, exp:EXP0(), ref:REF0(), adr:ADR0(), nint:'', intoc:'', motiv:'V', cp:true, tcp:false, tloc:'', avize:[],
     bon:'', part:'', dprep:'', oprep:'',
     // euro paid in lei (pl): the rate of the payment is the BNR rate or a fixed one (plt, plc); the BNR rate (curs) of cursd,
     // filled from cursbnr.ro unless typed by hand (cursA), for the date cursq
@@ -5945,7 +5960,7 @@ function edFrom(tip, from, mode){
     // a new date takes the BNR rate of that date; a change keeps the rate it had, unless its date changes
     if(mode === 'edit'){ e.cursd = from.cursd || ''; e.cursq = from.cursd ? from.data : ''; e.cursA = !!from.cursd || !from.curs; }
     if(from.ref) Object.assign(e.ref, {cmd:from.ref.cmd || '', ctr:from.ref.ctr || ''});
-    if(from.tip === 'AV'){ e.motiv = from.motiv || 'V'; e.cp = !!from.cp; e.tcp = true; e.tloc = from.tloc || ''; e.reg = 'S'; }
+    if(from.tip === 'AV'){ e.motiv = from.motiv || 'V'; e.cp = !!from.cp; e.tcp = true; e.tloc = from.tloc || ''; e.reg = 'S'; e.adr = Object.assign(ADR0(), from.adr || {}); }
     if(mode === 'edit'){
       e.data = from.data; e.scad = from.scad || e.scad; e.valab = from.valab || e.valab;
       e.exp = Object.assign(EXP0(), from.exp || {}); e.ref = Object.assign(REF0(), from.ref || {}); e.nint = from.nint || ''; e.intoc = from.intoc || '';
@@ -6060,6 +6075,7 @@ function edDoc(e){
     exp:(e.tip === 'FC' || av) && expAny(exp) ? exp : null,
     ref:Object.values(ref).some(Boolean) ? ref : null};
   if(av){ d.motiv = e.motiv; d.cp = !!e.cp; d.tloc = e.motiv === 'T' ? String(e.tloc || '').trim() : ''; if(e.motiv === 'T') d.client = {}; }
+  if(av){ const ad = e.adr || {}, rid = String(ad.rid || '').trim(), liv = String(ad.liv || '').trim(); if(rid || liv) d.adr = {rid, liv}; }
   if(e.tip === 'FC') d.avize = e.avize.map(id => { const a = FX.docs[id] || {}; return {id, serie:a.serie || '', nr:a.nr || '', data:a.data || ''}; });
   if(e.bon){ const b = FX.bons[e.bon] || {}; d.bon = {id:e.bon, serie:b.serie || '', nr:b.nr || ''}; }
   if(e.part){ const o = FX.docs[e.part] || {}; d.part = {id:e.part, tip:o.tip || '', serie:o.serie || '', nr:o.nr || ''}; }
@@ -6177,6 +6193,60 @@ function knownExp(k){
   fxAll().forEach(d => { const v = d.exp && String(d.exp[k] || '').trim(); if(v && !seen.has(v.toUpperCase())){ seen.add(v.toUpperCase()); out.push(v); } });
   return out.slice(0, 40).map(v => `<option value="${esc(v)}"></option>`).join('');
 }
+// the addresses on avize used before (pick-up and delivery), newest first
+function knownAdr(){
+  const seen = new Set(), out = [];
+  fxAll().forEach(d => { if(d.tip === 'AV' && d.adr) [d.adr.rid, d.adr.liv].forEach(x => { const v = String(x || '').trim(); if(v && !seen.has(v.toUpperCase())){ seen.add(v.toUpperCase()); out.push(v); } }); });
+  return out.slice(0, 40).map(v => `<option value="${esc(v)}"></option>`).join('');
+}
+// an address on one line: "Str. Fabricii nr. 10, 400620 Cluj-Napoca, jud. Cluj" (the country only when it is not Romania)
+function addrLine(p){
+  const a = sucAddr(p || {}, (p && p.tara) || 'RO'), ro = !p || (p.tara || 'RO') === 'RO';
+  return a && !ro ? a + ', ' + (COUNTRIES[p.tara] || p.tara) : a;
+}
+// the last delivery address written on an aviz of this client
+function adrLast(cid){
+  const d = cid && fxAll().find(x => x.tip === 'AV' && x.cid === cid && x.adr && String(x.adr.liv || '').trim());
+  return d ? String(d.adr.liv).trim() : '';
+}
+// a client chosen: its last delivery address is proposed; an address typed or chosen by hand stays
+function adrPropose(e){
+  if(!e || e.tip !== 'AV') return;
+  if(!e.adr) e.adr = ADR0();
+  const cid = e.motiv === 'T' ? '' : (e.cid || '');
+  if(e.adrC === cid) return;
+  e.adrC = cid;
+  const cur = String(e.adr.liv || '').trim();
+  if(cur && cur !== (e.adrA || '')) return;
+  const v = cid ? adrLast(cid) : '';
+  e.adr.liv = v; e.adrA = v;
+}
+function edAdHtml(){
+  const e = FX.ed, a = e.adr || (e.adr = ADR0()), T = e.motiv === 'T';
+  const cl = {P:'Adresa destinatarului', R:'Adresa furnizorului'}[e.motiv] || 'Adresa clientului';
+  const inp = (k, lab, ph) => `<label>${lab}<input data-o="adr.${k}" list="fe-dl-adr" autocomplete="off" spellcheck="false" value="${esc(a[k] || '')}" placeholder="${ph}"></label>`;
+  return inp('rid', 'Adresa de ridicare a mărfii', 'ex. Ploiești, Str. …, jud. Prahova') +
+    '<div class="fx-adb"><button type="button" class="sg" data-a="ad-firma">Adresa firmei</button></div>' +
+    inp('liv', 'Adresa de livrare', 'ex. Cluj-Napoca, Str. …, jud. Cluj') +
+    (T ? '' : `<div class="fx-adb"><button type="button" class="sg" data-a="ad-cli">${cl}</button><button type="button" class="sg" data-a="ad-suc"${sucShow(e.client) ? '' : ' hidden'}>Adresa sucursalei</button></div>`) +
+    `<datalist id="fe-dl-adr">${knownAdr()}</datalist>` +
+    '<p class="fl-hint">Opționale. Pe aviz apar sub datele furnizorului și ale clientului, doar dacă le completați. Adresele folosite rămân în listă pentru data viitoare.</p>';
+}
+function edAd(){ const b = $('#fe-ad'); if(b) b.innerHTML = edAdHtml(); }
+// "Adresa sucursalei" only while a branch / working point is chosen
+function edAdSync(){ const b = document.querySelector('#fe-ad [data-a="ad-suc"]'); if(b && FX.ed) b.hidden = !sucShow(FX.ed.client); }
+function adrFill(act){
+  const e = FX.ed; if(!e) return; if(!e.adr) e.adr = ADR0();
+  const k = act === 'ad-firma' ? 'rid' : 'liv', c = e.client || {};
+  const v = act === 'ad-firma' ? addrLine(firma()) : act === 'ad-cli' ? addrLine(c) : (c.suc ? sucAddr(c.suc, c.tara) : '');
+  if(!v){ toast(act === 'ad-firma' ? 'Adresa firmei nu e completată în „Datele firmei”.' : act === 'ad-cli' ? 'Adresa nu e completată mai sus.' : 'Adresa sucursalei nu e completată.', 'err'); return; }
+  e.adr[k] = v;
+  if(k === 'liv'){ e.adrA = v; e.adrC = e.motiv === 'T' ? '' : (e.cid || ''); }   // the client's own address: another client replaces it
+  const inp = document.querySelector(`#fe-ad [data-o="adr.${k}"]`); if(inp) inp.value = v;
+  edChange();
+}
+// on the aviz in the app (with the dispatch and the references)
+const adrLines = d => d.tip === 'AV' && d.adr ? [['Adresa de ridicare', d.adr.rid || ''], ['Adresa de livrare', d.adr.liv || '']].filter(x => String(x[1]).trim()) : [];
 function edExHtml(){
   const x = FX.ed.exp;
   const inp = (k, lab, extra) => `<label>${lab}<input data-o="exp.${k}" value="${esc(x[k] || '')}" ${extra || ''}></label>`;
@@ -6234,6 +6304,7 @@ function fxEdBuild(){
         `<datalist id="fe-dl-sh">${shelfNames()}</datalist><p class="fl-hint">Bucățile se mută pe acest raft. Dacă rulmentul există deja acolo, se adună la el; altfel apare un rând nou. Pe aviz apare „Fără factură”.</p></section>`
       : `<section class="fx-sec"><h3>${esc(who)}</h3><div class="fx-cs"><span class="clr-w"><input id="fe-cq" type="search" autocomplete="off" spellcheck="false" placeholder="Caută în listă după nume sau CUI" aria-label="Caută în listă"><button type="button" class="clr" data-clr="fe-cq" aria-label="Șterge textul" hidden>✕</button></span>` +
         '<div class="fx-sug" id="fe-csug" hidden></div></div><div id="fe-cli"></div></section>') +
+    (av ? '<section class="fx-sec"><h3>Ridicare și livrare</h3><div id="fe-ad" class="fx-ad"></div></section>' : '') +
     (BC ? '' : `<section class="fx-sec"><h3>${av ? 'Data și prețuri' : 'Monedă, TVA și date'}</h3><div id="fe-mt" style="display:flex;flex-direction:column;gap:10px"></div></section>`) +
     (av || BC ? '' : '<section class="fx-sec"><h3>Plata</h3><div id="fe-pl" style="display:flex;flex-direction:column;gap:10px"></div></section>') +
     (e.tip === 'FC' || av ? `<details class="fx-sec fx-det"${av || expAny(e.exp) ? ' open' : ''}><summary><h3>Date privind expediția${av ? '' : ' (opțional)'}</h3></summary><div id="fe-ex" style="display:flex;flex-direction:column;gap:10px"></div></details>` : '') +
@@ -6246,7 +6317,8 @@ function fxEdBuild(){
     '<p class="fl-hint">Apăsați pe o linie ca să o schimbați sau să o ștergeți.</p></section>' +
     (av || BC ? '' : '<section class="fx-sec"><h3>Discount pe tot documentul</h3><div class="fx-row" id="fe-disc"></div></section>') +
     (BC ? '' : `<section class="fx-sec"><h3>Mențiuni</h3><textarea data-e="ment" rows="3" placeholder="${e.tip === 'OF' ? 'ex. Termen de livrare: 3 zile lucrătoare' : 'apar pe document'}">${esc(e.ment)}</textarea>` +
-      (e.tip === 'FC' ? `<p class="fl-hint">Pe factură apare și: „${esc(firma().mentFC || MENT_FC)}”</p>` : '') + '</section>') +
+      (e.tip === 'FC' ? `<p class="fl-hint">Pe factură apare și: „${esc(firma().mentFC || MENT_FC)}”</p>` : '') +
+      (e.tip === 'AV' && firma().mentAV ? `<p class="fl-hint">Pe aviz apare și: „${esc(firma().mentAV)}”</p>` : '') + '</section>') +
     (BC ? '' : `<section class="fx-sec"><h3>Întocmit de</h3><input data-e="intoc" list="fe-dl-int" autocomplete="off" spellcheck="false" value="${esc(e.intoc || '')}" placeholder="numele, eventual actul de identitate" aria-label="Întocmit de">` +
       `<datalist id="fe-dl-int">${knownIntoc()}</datalist><p class="fl-hint">Apare pe document, într-un chenar. Dacă o lăsați goală, pe document nu apare nimic despre „Întocmit de”.${e.tip === 'FC' || e.tip === 'AV' ? ' După emitere nu se mai poate schimba.' : ''}</p></section>`) +
     `<section class="fx-sec"><h3>${BC ? 'Notă pentru depozit' : 'Notă internă'}</h3><textarea data-e="nint" rows="2" placeholder="${BC ? 'ex. clientul vine la 14:00' : 'se vede doar în aplicație, nu pe document'}">${esc(e.nint)}</textarea></section>` +
@@ -6259,6 +6331,7 @@ function fxEdBuild(){
   // what the editor held when it opened: leaving an edited document asks only if something changed since
   if(FX.ed0k !== e){ FX.ed0k = e; FX.ed0 = null; FX.bnr = ''; setTimeout(() => { if(FX.ed === e && FX.ed0 == null) FX.ed0 = edSig(e); }, 0); }
   if(!BC){ edCli(); edMt(); edPl(); edEx(); edRf(); edAvs(); edDisc(); }
+  if(av){ adrPropose(e); edAd(); }
   edLines(); edBar(); edNr();
   if(e.mode !== 'edit') setTimeout(() => bnrFill(false), 0);
 }
@@ -6294,7 +6367,7 @@ async function bnrFill(force){
   }
   bnrHint();
 }
-function edCli(){ const b = $('#fe-cli'); if(b) b.innerHTML = edCliHtml(); }
+function edCli(){ const b = $('#fe-cli'); if(b) b.innerHTML = edCliHtml(); edAdSync(); }
 function edMt(){ const b = $('#fe-mt'); if(b) b.innerHTML = edMtHtml(); }
 function edPl(){ const b = $('#fe-pl'); if(b){ b.innerHTML = edPlHtml(); edPlUpd(); } }
 function edEx(){ const b = $('#fe-ex'); if(b) b.innerHTML = edExHtml(); }
@@ -6383,7 +6456,7 @@ function edTotals(){
   const px = $('#fe-pltx'); if(px){ const t = pleiText(d, c); px.textContent = t ? 'Pe document: „' + t + '”' : 'Scrieți cursul ca să vedeți totalul în lei.'; }
   edPlUpd();
 }
-function edChange(){ edTotals(); edDraft(); }
+function edChange(){ edTotals(); edDraft(); edAdSync(); }
 function edErr(list){
   const p = $('#fe-err');
   p.hidden = !list || !list.length;
@@ -6668,6 +6741,7 @@ async function fxIssue(d, exp, opt){
         src:src ? {tip:src.tip, id:e.src, serie:src.serie, nr:src.nr} : null, dest:null, sto:null, stornata:null,
         spv:kind === 'FC' && d.reg === 'S' ? {s:'nu'} : null, base:c.base, tva:c.tva, total:c.total, t:now, iem:m.em, inm:m.nm}, stamp());
       if(kind === 'FC') doc.mfix = firma().mentFC || '';
+      if(kind === 'AV') doc.mfix = firma().mentAV || '';
       if(T) doc.mut = so.moves;
       const ops = [{col:'documente', id, data:doc}];
       if(cl) ops.push({col:'clienti', id:cl.id, data:Object.assign({}, cl.data, stamp()), merge:true});
@@ -6938,6 +7012,7 @@ async function fxPreview(){
     } else {
       Object.assign(d, {serie:SERIE[e.tip], nr, inm:own ? own.inm : m.nm, nm:m.nm});
       if(e.tip === 'FC') d.mfix = F.mentFC || '';
+      if(e.tip === 'AV') d.mfix = F.mentAV || '';
       blob = await docPDF(d, F, {mark:'PREVIZUALIZARE'});
       name = fileSafe('Previzualizare ' + ({OF:'oferta', PF:'proforma', FC:'factura', AV:'aviz'}[e.tip] || '')) + '.pdf';
     }
@@ -6993,7 +7068,7 @@ function fxXml(id, sure){
 /* company data (administrators) */
 const FFL = [['den', 'Denumire', 'w2'], ['cui', 'CUI (cu RO, plătitor de TVA)'], ['rc', 'Nr. Reg. Com.'], ['adr', 'Adresa (stradă, număr)', 'w2'],
   ['loc', 'Localitate'], ['jud', 'Județ'], ['cp', 'Cod poștal'], ['capital', 'Capital social'], ['tel', 'Telefon'], ['email', 'Email'],
-  ['zs', 'Scadența facturii (zile)'], ['zo', 'Valabilitatea ofertei (zile)'], ['mentFC', 'Mențiune pe fiecare factură', 'w2']];
+  ['zs', 'Scadența facturii (zile)'], ['zo', 'Valabilitatea ofertei (zile)'], ['mentFC', 'Mențiune pe fiecare factură', 'w2'], ['mentAV', 'Mențiune pe fiecare aviz', 'w2']];
 const FFX = {antet:'', acc:[]};
 function ffAccHtml(a, i){
   const sel = ['RON', 'EUR'].map(m => `<option value="${m}"${(a.mon || 'RON') === m ? ' selected' : ''}>${m === 'RON' ? 'Lei (RON)' : 'Euro (EUR)'}</option>`).join('');
@@ -7018,8 +7093,8 @@ function openFirma(){
   fxEnsure();
   const F = firma();
   $('#acct').hidden = true;
-  $('#fxf-g').innerHTML = FFL.map(([k, l, cls]) => k === 'cui' ? cuiSplitHtml('data-ffc', F.cui, 'RO') : k === 'mentFC'
-    ? `<label class="w2">${l}<textarea data-ff="mentFC" rows="2" style="height:auto;min-height:64px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:500 16px var(--f-body);padding:10px;text-transform:none;letter-spacing:0">${esc(F.mentFC == null ? MENT_FC : F.mentFC)}</textarea></label>`
+  $('#fxf-g').innerHTML = FFL.map(([k, l, cls]) => k === 'cui' ? cuiSplitHtml('data-ffc', F.cui, 'RO') : k === 'mentFC' || k === 'mentAV'
+    ? `<label class="w2">${l}<textarea data-ff="${k}" rows="2" style="height:auto;min-height:64px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:500 16px var(--f-body);padding:10px;text-transform:none;letter-spacing:0">${esc(F[k] == null ? (k === 'mentFC' ? MENT_FC : MENT_AV) : F[k])}</textarea></label>`
     : k === 'jud'
     ? `<label>${l}<select data-ff="jud">${Object.entries(RO_JUD).sort((a, b) => coll.compare(a[1], b[1])).map(([v, n]) => `<option value="${v}"${F.jud === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`
     : `<label${cls ? ` class="${cls}"` : ''}>${l}<input data-ff="${k}" value="${esc(F[k] == null ? '' : F[k])}"${k === 'zs' || k === 'zo' ? ' inputmode="numeric"' : ''}${/^iban|cui|rc/.test(k) ? ' autocapitalize="characters" spellcheck="false"' : ''}></label>`).join('');
@@ -7687,6 +7762,7 @@ function bindFact(){
       ed.tm = ed.tr = false; autoMR(ed);
       $('#fe-cq').value = ''; $('#fe-csug').hidden = true; clrSync();
       if(ed.tip === 'BC'){ const dn = $('#fx-ed [data-c="den"]'); if(dn) dn.value = ed.client.den || ''; edChange(); return; }
+      if(ed.tip === 'AV'){ adrPropose(ed); edAd(); }
       edCli(); edMt(); edPl(); edDisc(); edAvs(); edLines(); edChange(); bnrFill(false); return;
     }
     const a = e.target.closest('[data-a]'); if(!a) return;
@@ -7754,8 +7830,9 @@ function bindFact(){
     else if(act === 'l-stoc') fxPickOpen();
     else if(act === 'l-free') lwNew('free');
     else if(act === 'l-tr') lwNew('tr');
+    else if(act === 'ad-firma' || act === 'ad-cli' || act === 'ad-suc') adrFill(act);
     else if(act === 'l-open') lwOpen(+a.dataset.i);
-    else if(act === 'cli-new'){ const ed = FX.ed; ed.cid = ''; ed.client = {tara:'RO', jud:'', pf:false}; ed.tm = ed.tr = false; autoMR(ed); edCli(); edMt(); edPl(); edDisc(); edAvs(); edLines(); edChange(); $('#fe-cq').focus(); }
+    else if(act === 'cli-new'){ const ed = FX.ed; ed.cid = ''; ed.client = {tara:'RO', jud:'', pf:false}; ed.tm = ed.tr = false; autoMR(ed); if(ed.tip === 'AV'){ adrPropose(ed); edAd(); } edCli(); edMt(); edPl(); edDisc(); edAvs(); edLines(); edChange(); $('#fe-cq').focus(); }
   });
   // typing is handled on 'input'; lists and ticks on 'change'. Nothing is redrawn on blur, so a tap right after typing is not lost
   const edInput = e => {
