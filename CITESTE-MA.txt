@@ -1,8 +1,8 @@
 INVENTAR RULMENȚI - stoc comun pentru echipă (Firebase)
-Versiunea 23.0
+Versiunea 24.0
 
 VERSIUNEA APLICAȚIEI
-- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 23.0”.
+- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 24.0”.
 - Fiecare actualizare primește numărul următor: 2.0, 3.0, 4.0 ...
 - Apasă butonul ca să verifici dacă pe site a apărut o versiune nouă. Dacă da, aplicația
   o instalează și repornește singură. Dacă nu, scrie „Ai ultima versiune.”
@@ -299,6 +299,14 @@ VERSIUNEA PC / TABLETĂ
 - Butonul „Versiune telefon” (sus) trece la interfața de telefon. Pe tabletă, pe pagina
   principală apare butonul „Versiune PC”. Aplicația ține minte alegerea pe acel aparat.
 - Pe calculator: deschizi linkul site-ului în Chrome sau Edge și intri cu același cont.
+- Rotirea ecranului (de la versiunea 24.0): pe telefoane și tablete aplicația se rotește și când e deschisă de pe
+  pictogramă, dar numai dacă rotirea automată a aparatului e pornită. Pe tabletă, ținută pe lat trece singură în
+  versiunea PC, iar ținută drept revine la cea de telefon – doar dacă nu ați ales manual o versiune cu butonul de
+  mai sus (alegerea făcută rămâne).
+  Pe aparatele Android unde aplicația era deja instalată, pictograma se actualizează singură în una-două zile.
+  Ca să meargă imediat: țineți apăsat pe pictogramă și o ștergeți, apoi deschideți adresa în Chrome → ⋮ →
+  „Instalează aplicația” (sau „Adaugă pe ecranul de pornire”). Datele nu se pierd (sunt în Firebase); poate fi
+  nevoie să vă autentificați din nou.
 
 ÎNAINTE DE ACTUALIZARE (o singură dată)
 1. În aplicația pe care o ai acum: Exportă Excel, ca rezervă.
@@ -309,6 +317,7 @@ VERSIUNEA PC / TABLETĂ
 ACTUALIZAREA PE GITHUB
 În depozit: „Add file” → „Upload files” → selectezi toate cele 8 fișiere din această arhivă
 (le înlocuiesc pe cele vechi) → „Commit changes”. Așteaptă 1–2 minute.
+La versiunea 24.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 23.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 22.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 21.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
