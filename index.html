@@ -3626,7 +3626,7 @@ async function acOut(){
 
 /* ---------- app version: shown in the account window; a tap checks the site for a newer one and restarts into it ---------- */
 // keep the same number in sw.js (const VERSION); every update goes up by one: 1.0, 2.0, 3.0 ...
-const APP_VER = '24.0', LS_VER = 'app_ver_from';
+const APP_VER = '25.0', LS_VER = 'app_ver_from';
 let verBusy = false;
 const verNum = v => parseFloat(v) || 0;
 function verMsg(msg){ const e = $('#ac-vmsg'); e.hidden = !msg; e.textContent = msg || ''; }
@@ -4899,7 +4899,7 @@ function efacturaXML(d, firma){
   const suc = d.client && d.client.suc && d.client.suc.loc ? d.client.suc : null;
   const avz = d.avize || [], ref = d.ref || {};
   if(avz.length > 1) notes.push('Avize de însoțire: ' + avz.map(a => a.serie + ' ' + a.nr + ' din ' + roDate(a.data)).join(', ') + '.');
-  const accts = conturi(firma, cur);
+  const accts = conturi(firma, c.totLei != null ? 'RON' : cur);
   // payment: the way (UNCL4461) and, for a bank transfer, the account; the terms as text
   const pm = d.plata ? (PLATA[d.plata.mod] || PLATA.OP)[2] : '42', toBank = !d.plata || d.plata.mod === 'OP';
   const terms = [typeof plataText === 'function' ? plataText(d) : '', d.termen].filter(Boolean).join('. ').replace(/^./, ch => ch.toUpperCase());
@@ -5115,21 +5115,43 @@ async function docPDF(d, firma, o){
     y += 6; pdf.line(M, y - 1, W - M, y - 1);
   }
   // totals
+  const lei = !av && c.totLei != null;
+  if(lei){
+    // in euro, paid in lei: the totals in euro, a gold line, the VAT in lei, then the total in lei in a box
+    const bw = 95, bx = W - M - bw, lx = bx + 3, vx = W - M - 3;
+    const row = (l, v, b, sz) => {
+      font(b, sz);
+      let f = sz; const room_ = vx - lx - pdf.getTextWidth(v) - 4;
+      while(f > 7.5 && pdf.getTextWidth(l) > room_){ f -= 0.5; pdf.setFontSize(f); }   // a long label gets a little smaller, never over the value
+      pdf.text(l, lx, y + 4); pdf.setFontSize(sz); pdf.text(v, vx, y + 4, {align:'right'});
+    };
+    room(56); y += 3;
+    row('Total fără TVA', m2(c.base) + ' ' + cur, false, 10); y += 5.6;
+    row(d.reg === 'S' ? 'TVA ' + c.cota + '%' : 'TVA', m2(c.tva) + ' ' + cur, false, 10); y += 5.8;
+    row('Total', m2(c.total) + ' ' + cur, true, 11.5); y += 7;
+    pdf.setDrawColor(...GOLD); pdf.setLineWidth(0.6); pdf.line(bx, y, W - M, y); y += 2.6;
+    if(c.tvaRon != null){ row(`TVA în lei (curs BNR ${k4(d.curs)}${d.cursd ? ' din ' + roDate(d.cursd) : ''})`, m2(c.tvaRon) + ' LEI', false, 10); y += 7.4; }
+    else y += 1.5;
+    pdf.setFillColor(...FILL); pdf.roundedRect(bx, y, bw, 11.5, 2, 2, 'F');
+    font(true, 14); pdf.text('TOTAL', lx + 1.5, y + 7.9); pdf.text(m2(c.totLei) + ' LEI', vx - 0.5, y + 7.9, {align:'right'});
+    y += 11.5 + 8;
+  }
   let tot;
-  if(av) tot = priced ? [['TOTAL (fără TVA)', m2(c.base) + ' ' + cur, true]] : [['CANTITATE TOTALĂ', qf(c.lines.reduce((a, l) => a + l.cant, 0)), true]];
+  if(lei) tot = [];
+  else if(av) tot = priced ? [['TOTAL (fără TVA)', m2(c.base) + ' ' + cur, true]] : [['CANTITATE TOTALĂ', qf(c.lines.reduce((a, l) => a + l.cant, 0)), true]];
   else {
     tot = [['Total fără TVA', m2(c.base) + ' ' + cur, false], [d.reg === 'S' ? 'TVA ' + c.cota + '%' : 'TVA', m2(c.tva) + ' ' + cur, false]];
     if(c.tvaRon != null) tot.push([`TVA în lei (curs BNR ${k4(d.curs)}${d.cursd ? ' din ' + roDate(d.cursd) : ''})`, m2(c.tvaRon) + ' RON', false]);
     tot.push([d.tip === 'OF' ? 'TOTAL' : 'TOTAL DE PLATĂ', m2(c.total) + ' ' + cur, true]);
   }
-  room(tot.length * 6 + 6); y += 3;
+  if(tot.length){ room(tot.length * 6 + 6); y += 3; }
   tot.forEach(([l, v, b]) => {
     if(b){ y += 1.5; pdf.setDrawColor(...GOLD); pdf.setLineWidth(0.6); pdf.line(W - M - 95, y, W - M, y); y += 1.5; }
     font(b, b ? 12 : 10); pdf.text(l, W - M - 52, y + 4, {align:'right'}); pdf.text(v, W - M, y + 4, {align:'right'}); y += b ? 7 : 5.5;
   });
-  y += 4;
+  if(tot.length) y += 4;
   // paid in lei: right under the totals, so the client sees what to pay
-  const plt = !av ? pleiText(d, c) : '';
+  const plt = lei ? pleiText(d, c, true) : '';
   if(plt){ font(true, 10); const parts = pdf.splitTextToSize(plt, CW); room(parts.length * 4.8 + 3); pdf.text(parts, M, y + 1); y += parts.length * 4.8 + 3; }
   // mentions
   const ment = [];
@@ -5140,7 +5162,7 @@ async function docPDF(d, firma, o){
   if(pt) ment.push('Modalitate de plată: ' + pt + '.');
   if(d.termen) ment.push(d.termen);
   if(d.ment) ment.push(d.ment);
-  const accts = conturi(firma, cur);
+  const accts = conturi(firma, lei ? 'RON' : cur);
   if(d.tip !== 'OF' && !av && accts.length && !firma.antet && (!d.plata || d.plata.mod === 'OP'))
     ment.push((accts.length === 1 ? 'Plata în contul ' : 'Plata în unul din conturile: ') +
       accts.map(a => a.iban + (a.banca || a.bic ? ' (' + [a.banca, a.bic ? 'SWIFT ' + a.bic : ''].filter(Boolean).join(', ') + ')' : '')).join('; ') + '.');
@@ -5794,10 +5816,10 @@ function plataText(d){
   return mod + ', ' + when;
 }
 // paid in lei: "Plata se face în lei, la cursul BNR din 05.12.2026: 1 EUR = 5,0912 lei. Total de plată: 6.162,15 lei."
-function pleiText(d, c){
+function pleiText(d, c, short){
   c = c || docCalc(d); if(c.totLei == null) return '';
   const fix = d.plei.tip === 'fix';
-  return `Plata se face în lei, la ${fix ? 'cursul convenit' : 'cursul BNR' + (d.cursd ? ' din ' + roDate(d.cursd) : '')}: 1 ${d.mon} = ${k4(c.plCurs)} lei. Total de plată: ${m2(c.totLei)} lei.`;
+  return `Plata se face în lei, la ${fix ? 'cursul convenit' : 'cursul BNR' + (d.cursd ? ' din ' + roDate(d.cursd) : '')}: 1 ${d.mon} = ${k4(c.plCurs)} lei.` + (short ? '' : ` Total de plată: ${m2(c.totLei)} lei.`);
 }
 // a term from the SPV upload: in the app, the due date counts from the day the invoice was marked sent
 function scadSpv(d){

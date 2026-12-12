@@ -1,8 +1,8 @@
 INVENTAR RULMENȚI - stoc comun pentru echipă (Firebase)
-Versiunea 24.0
+Versiunea 25.0
 
 VERSIUNEA APLICAȚIEI
-- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 24.0”.
+- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 25.0”.
 - Fiecare actualizare primește numărul următor: 2.0, 3.0, 4.0 ...
 - Apasă butonul ca să verifici dacă pe site a apărut o versiune nouă. Dacă da, aplicația
   o instalează și repornește singură. Dacă nu, scrie „Ai ultima versiune.”
@@ -133,6 +133,13 @@ MONEDA, PLATA ÎN LEI, TERMENUL DIN SPV (de la versiunea 19.0)
   Fără internet, scrieți-l de mână.
 - TVA-ul în lei (pe facturile în euro cu TVA) se calculează mereu la cursul BNR; pe document apare și data cursului.
 - Merge la oferte, proforme și facturi. În fișierul e-Factura, textul cu plata în lei intră ca mențiune.
+- PDF-ul la „Euro, plata în lei” (de la versiunea 25.0): în dreapta, „Total fără TVA”, „TVA 21%” și „Total” (îngroșat)
+  în EUR; o linie aurie; „TVA în lei (curs BNR … din …)” în LEI; apoi un chenar bej cu „TOTAL … LEI”. Dedesubt, îngroșat:
+  „Plata se face în lei, la cursul BNR din …: 1 EUR = … lei.” (sau „la cursul convenit”; totalul în lei e în chenar).
+  La cursul convenit, totalul în lei e la acel curs, iar „TVA în lei” rămâne la cursul BNR. Ecranul din aplicație
+  rămâne ca înainte. Documentele în lei și cele în euro plătite în euro arată ca înainte.
+- La plata în lei se trece contul în lei: pe PDF (rândul „Plata în contul …”, care apare doar fără antet) și în
+  fișierul e-Factura (de la versiunea 25.0; fișierele deja încărcate în SPV rămân cum au fost).
 - Termenul de plată poate curge de la „Data facturii” sau de la „Data încărcării în SPV”. Cu SPV, pe factură
   (PDF și e-Factura) nu apare data scadenței, ci doar „în 15 zile de la data încărcării facturii în SPV”. În
   aplicație, scadența se calculează din ziua în care marcați factura „trimisă în SPV”.
@@ -317,6 +324,7 @@ VERSIUNEA PC / TABLETĂ
 ACTUALIZAREA PE GITHUB
 În depozit: „Add file” → „Upload files” → selectezi toate cele 8 fișiere din această arhivă
 (le înlocuiesc pe cele vechi) → „Commit changes”. Așteaptă 1–2 minute.
+La versiunea 25.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 24.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 23.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 22.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
