@@ -945,6 +945,9 @@ div.frq-h{grid-template-columns:minmax(0,1fr);cursor:default}
 .bn-pr .bn-pn b{font-size:20px}
 .bn-ls{font:600 15px/1.2 var(--f-mono);color:var(--muted)}
 @media (max-width: 420px){ .bn-p .bn-pm,.bn-rqh .bn-pm{grid-template-columns:minmax(0,1fr) auto minmax(0,1.1fr);gap:6px 8px} .bn-rqn b{font-size:24px} .bn-p:not(.bn-pr) .bn-pn b{font-size:22px} .bn-pr .bn-pn b{font-size:19px} .bn-rls{margin-left:6px} }
+/* v28: the rate of the prices written in euro */
+.cv-w{color:var(--warn);font-weight:600}
+.fl-cv{display:block;margin-top:2px;font-size:13px;color:var(--muted)}
 /* "+ Nou": what to make */
 .fx-newg{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
 .fx-newt{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);text-align:left}
@@ -3712,7 +3715,7 @@ async function acOut(){
 
 /* ---------- app version: shown in the account window; a tap checks the site for a newer one and restarts into it ---------- */
 // keep the same number in sw.js (const VERSION); every update goes up by one: 1.0, 2.0, 3.0 ...
-const APP_VER = '27.0', LS_VER = 'app_ver_from';
+const APP_VER = '28.0', LS_VER = 'app_ver_from';
 let verBusy = false;
 const verNum = v => parseFloat(v) || 0;
 function verMsg(msg){ const e = $('#ac-vmsg'); e.hidden = !msg; e.textContent = msg || ''; }
@@ -4982,6 +4985,7 @@ function efacturaXML(d, firma){
   if(REG[reg].text) notes.push(REG[reg].text);
   if(d.ment) notes.push(d.ment);
   const plt = pleiText(d, c); if(plt) notes.push(plt);
+  const cvt = cvText(d); if(cvt) notes.push(cvt);
   const suc = d.client && d.client.suc && d.client.suc.loc ? d.client.suc : null;
   const avz = d.avize || [], ref = d.ref || {};
   if(avz.length > 1) notes.push('Avize de însoțire: ' + avz.map(a => a.serie + ' ' + a.nr + ' din ' + roDate(a.data)).join(', ') + '.');
@@ -5248,7 +5252,7 @@ async function docPDF(d, firma, o){
   });
   if(tot.length) y += 4;
   // paid in lei: right under the totals, so the client sees what to pay
-  const plt = lei ? pleiText(d, c, true) : '';
+  const plt = lei ? pleiText(d, c, true) : cvText(d);
   if(plt){ font(true, 10); const parts = pdf.splitTextToSize(plt, CW); room(parts.length * 4.8 + 3); pdf.text(parts, M, y + 1); y += parts.length * 4.8 + 3; }
   // mentions
   const ment = [];
@@ -5914,7 +5918,8 @@ function totHtml(c, d){
     `<span>${d.reg === 'S' ? 'TVA ' + c.cota + '%' : 'TVA 0% (' + (d.reg === 'IC' ? 'livrare în UE' : 'export') + ')'}</span><b>${m2(c.tva)} ${cur}</b>` +
     (c.tvaRon != null ? `<span>TVA în lei (curs BNR ${esc(k4(d.curs))}${d.cursd ? ' din ' + roDate(d.cursd) : ''})</span><b>${m2(c.tvaRon)} RON</b>` : '') +
     `<span style="color:var(--ink);font-weight:700">Total${d.tip === 'OF' ? '' : ' de plată'}</span><b class="big" style="font:700 24px/1.1 var(--f-display)">${m2(c.total)} ${cur}</b>` +
-    (c.totLei != null ? `<span style="color:var(--ink);font-weight:700">Total de plată în lei</span><b style="font:700 19px/1.1 var(--f-display)">${m2(c.totLei)} RON</b><b class="pl">${esc(pleiText(d, c))}</b>` : '') + '</div>';
+    (c.totLei != null ? `<span style="color:var(--ink);font-weight:700">Total de plată în lei</span><b style="font:700 19px/1.1 var(--f-display)">${m2(c.totLei)} RON</b><b class="pl">${esc(pleiText(d, c))}</b>` : '') +
+    (cvText(d) ? `<b class="pl">${esc(cvText(d))}</b>` : '') + '</div>';
 }
 // payment: "ordin de plată / virament bancar, în 15 zile de la data facturii (scadența 16.12.2026)"
 function plataText(d){
@@ -6025,7 +6030,7 @@ function fxRenderDoc(){
     (av && d.motiv === 'T' ? `<section class="fx-sec"><h3>Transfer</h3><div class="fx-party"><b>Spre ${esc(d.tloc || '')}</b><span>Bucățile au fost mutate din raftul de plecare pe acest raft.</span></div></section>`
       : `<section class="fx-sec"><h3>${esc(who)}</h3>${partyHtml(d.client || {})}</section>`) +
     `<section class="fx-sec"><h3>Produse${av ? '' : ' și servicii'}</h3>${crRows(d, c.lines, (l, i) => `<div class="fx-ln"><span class="n">${i + 1}.</span><span class="d">${esc(l.den)}${l.det ? `<small class="fx-lnd">${esc(l.det)}</small>` : ''}</span><span class="v">${priced ? m2(l.val) : qf(l.cant) + ' ' + esc((UM[l.um] || UM.buc)[0])}</span>` +
-      `<span class="q">${priced ? qf(l.cant) + ' ' + esc((UM[l.um] || UM.buc)[0]) + ' × ' + m2(l.pn) + ' ' + esc(d.mon) + (l.disc ? ' (preț listă ' + m2(l.pret) + ', discount ' + qf(l.disc) + '%)' : '') : ''}${av && d.motiv === 'T' && lineSur(l).length ? ' · din ' + esc(surLocs(l)) : ''}${l.av ? ' · din avizul ' + esc((FX.docs[l.av] || {}).nr || '') : ''}</span></div>`)}</section>` +
+      `<span class="q">${priced ? qf(l.cant) + ' ' + esc((UM[l.um] || UM.buc)[0]) + ' × ' + m2(l.pn) + ' ' + esc(d.mon) + (l.disc ? ' (preț listă ' + m2(l.pret) + ', discount ' + qf(l.disc) + '%)' : '') + (d.cv && l.pe != null ? ' (' + m2(l.pe) + ' EUR)' : '') : ''}${av && d.motiv === 'T' && lineSur(l).length ? ' · din ' + esc(surLocs(l)) : ''}${l.av ? ' · din avizul ' + esc((FX.docs[l.av] || {}).nr || '') : ''}</span></div>`)}</section>` +
     bonsSec(id) +
     `<section class="fx-sec">${totHtml(c, d)}</section>` +
     ((d.ment || ((d.tip === 'FC' || d.tip === 'AV') && d.mfix)) ? `<section class="fx-sec"><h3>Mențiuni</h3><p style="margin:0;white-space:pre-wrap">${esc([d.ment, d.tip === 'FC' || d.tip === 'AV' ? d.mfix : ''].filter(Boolean).join('\n'))}</p></section>` : '') +
@@ -6211,9 +6216,70 @@ function bonSelReq(rid){
   else lis.forEach(li => { if(!s.lis.includes(li)) s.lis.push(li); });
   fxRenderBon();
 }
+/* v28: a document in lei with "+ Curs valutar": the prices are written in euro and become lei at a rate (the BNR rate of the
+   document's date, or a fixed one agreed with the client); everything on the document is in lei, and under the totals
+   it says the rate. Transport and services can be written in lei (pl = 'L'). On a saved document: cv {tip, curs, data},
+   the lines in lei (pret) with their euro price (pe); a discount as a sum keeps its euro (dve). */
+const cvBox = e => !!e && (e.tip === 'OF' || e.tip === 'PF' || e.tip === 'FC');
+const cvOn = e => !!e && !!e.cv && e.mon === 'RON' && (cvBox(e) || e.tip === 'AV');
+const cvRate = e => e.cvt === 'fix' ? num0(e.cvc) : num0(e.curs);
+const cvEur = (e, l) => cvOn(e) && l.pl !== 'L';
+// a line's price in lei: the euro price × the rate, to the ban
+const cvLei = (e, l) => cvEur(e, l) ? r2(num0(l.pret) * cvRate(e)) : num0(l.pret);
+// under the totals: "Curs BNR din 05.12.2026: 1 EUR = 5,0912 lei." / "Curs convenit: 1 EUR = 5,1000 lei."
+const cvText = d => d && d.cv && (d.mon || 'RON') === 'RON' && d.tip !== 'AV' && +d.cv.curs > 0
+  ? (d.cv.tip === 'fix' ? 'Curs convenit' : 'Curs BNR' + (d.cv.data ? ' din ' + roDate(d.cv.data) : '')) + ': 1 EUR = ' + k4(+d.cv.curs) + ' lei.' : '';
+// the editor's prices (in euro) become lei on the document
+function cvApply(e, d){
+  const k = cvRate(e), pr = priced(e);
+  d.linii.forEach((o, i) => {
+    const l = e.linii[i]; if(!l || l.pl === 'L') return;
+    o.pe = num0(l.pret); o.pret = pr ? r2(o.pe * k) : 0;
+  });
+  if(d.dtip === 'v' && d.dval){ d.dve = d.dval; d.dval = r2(d.dve * k); }
+  d.cv = {tip:e.cvt === 'fix' ? 'fix' : 'bnr', curs:k, data:e.cvt === 'fix' ? '' : e.cursA ? e.cursd || '' : ''};
+}
+// a document with the rate, opened in the editor: the euro prices come back; the rate is kept or taken again
+function cvFrom(e, from, mode){
+  if(!from || !from.cv || (from.mon || 'RON') !== 'RON') return;
+  const cv = from.cv;
+  e.cv = true; e.cvt = cv.tip === 'fix' ? 'fix' : 'bnr';
+  if(e.cvt === 'fix') e.cvc = numStr(cv.curs);
+  e.linii.forEach(l => { if(l.pe != null && l.pe !== ''){ l.pret = numStr(l.pe); l.pl = ''; } else l.pl = 'L'; delete l.pe; });
+  if(from.dtip === 'v' && from.dve != null) e.dval = numStr(from.dve);
+  const ref = (from.serie ? from.serie + ' ' + from.nr : (TIPN[from.tip] || {}).art || 'documentul') + ' din ' + roDate(from.data);
+  if(mode === 'edit'){ e.curs = numStr(from.curs || cv.curs); return; }
+  if(e.cvt === 'bnr'){
+    // from a proforma or an aviz the rate stays (the prices in lei too); from an offer and for a new document: the day's
+    if(mode === 'conv' && (from.tip === 'PF' || from.tip === 'AV' || from.sto)){ e.curs = numStr(cv.curs); e.cursd = cv.data || ''; e.cursq = e.data; e.cursA = !!cv.data; e.cvk = ref; }
+    else { e.curs = numStr(cv.curs); e.cursd = ''; e.cursq = ''; e.cursA = true; e.cvk = ''; }
+  } else if(mode === 'new') e.cvw = {c:e.cvc, src:ref};   // a fixed rate copied from an older document: to be checked
+}
+// the rate part of "Moneda, TVA și date"
+function cvHtml(e){
+  if(!cvBox(e) || e.mon !== 'RON') return '';
+  const f = (lab, inner) => `<div class="fx-f"><span class="fx-l">${lab}</span>${inner}</div>`;
+  return `<label class="ck"><input type="checkbox" data-e="cv"${e.cv ? ' checked' : ''}> + Curs valutar</label>` +
+    (e.cv ? '<p class="fl-hint">Prețurile se scriu în euro și se transformă în lei la curs (rotunjit la bani). Pe document totul e în lei.</p>' +
+      f('Prețurile în euro, la cursul', segHtml('cvt', e.cvt, [['bnr', 'Cursul BNR'], ['fix', 'Curs fix (convenit)']])) +
+      '<div class="fx-row">' + (e.cvt === 'fix'
+        ? `<label>Curs fix (lei pentru 1 EUR)<input data-e="cvc" inputmode="decimal" value="${esc(e.cvc)}" placeholder="ex. 5,10"></label>`
+        : `<label>Curs BNR (lei pentru 1 EUR)<input data-e="curs" inputmode="decimal" value="${esc(e.curs)}" placeholder="ex. 5,0912"></label>`) + '</div>' +
+      (e.cvt === 'fix' ? '' : `<p class="fl-hint" id="fe-bnr">${bnrMsg(e)}</p>`) +
+      (e.cvw ? `<p class="fl-hint cv-w" id="fe-cvw"${e.cvt === 'fix' && e.cvc === e.cvw.c ? '' : ' hidden'}>Cursul fix ${esc(e.cvw.c)} e copiat de pe ${esc(e.cvw.src)}. Verificați dacă mai e cel convenit.</p>` : '') +
+      '<p class="fl-hint" id="fe-cvx"></p>' : '');
+}
+// putting the box on or off with prices written: the numbers stay, their currency changes
+function cvToggle(on){
+  const e = FX.ed; if(!e) return;
+  e.cv = on;
+  if(e.linii.some(l => num0(l.pret) > 0)) toast(on ? 'Prețurile scrise sunt acum în euro. Verificați-le.' : 'Prețurile scrise sunt acum în lei. Verificați-le.');
+  edMt(); edDisc(); edLines(); edChange(); bnrFill(false);
+}
 function edLine(l){
   return {k:++lineK, den:l.den || '', det:l.det || '', um:l.um || 'buc', cant:numStr(l.cant == null ? 1 : l.cant), pret:numStr(l.pret), disc:numStr(l.disc || ''),
     seria:l.seria || '', brand:l.brand || '', srv:isServ(l), av:l.av || '', oi:l.oi == null ? null : l.oi, bli:l.bli == null ? null : l.bli, cr:l.cr || '',
+    pl:l.pl === 'L' ? 'L' : '', pe:l.pe == null ? null : l.pe,
     sur:lineSur(l).map(x => ({rid:x.rid, q:Math.max(0, Math.round(+x.q || 0)), seria:x.seria || '', brand:x.brand || '', loc:x.loc || ''}))};
 }
 // a line as it is saved: what the client sees, and inside it the shelves (never printed, except on a transfer aviz and on the bon)
@@ -6237,7 +6303,10 @@ function edFrom(tip, from, mode){
     bon:'', part:'', dprep:'', oprep:'', cer:[],
     // euro paid in lei (pl): the rate of the payment is the BNR rate or a fixed one (plt, plc); the BNR rate (curs) of cursd,
     // filled from cursbnr.ro unless typed by hand (cursA), for the date cursq
-    pl:false, plt:'bnr', plc:'', cursd:'', cursq:'', cursA:true};
+    pl:false, plt:'bnr', plc:'', cursd:'', cursq:'', cursA:true,
+    // lei with prices written in euro (cv): at the BNR rate (curs, as above) or a fixed one (cvc); cvk: the BNR rate kept from
+    // the document it came from; cvw: a fixed rate copied from an older document
+    cv:false, cvt:'bnr', cvc:'', cvk:'', cvw:null};
   if(from){
     e.client = Object.assign({tara:'RO', jud:'', pf:false}, from.client || {});
     e.cid = from.cid || ''; e.mon = from.mon || 'RON'; e.reg = from.reg || 'S'; e.curs = numStr(from.curs || '');
@@ -6249,6 +6318,7 @@ function edFrom(tip, from, mode){
     e.pl = !!from.plei; e.plt = from.plei && from.plei.tip === 'fix' ? 'fix' : 'bnr'; e.plc = from.plei && from.plei.tip === 'fix' ? numStr(from.plei.curs) : '';
     // a new date takes the BNR rate of that date; a change keeps the rate it had, unless its date changes
     if(mode === 'edit'){ e.cursd = from.cursd || ''; e.cursq = from.cursd ? from.data : ''; e.cursA = !!from.cursd || !from.curs; }
+    cvFrom(e, from, mode);
     if(from.ref) Object.assign(e.ref, {cmd:from.ref.cmd || '', ctr:from.ref.ctr || ''});
     if(from.tip === 'AV'){ e.motiv = from.motiv || 'V'; e.cp = !!from.cp; e.tcp = true; e.tloc = from.tloc || ''; e.reg = 'S'; e.adr = Object.assign(ADR0(), from.adr || {}); }
     if(mode === 'edit'){
@@ -6286,6 +6356,8 @@ function edAddAviz(e, id){
   e.avize.push(id);
   const xs = (a.linii || []).map(l => {
     const x = Object.assign(edLine(l), {av:id});
+    // an aviz with the rate keeps its prices in euro (and the rate goes to the invoice); others: prices in lei
+    if(cvOn(e)){ if(a.cv && l.pe != null){ x.pret = numStr(l.pe); x.pl = ''; x.pe = null; return x; } if(a.cp && +l.pret > 0){ x.pl = 'L'; return x; } }
     if(!a.cp || !(+l.pret > 0)){ const lp = lastPrice(x, e); x.pret = lp ? numStr(lp.pret) : ''; x.disc = ''; }
     return x;
   });
@@ -6341,8 +6413,10 @@ function edFromBon(bid, tip, keys){
     if(via && tip === 'PF') e.src = oid; else e.part = oid;
     e.linii = parts.map(({l, li, q, sur}) => {
       const oi = via ? bkOi(ord, l, li) : l.oi, o = (ord.linii || [])[oi] || {};
-      return edLine(Object.assign({}, l, {cant:q, sur, pret:o.pret, disc:o.disc, det:o.det || l.det || '', oi:oi != null && oi >= 0 ? oi : null, bli:li}));
+      return edLine(Object.assign({}, l, {cant:q, sur, pret:o.pret, disc:o.disc, det:o.det || l.det || '', oi:oi != null && oi >= 0 ? oi : null, bli:li,
+        pe:ord.cv ? (o.pe != null ? o.pe : null) : null}));
     });
+    if(ord.cv) e.linii.forEach(l => { if(l.pe != null){ l.pret = numStr(l.pe); l.pl = ''; } else l.pl = 'L'; l.pe = null; });
     if(e.dtip !== '%'){ e.dtip = '%'; e.dval = ''; }   // a discount as a sum is for the whole order, not for a part of it
   } else {
     e = edFrom(tip, null, 'conv');
@@ -6387,7 +6461,7 @@ function edDoc(e){
   else delete cli.suc;
   const eur = e.mon !== 'RON';
   const d = {tip:e.tip, client:cli, cid:e.cid || '', mon:e.mon, reg:av ? 'S' : e.reg, cota:!av && e.reg === 'S' ? COTA : 0,
-    curs:num0(e.curs), cursd:eur && e.cursA ? e.cursd || '' : '', data:e.data, scad:e.tip === 'OF' || av || spv ? '' : e.scad, valab:e.tip === 'OF' ? e.valab : '',
+    curs:num0(e.curs), cursd:(eur || (cvOn(e) && e.cvt !== 'fix')) && e.cursA ? e.cursd || '' : '', data:e.data, scad:e.tip === 'OF' || av || spv ? '' : e.scad, valab:e.tip === 'OF' ? e.valab : '',
     plei:eur && e.pl && !av ? {tip:e.plt === 'fix' ? 'fix' : 'bnr', curs:e.plt === 'fix' ? num0(e.plc) : num0(e.curs)} : null,
     linii:e.linii.map(l => lineOut(l, pr)),
     dtip:av ? '%' : e.dtip, dval:av ? 0 : num0(e.dval), ment:(e.ment || '').trim(), nint:(e.nint || '').trim(), intoc:String(e.intoc || '').trim(),
@@ -6395,6 +6469,7 @@ function edDoc(e){
     exp:(e.tip === 'FC' || av) && expAny(exp) ? exp : null,
     ref:Object.values(ref).some(Boolean) ? ref : null};
   { const cer = crOut(e, d.linii); if(cer.length || e.mode === 'edit') d.cer = cer; }
+  if(cvOn(e)) cvApply(e, d); else if(e.mode === 'edit' && e.tip !== 'BC') d.cv = null;
   if(av){ d.motiv = e.motiv; d.cp = !!e.cp; d.tloc = e.motiv === 'T' ? String(e.tloc || '').trim() : ''; if(e.motiv === 'T') d.client = {}; }
   if(av){ const ad = e.adr || {}, rid = String(ad.rid || '').trim(), liv = String(ad.liv || '').trim(); if(rid || liv) d.adr = {rid, liv}; }
   if(e.tip === 'FC') d.avize = e.avize.map(id => { const a = FX.docs[id] || {}; return {id, serie:a.serie || '', nr:a.nr || '', data:a.data || ''}; });
@@ -6471,7 +6546,9 @@ function edMtHtml(){
   const f = (lab, inner) => `<div class="fx-f"><span class="fx-l">${lab}</span>${inner}</div>`;
   if(e.tip === 'AV') return '<div class="fx-row">' + dateIn('data', 'Data avizului', e.data) + '</div>' +
     `<label class="ck"><input type="checkbox" data-e="cp"${e.cp ? ' checked' : ''}> Cu prețuri pe aviz</label>` +
-    (e.cp ? '<div class="fx-row">' + f('Moneda', segHtml('mon', e.mon, [['RON', 'Lei (RON)'], ['EUR', 'Euro (EUR)']])) + '</div>' : '<p class="fl-hint">Avizul arată doar denumirea, U.M. și cantitatea.</p>');
+    (e.cp ? '<div class="fx-row">' + f('Moneda', segHtml('mon', e.mon, [['RON', 'Lei (RON)'], ['EUR', 'Euro (EUR)']])) + '</div>' +
+      (cvOn(e) ? `<p class="fl-hint">Prețurile vin în euro de pe documentul de origine și apar în lei, la ${e.cvt === 'fix' ? 'cursul convenit' : 'cursul BNR' + (e.cursd ? ' din ' + roDate(e.cursd) : '')}: 1 EUR = ${esc(k4(cvRate(e)))} lei.</p>` : '')
+      : '<p class="fl-hint">Avizul arată doar denumirea, U.M. și cantitatea.</p>');
   // three ways: lei; euro; euro paid in lei (the values stay in euro, the total in lei is written under them)
   const eur = e.mon !== 'RON', pl = eur && e.pl;
   const money = f('Moneda', segHtml('monx', !eur ? 'RON' : pl ? 'EURL' : 'EUR', [['RON', 'Lei (RON)'], ['EUR', 'Euro (EUR)'], ['EURL', 'Euro, plata în lei']])) +
@@ -6479,7 +6556,7 @@ function edMtHtml(){
       (pl && e.plt === 'fix' ? `<label>Curs fix pentru plată<input data-e="plc" inputmode="decimal" value="${esc(e.plc)}" placeholder="ex. 5,10"></label>` : '') + '</div>' +
       `<p class="fl-hint" id="fe-bnr">${bnrMsg(e)}</p>` : '') +
     (pl ? f('Plata în lei, la cursul', segHtml('plt', e.plt, [['bnr', 'Cursul BNR'], ['fix', 'Curs fix (convenit)']])) + '<p class="fl-hint" id="fe-pltx"></p>' : '') +
-    (eur && e.reg === 'S' ? '<p class="fl-hint">TVA-ul se trece și în lei, la cursul BNR.</p>' : '');
+    (eur && e.reg === 'S' ? '<p class="fl-hint">TVA-ul se trece și în lei, la cursul BNR.</p>' : '') + cvHtml(e);
   return money +
     f('TVA', segHtml('reg', e.reg, [['S', 'TVA ' + COTA + '%'], ['IC', '0% livrare în UE'], ['EX', '0% export']])) +
     (REG[e.reg].text ? `<p class="fl-hint">Pe document apare: „${esc(REG[e.reg].text)}”${e.tip === 'FC' ? ' Această factură nu se trimite în SPV.' : ''}</p>` : '') +
@@ -6600,11 +6677,11 @@ function shelfNames(){
 // a line on the document, short: name, details, quantity and price, and where its pieces come from (no shelves here)
 function edLineHtml(l, i){
   const e = FX.ed, pr = priced(e), q = num0(l.cant), um = (UM[l.um] || UM.buc)[0];
-  const p = num0(l.pret), ds = num0(l.disc), val = r2(q * r2(p * (1 - ds / 100)));
+  const cv = cvEur(e, l), p = num0(l.pret), pl = cvLei(e, l), ds = num0(l.disc), val = r2(q * r2(pl * (1 - ds / 100)));
   return `<button type="button" class="fl fl-c" data-i="${i}" data-a="l-open" aria-label="Linia ${i + 1}: ${esc(l.den || 'fără denumire')}. Apasă ca să o schimbi.">` +
     `<span class="fl-n">${i + 1}.</span><span class="fl-m"><b class="fl-d">${esc(l.den || 'fără denumire')}</b>` +
     (l.det ? `<small class="fl-det">${esc(l.det)}</small>` : '') +
-    `<small class="fl-q">${qf(q)} ${esc(um)}${pr ? ' × ' + m2(p) + ' ' + esc(e.mon) + (ds ? ' · discount ' + qf(ds) + '%' : '') : ''}</small>` +
+    `<small class="fl-q">${qf(q)} ${esc(um)}${pr ? ' × ' + m2(p) + ' ' + (cv ? 'EUR' + (cvRate(e) > 0 ? ' = ' + m2(pl) + ' RON' : ' (fără curs)') : esc(e.mon)) + (ds ? ' · discount ' + qf(ds) + '%' : '') : ''}</small>` +
     '<small class="fl-st" data-st></small></span>' +
     (pr ? `<b class="fl-v">${m2(val)}</b>` : '') + '<span class="fl-go" aria-hidden="true">›</span></button>';
 }
@@ -6672,12 +6749,13 @@ function edNr(){
 // the BNR rate: filled for the document's date, unless it was typed by hand
 const bnrMsg = e => FX.bnr === 'busy' ? 'Se ia cursul BNR de pe cursbnr.ro…'
   : FX.bnr === 'err' ? 'Nu am putut lua cursul BNR (verificați internetul). Scrieți-l de mână sau <button type="button" data-a="bnr">încercați din nou</button>.'
+  : e.cvk && e.cursd ? `Cursul BNR din ${roDate(e.cursd)}, preluat de pe ${esc(e.cvk)}; prețurile în lei rămân aceleași. <button type="button" data-a="bnr">Ia cursul zilei documentului</button>`
   : e.cursA && e.cursd ? `Cursul BNR din ${roDate(e.cursd)}, luat de pe cursbnr.ro. Îl puteți schimba. <button type="button" data-a="bnr">Actualizează</button>`
   : e.curs ? 'Curs scris de mână. <button type="button" data-a="bnr">Ia cursul BNR</button>' : '<button type="button" data-a="bnr">Ia cursul BNR</button>';
 function bnrHint(){ const p = $('#fe-bnr'); if(p && FX.ed) p.innerHTML = bnrMsg(FX.ed); }
 async function bnrFill(force){
-  const e = FX.ed; if(!e || e.mon === 'RON' || e.tip === 'AV' || e.tip === 'BC') return;
-  if(!force && (!e.cursA || (e.cursq === e.data && e.curs))) return;
+  const e = FX.ed; if(!e || e.tip === 'BC' || (e.mon === 'RON' ? !(cvOn(e) && e.cvt !== 'fix') : e.tip === 'AV')) return;
+  if(!force && (e.cvk || !e.cursA || (e.cursq === e.data && e.curs))) return;
   const day = e.data; if(!/^\d{4}-\d{2}-\d{2}$/.test(day || '')) return;
   FX.bnr = 'busy'; bnrHint();
   const r = await bnrRate(day);
@@ -6685,9 +6763,10 @@ async function bnrFill(force){
   FX.bnr = r ? '' : 'err';
   if(r && e.data === day && (force || e.cursA)){
     const same = FX.ed0 != null && edSig(e) === FX.ed0;
-    e.curs = numStr(r.v); e.cursd = r.date; e.cursq = day; e.cursA = true;
+    e.curs = numStr(r.v); e.cursd = r.date; e.cursq = day; e.cursA = true; e.cvk = '';
     if(same) FX.ed0 = edSig(e);
     const inp = document.querySelector('#fe-mt [data-e="curs"]'); if(inp) inp.value = e.curs;
+    if(cvOn(e)){ edLines(); if(e.tip === 'AV') edMt(); }
     edChange();
   }
   bnrHint();
@@ -6701,7 +6780,7 @@ function edAvs(){ const b = $('#fe-avs'); if(!b) return; const h = edAvsHtml(); 
 function edDisc(){
   const e = FX.ed, b = $('#fe-disc'); if(!b) return;
   b.innerHTML = `<div class="fx-f"><span class="fx-l">Fel</span>${segHtml('dtip', e.dtip, [['%', 'Procent'], ['v', 'Sumă']])}</div>` +
-    `<label>${e.dtip === '%' ? 'Discount %' : 'Discount (' + esc(e.mon) + ', fără TVA)'}<input data-e="dval" inputmode="decimal" value="${esc(e.dval)}" placeholder="0"></label>`;
+    `<label>${e.dtip === '%' ? 'Discount %' : 'Discount (' + (cvOn(e) ? 'EUR' : esc(e.mon)) + ', fără TVA)'}<input data-e="dval" inputmode="decimal" value="${esc(e.dval)}" placeholder="0"></label>`;
 }
 function edLines(){
   const e = FX.ed, W = CRW(e), used = new Set(e.linii.map(l => l.cr).filter(Boolean));
@@ -6756,12 +6835,14 @@ function lastPrice(l, e){
   if(!k && !kd) return null;
   let any = null, mine = null;
   fxAll().forEach(d => {
-    if(d.stare === 'anulata' || d.sto || (d.mon || 'RON') !== e.mon || (e.mode === 'edit' && d.id === e.id) || (d.tip === 'AV' && !d.cp)) return;
+    const dm = d.mon || 'RON', ev = cvEur(e, l);
+    if(d.stare === 'anulata' || d.sto || (ev ? !(dm === 'EUR' || (dm === 'RON' && d.cv)) : dm !== e.mon) || (e.mode === 'edit' && d.id === e.id) || (d.tip === 'AV' && !d.cp)) return;
     (d.linii || []).forEach(x => {
-      if(!(x.cant > 0) || !(x.pret > 0)) return;
+      const xp = ev && dm === 'RON' ? x.pe : x.pret;
+      if(!(x.cant > 0) || !(xp > 0)) return;
       const hit = k ? (x.seria && prodKey(x.seria, x.brand) === k) : (!x.seria && sameKey(x.den) === kd);
       if(!hit) return;
-      const v = {pret:x.pret, d};
+      const v = {pret:xp, d};
       if(!any) any = v;
       if(!mine && e.cid && d.cid === e.cid) mine = v;
     });
@@ -6783,6 +6864,8 @@ function edTotals(){
   tb.innerHTML = '<h3>Totaluri</h3>' + totHtml(c, d);
   $('#fe-total').textContent = priced(e) ? m2(e.tip === 'AV' ? c.base : c.total) + ' ' + e.mon : qf(c.lines.reduce((a, l) => a + l.cant, 0)) + ' buc';
   const fu = $('#fe-fut'); if(fu) fu.hidden = !(e.data > todayS());
+  const cx = $('#fe-cvx'); if(cx){ const t = cvText(d); cx.textContent = t ? 'Pe document, sub totaluri: „' + t + '”' : 'Scrieți cursul: prețurile în euro se transformă în lei la el.'; }
+  const cw = $('#fe-cvw'); if(cw) cw.hidden = !(e.cvw && e.cvt === 'fix' && e.cvc === e.cvw.c);
   const px = $('#fe-pltx'); if(px){ const t = pleiText(d, c); px.textContent = t ? 'Pe document: „' + t + '”' : 'Scrieți cursul ca să vedeți totalul în lei.'; }
   edPlUpd();
 }
@@ -6860,6 +6943,8 @@ function fxCheck(e){
     else if(c.ddisc > c.sub) errs.push('Discountul pe document e mai mare decât totalul.');
     if(d.linii.length && !(c.total > 0) && !errs.length) errs.push('Totalul trebuie să fie mai mare ca 0.');
     if(d.mon !== 'RON' && d.reg === 'S' && d.tip === 'FC' && !(d.curs > 0)) errs.push('Scrie cursul BNR: pe factura în euro cu TVA, TVA-ul se trece și în lei.');
+    if(d.cv && !(d.cv.curs > 0)) errs.push(d.cv.tip === 'fix' ? 'Scrieți cursul fix (lei pentru 1 euro): prețurile scrise în euro se transformă în lei la el.' : 'Scrieți cursul BNR (lei pentru 1 euro): prețurile scrise în euro se transformă în lei la el.');
+    if(d.cv && e.cvw && e.cvt === 'fix' && e.cvc === e.cvw.c) warns.push('Cursul fix ' + e.cvc + ' e cel de pe documentul vechi (' + e.cvw.src + '). Verificați dacă mai e cel convenit.');
     if(d.plei && !(d.plei.curs > 0)) errs.push(d.plei.tip === 'fix' ? 'Scrieți cursul fix pentru plata în lei (lei pentru 1 euro).' : 'Scrieți cursul BNR: plata se face în lei la acest curs.');
     [[d.mon !== 'RON' ? d.curs : 0, 'BNR'], [d.plei && d.plei.tip === 'fix' ? d.plei.curs : 0, 'fix']].forEach(([v, l]) => {
       if(v > 0 && (v < 2 || v > 15)) warns.push(`Cursul ${l} (${k4(v)} lei pentru 1 euro) pare neobișnuit. Verificați-l.`);
@@ -7236,7 +7321,8 @@ async function fxIssueStorno(id, back){
   if(!navigator.onLine){ issueErr({code:'unavailable'}); return; }
   const m = me(), now = Date.now(), last = lastOf('FC');
   const t = last && last.data > todayS() ? last.data : todayS();   // never before the last invoice
-  const base = {tip:'FC', client:o.client, cid:o.cid || '', mon:o.mon, reg:o.reg, cota:o.cota, curs:o.curs || 0, cursd:o.cursd || '', plei:o.plei || null, data:t, scad:t, valab:'',
+  const base = {tip:'FC', client:o.client, cid:o.cid || '', mon:o.mon, reg:o.reg, cota:o.cota, curs:o.curs || 0, cursd:o.cursd || '', plei:o.plei || null,
+    ...(o.cv ? {cv:o.cv} : {}), ...(o.dve != null && o.dtip === 'v' ? {dve:-(+o.dve || 0)} : {}), data:t, scad:t, valab:'',
     linii:(o.linii || []).map(l => Object.assign({}, l, {cant:-(+l.cant || 0)})), dtip:o.dtip || '%', dval:o.dtip === 'v' ? -(+o.dval || 0) : (+o.dval || 0), ment:'',
     plata:o.plata ? {mod:o.plata.mod, zile:0} : null, sto:{id, serie:o.serie, nr:o.nr, data:o.data, dataRo:roDate(o.data)}};
   const c = docCalc(base);
@@ -8414,6 +8500,7 @@ function bindFact(){
       if(k === 'mon' || k === 'reg'){ edMt(); edDisc(); edLines(); if(k === 'reg') edPl(); }
       else if(k === 'dtip') edDisc();
       else if(k === 'plt') edMt();
+      else if(k === 'cvt'){ edMt(); edDisc(); edLines(); bnrFill(false); }
       edChange(); return;
     }
     const cs = e.target.closest('[data-cid]');
@@ -8535,9 +8622,11 @@ function bindFact(){
       edChange(); return;
     }
     if(t.dataset.e === 'cp'){ ed.cp = t.checked; ed.tcp = true; edMt(); edLines(); edChange(); return; }
+    if(t.dataset.e === 'cv'){ if(t.checked !== !!ed.cv) cvToggle(t.checked); return; }
     if(t.dataset.e){
       const k = t.dataset.e; ed[k] = t.value;
-      if(k === 'curs'){ ed.cursA = false; ed.cursd = ''; ed.cursq = ''; if(FX.bnr === 'err') FX.bnr = ''; bnrHint(); }
+      if(k === 'curs'){ ed.cursA = false; ed.cursd = ''; ed.cursq = ''; ed.cvk = ''; if(FX.bnr === 'err') FX.bnr = ''; bnrHint(); }
+      if(cvOn(ed) && (k === 'curs' || k === 'cvc')) edLines();
       if(k === 'data') bnrFill(false);
       if(k === 'data' && ed.tip !== 'OF' && ed.tip !== 'AV' && ed.plata.zile !== ''){ ed.scad = addDays(ed.data, +ed.plata.zile || 0); const sc = document.querySelector('#fe-pl [data-e="scad"]'); if(sc) sc.value = ed.scad; }
       if(k === 'scad' && ed.scad) ed.plata.zile = String(daysBetween(ed.data, ed.scad));
@@ -8710,9 +8799,10 @@ function lwRender(){
     `<div class="fxl-g${pr ? '' : ' np'}">` +
     `<label>U.M.<select data-w="um"${lock ? ' disabled' : ''}>${ums}</select></label>` +
     `<label>Cantitate<span class="fxl-qty">${lock ? '' : qBtn('q-', 'Mai puțin')}<input data-w="cant" inputmode="decimal" value="${esc(l.cant)}"${lock ? ' readonly' : ''}>${lock ? '' : qBtn('q+', 'Mai mult')}</span></label>` +
-    (pr ? `<label>Preț fără TVA<input data-w="pret" inputmode="decimal" value="${esc(l.pret)}" placeholder="0,00"></label><label>Discount %<input data-w="disc" inputmode="decimal" value="${esc(l.disc)}" placeholder="0"></label>` : '') +
+    (pr && cvOn(e) && l.srv ? `<div class="fx-f fxl-f"><span class="fx-l">Preț în</span><div class="fx-seg">${[['', 'Euro'], ['L', 'Lei']].map(([v, t]) => `<button type="button" class="sg${(l.pl === 'L' ? 'L' : '') === v ? ' on' : ''}" data-wpl="${v}">${t}</button>`).join('')}</div></div>` : '') +
+    (pr ? `<label>Preț fără TVA${cvOn(e) ? (l.pl === 'L' ? ' (lei)' : ' (EUR)') : ''}<input data-w="pret" inputmode="decimal" value="${esc(l.pret)}" placeholder="0,00"></label><label>Discount %<input data-w="disc" inputmode="decimal" value="${esc(l.disc)}" placeholder="0"></label>` : '') +
     '</div>' +
-    (pr ? '<div class="fl-v"><span>Valoare fără TVA</span><b id="fxl-v"></b></div><p class="fl-hint" id="fxl-lp" hidden></p>' : '') +
+    (pr ? '<div class="fl-v"><span>Valoare fără TVA</span><b id="fxl-v"></b></div>' + (cvEur(e, l) ? '<p class="fl-hint" id="fxl-cv"></p>' : '') + '<p class="fl-hint" id="fxl-lp" hidden></p>' : '') +
     (l.srv ? '' : '<div class="fxl-src"><p class="fxl-sh">De unde se iau bucățile<small>Se vede doar în aplicație și pe bonul de comandă, nu pe document.</small></p>' +
       '<div id="fxl-rows" class="fxl-rows"></div><p class="fxl-sum" id="fxl-sum"></p>' +
       (canSub ? '<button type="button" class="btn" data-wa="sub">Înlocuiește din stoc</button>' : '') + '</div>') +
@@ -8742,11 +8832,12 @@ function lwUpd(){
   const w = FX.lw, e = FX.ed; if(!w || !e) return;
   const l = w.l, pr = priced(e), {e2, li} = lwCtx();
   if(pr){
-    const q = num0(l.cant), v = r2(q * r2(num0(l.pret) * (1 - num0(l.disc) / 100)));
+    const q = num0(l.cant), v = r2(q * r2(cvLei(e, l) * (1 - num0(l.disc) / 100)));
     $('#fxl-v').textContent = m2(v) + ' ' + e.mon;
+    const cx = $('#fxl-cv'); if(cx) cx.textContent = cvRate(e) > 0 ? `${m2(num0(l.pret))} EUR × ${k4(cvRate(e))} = ${m2(cvLei(e, l))} lei / ${(UM[l.um] || UM.buc)[0]}` : 'Scrieți cursul la „Moneda, TVA și date”: prețul în euro se transformă în lei la el.';
     const lp = lastPrice(l, e), h = $('#fxl-lp');
     if(lp && numStr(lp.pret) !== l.pret){
-      h.innerHTML = `Ultimul preț${lp.own ? ' pentru acest client' : ''}: <b>${m2(lp.pret)} ${esc(e.mon)}</b> (${esc(docRef(lp.d))}, ${roDate(lp.d.data)}) · <button type="button" data-wa="lp" data-p="${esc(numStr(lp.pret))}">Folosește-l</button>`;
+      h.innerHTML = `Ultimul preț${lp.own ? ' pentru acest client' : ''}: <b>${m2(lp.pret)} ${cvEur(e, l) ? 'EUR' : esc(e.mon)}</b> (${esc(docRef(lp.d))}, ${roDate(lp.d.data)}) · <button type="button" data-wa="lp" data-p="${esc(numStr(lp.pret))}">Folosește-l</button>`;
       h.hidden = false;
     } else h.hidden = true;
   }
@@ -8842,6 +8933,8 @@ function bindLineWin(){
   box.addEventListener('click', ev => {
     const w = FX.lw; if(!w) return;
     const k = ev.target.closest('[data-wk]');
+    const wp = ev.target.closest('[data-wpl]');
+    if(wp){ w.l.pl = wp.dataset.wpl === 'L' ? 'L' : ''; lwRender(); return; }
     if(k){ const srv = k.dataset.wk === 'S'; if(srv === w.l.srv) return; w.l.srv = srv; if(srv){ w.l.sur = []; if(w.l.um === 'buc') w.l.um = 'serv'; } else if(w.l.um === 'serv') w.l.um = 'buc'; lwRender(); return; }
     const b = ev.target.closest('[data-wa]'); if(!b) return;
     const a = b.dataset.wa, l = w.l;

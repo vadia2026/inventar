@@ -1,8 +1,8 @@
 INVENTAR RULMENȚI - stoc comun pentru echipă (Firebase)
-Versiunea 27.0
+Versiunea 28.0
 
 VERSIUNEA APLICAȚIEI
-- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 27.0”.
+- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 28.0”.
 - Fiecare actualizare primește numărul următor: 2.0, 3.0, 4.0 ...
 - Apasă butonul ca să verifici dacă pe site a apărut o versiune nouă. Dacă da, aplicația
   o instalează și repornește singură. Dacă nu, scrie „Ai ultima versiune.”
@@ -165,6 +165,30 @@ MONEDA, PLATA ÎN LEI, TERMENUL DIN SPV (de la versiunea 19.0)
 - Termenul de plată poate curge de la „Data facturii” sau de la „Data încărcării în SPV”. Cu SPV, pe factură
   (PDF și e-Factura) nu apare data scadenței, ci doar „în 15 zile de la data încărcării facturii în SPV”. În
   aplicație, scadența se calculează din ziua în care marcați factura „trimisă în SPV”.
+
+LEI, CU PREȚURILE SCRISE ÎN EURO: „+ CURS VALUTAR” (de la versiunea 28.0)
+- La factură, proformă și ofertă, când moneda e „Lei (RON)”, apare bifa „+ Curs valutar”. Bifată: alegeți
+  „Cursul BNR” (se ia singur de pe cursbnr.ro pentru data documentului; „Actualizează”; se poate scrie de mână)
+  sau „Curs fix (convenit)” (îl scrieți). Fără curs, documentul nu se emite.
+- Prețurile produselor se scriu în euro; aplicația le transformă în lei: preț în lei = preț în euro × curs,
+  rotunjit la bani (două zecimale; de la jumătate de ban în sus, în sus). Exemplu: 9,00 EUR × 5,0912 = 45,8208 →
+  45,82 lei. Valorile, TVA-ul și totalurile se calculează din prețurile în lei, ca la orice document în lei.
+- Transportul și serviciile: în fereastra liniei, „Preț în: Euro / Lei” (Euro se transformă la curs; Lei rămâne
+  cum l-ați scris). Discountul pe document dat ca sumă se scrie în euro; cel în procente rămâne la fel.
+- Prețul propus din documentele anterioare e ultimul preț în euro. Dacă puneți sau scoateți bifa după ce ați scris
+  prețuri, numerele rămân aceleași și aplicația vă atenționează să le verificați.
+- PDF-ul e un document în lei (fără prețurile în euro, cu contul în lei). Sub totaluri, îngroșat:
+  „Curs BNR din 05.12.2026: 1 EUR = 5,0912 lei.” sau „Curs convenit: 1 EUR = 5,1000 lei.” În fișierul e-Factura
+  factura e în lei, iar propoziția intră ca notă. În aplicație, liniile arată „45,82 RON (9,00 EUR)”.
+- Mai departe (bifa, prețurile în euro și felul cursului merg cu documentul):
+  ofertă → proformă sau factură: la cursul BNR, cursul zilei noului document, prețurile în lei se recalculează;
+  proformă → factură: la cursul BNR rămâne cursul proformei și aceleași prețuri în lei;
+  factura din bonul de comandă: ca documentul cu prețurile (oferta sau proforma);
+  avizul nu are bifa (arată prețurile în lei, dacă e cu prețuri), dar păstrează în spate cursul și prețurile în
+  euro; factura din aviz le preia neschimbate; stornarea: aceleași prețuri în lei, aceeași propoziție;
+  „Document nou după acesta”: la cursul BNR, cursul zilei; la curs fix, același curs, cu o notă galbenă
+  („Cursul fix … e copiat de pe … Verificați dacă mai e cel convenit.”) și atenționare la emitere, până îl schimbați.
+  La curs fix, cursul rămâne același peste tot.
 
 SUCURSALĂ / PUNCT DE LUCRU (de la versiunea 19.0)
 - La client, bifați „Sucursală / punct de lucru” și completați felul (sucursală sau punct de lucru), denumirea și
@@ -374,6 +398,7 @@ VERSIUNEA PC / TABLETĂ
 ACTUALIZAREA PE GITHUB
 În depozit: „Add file” → „Upload files” → selectezi toate cele 8 fișiere din această arhivă
 (le înlocuiesc pe cele vechi) → „Commit changes”. Așteaptă 1–2 minute.
+La versiunea 28.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 27.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 26.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 25.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
