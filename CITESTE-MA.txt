@@ -1,8 +1,8 @@
 INVENTAR RULMENȚI - stoc comun pentru echipă (Firebase)
-Versiunea 26.0
+Versiunea 27.0
 
 VERSIUNEA APLICAȚIEI
-- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 26.0”.
+- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 27.0”.
 - Fiecare actualizare primește numărul următor: 2.0, 3.0, 4.0 ...
 - Apasă butonul ca să verifici dacă pe site a apărut o versiune nouă. Dacă da, aplicația
   o instalează și repornește singură. Dacă nu, scrie „Ai ultima versiune.”
@@ -76,6 +76,28 @@ OFERTARE / FACTURARE (de la versiunea 14.0)
   singur la emitere) → produsele: „+ Din stoc” (cauți seria și apeși pe raftul de unde iei rulmentul),
   „+ Linie liberă” (ce nu e în stoc, servicii) sau „+ Transport”. Pe fiecare linie: cantitate, preț fără TVA,
   discount %. Jos, discount pe tot documentul (procent sau sumă) și Mențiuni.
+  La ofertă și la bonul de comandă produsele se pun prin „+ Adaugă” (de la versiunea 27.0, mai jos).
+
+PRODUS SOLICITAT: CE CERE CLIENTUL ȘI CE ÎI DAȚI (de la versiunea 27.0)
+- Doar la ofertă și la bonul de comandă. „+ Adaugă” deschide chenarul „Produs solicitat”: Serie / produs
+  (6319), Brand (URB; opțional, vă propune brandurile din aplicație), Bucăți (5) și Mențiune (opțional, de
+  exemplu „orice brand”). Sub chenar: „+ Din stoc” (căutarea pornește cu seria cerută și arată toate brandurile;
+  brandul cerut e primul) și „+ Produs de comandat” la bon, respectiv „+ Linie liberă” la ofertă (denumirea
+  vine scrisă, de exemplu „6319 URB”, și se poate schimba).
+- Exemplu: clientul cere 5 buc 6319, orice brand; îi dați 3 buc MGM, 1 buc URB și 1 buc SKF. Pe document cererea
+  apare mare, iar dedesubt cele trei produse. Sub fiecare cerere scrie „✓ 5 din 5 buc” sau „lipsesc 2 buc”.
+- Pe fiecare cerere: „+ Din stoc” și „+ Produs de comandat” / „+ Linie liberă” pun încă un produs la ea.
+  Apăsați pe cerere ca să o schimbați sau să o ștergeți (se șterg și produsele de sub ea, după confirmare).
+- La ofertă, în afara cererilor: „+ Transport” și „+ Serviciu” (montaj, manoperă); apar la sfârșit.
+- La salvare: o cerere fără niciun produs nu se poate salva; bucățile care lipsesc doar vă atenționează.
+- Proforma, factura și avizul făcute direct au butoanele de până acum. Făcute dintr-o ofertă sau dintr-un bon,
+  păstrează cererile venite de acolo; ce adăugați nou pe ele stă în afara cererilor.
+- PDF-ul ofertei arată și ce a cerut clientul: deasupra produselor oferite, un rând pe bandă bej
+  „SOLICITAT: 6319 · 5 buc · orice brand”, fără număr, preț sau valoare; numerotarea produselor merge mai
+  departe, totalurile rămân aceleași. În aplicație, pagina ofertei arată la fel. PDF-urile proformei, facturii,
+  avizului și bonului de comandă rămân ca până acum.
+- Cererile merg mai departe: din ofertă în proformă, factură, aviz și bonul de comandă; din bon în documentele
+  făcute din el (la „Doar coletul” sau „Selectează” vin doar produsele alese, sub cererea lor).
 - Seriile: oferte VAD OF (număr doar pentru evidența internă, nu apare pe oferta trimisă clientului),
   proforme VAD PF, facturi VAD CJ, toate de la 000001. Numărul îl dă serverul, de aceea emiterea are
   nevoie de internet. Două persoane nu pot primi același număr și nu se sare peste numere.
@@ -225,11 +247,16 @@ BONURI DE COMANDĂ PENTRU DEPOZIT (de la versiunea 17.0)
   „O etapă”. Fără document: „Nou” → „Bon de comandă” (client opțional, „Gata până la”, notă pentru depozit).
 - Ecranul bonului (de la versiunea 26.0): sus, fixe când derulați: numărul, clientul, starea, căutarea, butonul
   „Opțiuni” și cele patru chenare: De comandat, De pregătit, Pregătite, Colet (numărul de poziții). Fără prețuri.
-  - Pagina principală (niciun chenar apăsat): toate pozițiile, în ordinea în care au fost scrise, cu seria,
-    brandul, bucățile, „înlocuiește …” și statusul: De comandat / Comandat / Ajuns, De pregătit, Pregătit,
-    În colet, „în proforma …”, Facturat (cu numărul) sau Avizat – motivul (cu numărul). Fără mențiuni și fără
-    bife: aici doar se vede. O poziție cu părți în etape diferite le arată pe fiecare, cu bucățile lor.
-  - Un chenar apăsat deschide secțiunea lui, unde se lucrează; apăsat din nou, revine pagina principală.
+  - Pagina principală (de la versiunea 27.0: „Comanda clientului”, niciun chenar apăsat): fiecare produs
+    solicitat scris mare (seria, brandul cerut, bucățile, mențiunea și „✓ 5 din 5 buc” / „lipsesc 2 buc”), iar
+    dedesubt brandurile puse, cu bucățile lor și, pe același rând, în dreapta, statusul: De comandat / Comandat /
+    Ajuns, De pregătit, Pregătit, În colet, „în proforma …”, Facturat (cu numărul) sau Avizat – motivul (cu
+    numărul). Seria apare lângă brand doar când diferă de cea cerută. Bonurile mai vechi, fără cereri: fiecare
+    poziție pe rândul ei, cu seria mare. Fără mențiuni și fără bife: aici doar se vede. O poziție cu părți în
+    etape diferite le arată pe fiecare, cu bucățile lor. La „Selectează”: bifa unui brand îl alege doar pe el,
+    bifa cererii le alege pe toate de sub ea.
+  - Un chenar apăsat (se colorează galben) deschide secțiunea lui, unde se lucrează; apăsat din nou, revine
+    pagina principală.
   - De pregătit: doar aici se bifează („Lipsă” rămâne). Pregătite: rândurile bifate, cu „Pune în colet”;
     scoaterea bifei readuce rândul la De pregătit. Colet: rândurile puse în colet, cu toate detaliile lor și
     „Scoate din colet”. Mutările în colet nu se scriu în Istoric; bucățile rămân în stoc, rezervate.
@@ -347,6 +374,7 @@ VERSIUNEA PC / TABLETĂ
 ACTUALIZAREA PE GITHUB
 În depozit: „Add file” → „Upload files” → selectezi toate cele 8 fișiere din această arhivă
 (le înlocuiesc pe cele vechi) → „Commit changes”. Așteaptă 1–2 minute.
+La versiunea 27.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 26.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 25.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 24.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
