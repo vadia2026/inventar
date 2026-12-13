@@ -1,8 +1,8 @@
 INVENTAR RULMENȚI - stoc comun pentru echipă (Firebase)
-Versiunea 25.0
+Versiunea 26.0
 
 VERSIUNEA APLICAȚIEI
-- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 25.0”.
+- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 26.0”.
 - Fiecare actualizare primește numărul următor: 2.0, 3.0, 4.0 ...
 - Apasă butonul ca să verifici dacă pe site a apărut o versiune nouă. Dacă da, aplicația
   o instalează și repornește singură. Dacă nu, scrie „Ai ultima versiune.”
@@ -223,12 +223,23 @@ BONURI DE COMANDĂ PENTRU DEPOZIT (de la versiunea 17.0)
   fără internet și se văd imediat pe toate telefoanele.
 - Din ofertă, proformă, factură sau aviz: butonul „Bon de comandă pentru depozit” → „Toată comanda” sau
   „O etapă”. Fără document: „Nou” → „Bon de comandă” (client opțional, „Gata până la”, notă pentru depozit).
-- Ecranul bonului (de la versiunea 21.0): sus, fixe când derulați: numărul, clientul, „Gata: 3 din 5”, căutarea
-  și cele trei totaluri (De comandat, De pregătit, Pregătite – numărul de poziții). Fără prețuri.
+- Ecranul bonului (de la versiunea 26.0): sus, fixe când derulați: numărul, clientul, starea, căutarea, butonul
+  „Opțiuni” și cele patru chenare: De comandat, De pregătit, Pregătite, Colet (numărul de poziții). Fără prețuri.
+  - Pagina principală (niciun chenar apăsat): toate pozițiile, în ordinea în care au fost scrise, cu seria,
+    brandul, bucățile, „înlocuiește …” și statusul: De comandat / Comandat / Ajuns, De pregătit, Pregătit,
+    În colet, „în proforma …”, Facturat (cu numărul) sau Avizat – motivul (cu numărul). Fără mențiuni și fără
+    bife: aici doar se vede. O poziție cu părți în etape diferite le arată pe fiecare, cu bucățile lor.
+  - Un chenar apăsat deschide secțiunea lui, unde se lucrează; apăsat din nou, revine pagina principală.
+  - De pregătit: doar aici se bifează („Lipsă” rămâne). Pregătite: rândurile bifate, cu „Pune în colet”;
+    scoaterea bifei readuce rândul la De pregătit. Colet: rândurile puse în colet, cu toate detaliile lor și
+    „Scoate din colet”. Mutările în colet nu se scriu în Istoric; bucățile rămân în stoc, rezervate.
+  - De comandat: după bifa „Ajuns” apare „Pune în pregătite” (și „Înapoi la De comandat” în Pregătite).
+    Mutarea se scrie în Istoric cu toate etapele (cine, când, ce mențiuni); marfa nu intră în stocul aplicației.
+  - „Opțiuni” (pe telefon): Finalizare, Descarcă PDF, Modifică, Fă factură / aviz / ofertă / proformă din bon,
+    Redeschide, Anulează. Pe calculator butoanele stau în coloana din dreapta, fixă cât derulați lista.
   - Căutare: seria, brandul sau raftul („22220”, „urb”, „R24”); spațiile și literele mari/mici nu contează.
     ✕ golește căutarea. După ce bifați un rând găsit, căsuța se golește pentru seria următoare.
-  - Un total apăsat arată doar secțiunea lui; apăsat din nou, arată tot.
-  - Secțiunile, în ordine: De comandat, De pregătit, Pregătite. Un rând bifat trece la „Pregătite” după 2 secunde.
+  - Un rând bifat trece la „Pregătite” după 2 secunde.
   - „Ordine”: după raft (drumul prin depozit, pe depozite) sau după serie. Se ține minte pentru fiecare.
   - Rândul se bifează doar apăsând pătrățelul (la fel etapele de la „De comandat”), nu oriunde pe rând.
   - „↑ Sus” apare jos când ați derulat. Căutarea, filtrul și locul din listă se țin minte când ieșiți din bon și
@@ -254,16 +265,28 @@ BONURI DE COMANDĂ PENTRU DEPOZIT (de la versiunea 17.0)
     cea de pe factură sau aviz.
 - Bonul trece de la ofertă la proformă și la factură, cu bifele păstrate. Dacă la transformare se schimbă
   cantitatea unui rând, rândul pierde bifa și apare „modificat: era 10, acum 12”; un bon finalizat se redeschide.
-- Bonul făcut fără document rezervă bucățile (ca o ofertă) până faceți din el ofertă, proformă, factură sau aviz
-  (butoanele de pe bon) sau până îl anulați. Bonul făcut dintr-un document nu rezervă a doua oară.
+- Bonul făcut fără document rezervă bucățile de la întocmire până pleacă cu factură sau aviz, sau până îl
+  anulați. Bonul făcut dintr-un document nu rezervă a doua oară.
+- Documente din bon (de la versiunea 26.0): „Fă factură / aviz / ofertă / proformă din bon” întreabă ce intră:
+  „Tot bonul” (doar ce n-a plecat încă), „Doar coletul” sau „Selectează” (bifați pozițiile pe pagina principală,
+  apoi „Continuă”). La factură sau aviz, pozițiile se scad din stoc o singură dată, ies din colet și devin
+  „Facturat” / „Avizat”; bonul rămâne deschis pentru rest („Livrat parțial”) și se închide singur („Livrat”)
+  când toate au factură sau aviz. Oferta sau proforma din bon nu scade și nu rezervă a doua oară: pozițiile
+  arată „în proforma …”, iar „Fă factură” de pe ea face factura din bon, cu aceleași poziții și prețuri.
+  La un bon făcut dintr-o ofertă sau proformă, factura sau avizul din bon iau prețurile ei și scad ce mai e
+  de livrat pe ea. Anulați factura sau avizul: pozițiile lor revin în Colet, bucățile în stoc.
+- „Modifică” și „Anulează bonul” merg până se închide bonul. Se pot adăuga poziții și schimba cele fără factură
+  sau aviz; cele care au plecat nu se mai schimbă. Anularea după o livrare parțială anulează doar restul:
+  „Livrat parțial · restul anulat”.
 - Livrare în etape: din ofertă sau proformă, „O etapă” → câte bucăți pleacă acum. Fiecare etapă are bonul ei;
   din bonul etapei faceți factura sau avizul doar pentru acea cantitate, cu prețurile din ofertă. Pe ofertă apare
   „Livrat 60 din 100 buc”; rămâne rezervat doar ce n-a plecat. La ultima etapă oferta se închide singură.
   Serviciile (transport, montaj) le adăugați pe documentul etapei, dacă e cazul.
 - Dacă documentul se anulează sau se stornează, bonul lui apare „Anulat”.
 - „Descarcă PDF” pe bon (nou în versiunea 21.0): sus, într-un chenar, titlul, numărul, data, clientul (scris mai
-  mare) și „AFERENT” (documentul, etapa, gata până la) sau nota, dacă există. Dedesubt trei chenare cu totalurile
-  (numărul de poziții). Apoi secțiunile De comandat, De pregătit și Pregătite, fiecare produs în chenarul lui, cu
+  mare) și „AFERENT” (documentul, etapa, gata până la) sau nota, dacă există. Dedesubt patru chenare cu totalurile
+  (De comandat, De pregătit, Pregătite, Colet). Apoi secțiunile De comandat, De pregătit, Pregătite, Colet și
+  „Facturate / avizate” (cu documentul fiecăreia), fiecare produs în chenarul lui, cu
   aceleași coloane: bifa, produsul (seria, brandul, „lipsă de pe raftul …”), bucățile, raftul sau etapele.
   Rândurile sunt în ordinea seriilor. Unde nu s-a scris nimic în aplicație, căsuța rămâne goală.
   Jos: „Pregătit de”, „Verificat de”, data și ora.
@@ -324,6 +347,7 @@ VERSIUNEA PC / TABLETĂ
 ACTUALIZAREA PE GITHUB
 În depozit: „Add file” → „Upload files” → selectezi toate cele 8 fișiere din această arhivă
 (le înlocuiesc pe cele vechi) → „Commit changes”. Așteaptă 1–2 minute.
+La versiunea 26.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 25.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 24.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 23.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
