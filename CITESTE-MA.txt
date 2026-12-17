@@ -1,8 +1,8 @@
 INVENTAR RULMENȚI - stoc comun pentru echipă (Firebase)
-Versiunea 28.0
+Versiunea 29.0
 
 VERSIUNEA APLICAȚIEI
-- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 28.0”.
+- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 29.0”.
 - Fiecare actualizare primește numărul următor: 2.0, 3.0, 4.0 ...
 - Apasă butonul ca să verifici dacă pe site a apărut o versiune nouă. Dacă da, aplicația
   o instalează și repornește singură. Dacă nu, scrie „Ai ultima versiune.”
@@ -326,6 +326,22 @@ BONURI DE COMANDĂ PENTRU DEPOZIT (de la versiunea 17.0)
   arată „în proforma …”, iar „Fă factură” de pe ea face factura din bon, cu aceleași poziții și prețuri.
   La un bon făcut dintr-o ofertă sau proformă, factura sau avizul din bon iau prețurile ei și scad ce mai e
   de livrat pe ea. Anulați factura sau avizul: pozițiile lor revin în Colet, bucățile în stoc.
+- Prețuri pe bon (de la versiunea 29.0, opțional): în fereastra bonului (nou sau „Modifică”), secțiunea „Prețuri
+  (opțional)” → bifa „Cu prețuri”. O văd doar cei cu „Facturare” și nu apare la bonul făcut dintr-o ofertă sau
+  proformă (acolo prețurile sunt ale ei). Bifată: moneda, ca la ofertă (Lei, Euro, Euro cu plata în lei,
+  „+ Curs valutar”) și TVA-ul (21%, 0% livrare UE, 0% export; se alege singur după țara clientului din listă);
+  pe fiecare linie „Preț fără TVA” și „Discount %” (prețul propus: ultimul preț). Prețul nu e obligatoriu: o linie
+  fără preț se completează la factură. Jos: totalurile. Fără discount pe tot documentul (se pune la factură).
+  Cursul BNR de pe bon e cel din ziua bonului, doar pentru totaluri și „PDF cu prețuri”.
+- Cine are doar „Bonuri” lucrează pe bon ca până acum, fără prețuri; dacă modifică bonul, prețurile rămân.
+  Ecranul bonului și PDF-ul pentru depozit rămân fără prețuri.
+- Factura, avizul cu prețuri, oferta și proforma făcute din bon iau prețurile, moneda și felul cursului de pe bon
+  (le puteți schimba înainte de emitere); la cursul BNR, cursul zilei noului document; cursul fix rămâne același.
+  Dacă pozițiile sunt deja pe o ofertă sau proformă făcută din bon, factura ia prețurile ei. Prețurile schimbate
+  pe bon mai târziu se aplică doar documentelor următoare.
+- „Opțiuni” → „PDF cu prețuri” (doar la bonurile cu prețuri, doar pentru cei cu „Facturare”): „BON DE COMANDĂ”,
+  cu numărul și data bonului, pentru client: firma și clientul, rândurile „SOLICITAT”, prețuri, valori,
+  TVA, totaluri și cursul, unde e cazul; fără rafturi și fără etapele de depozit. O linie fără preț apare cu „—”.
 - „Modifică” și „Anulează bonul” merg până se închide bonul. Se pot adăuga poziții și schimba cele fără factură
   sau aviz; cele care au plecat nu se mai schimbă. Anularea după o livrare parțială anulează doar restul:
   „Livrat parțial · restul anulat”.
@@ -398,6 +414,7 @@ VERSIUNEA PC / TABLETĂ
 ACTUALIZAREA PE GITHUB
 În depozit: „Add file” → „Upload files” → selectezi toate cele 8 fișiere din această arhivă
 (le înlocuiesc pe cele vechi) → „Commit changes”. Așteaptă 1–2 minute.
+La versiunea 29.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 28.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 27.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 26.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
