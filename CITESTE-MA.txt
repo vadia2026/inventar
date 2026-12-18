@@ -1,8 +1,8 @@
 INVENTAR RULMENȚI - stoc comun pentru echipă (Firebase)
-Versiunea 29.0
+Versiunea 32.0
 
 VERSIUNEA APLICAȚIEI
-- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 29.0”.
+- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 32.0”.
 - Fiecare actualizare primește numărul următor: 2.0, 3.0, 4.0 ...
 - Apasă butonul ca să verifici dacă pe site a apărut o versiune nouă. Dacă da, aplicația
   o instalează și repornește singură. Dacă nu, scrie „Ai ultima versiune.”
@@ -77,6 +77,13 @@ OFERTARE / FACTURARE (de la versiunea 14.0)
   „+ Linie liberă” (ce nu e în stoc, servicii) sau „+ Transport”. Pe fiecare linie: cantitate, preț fără TVA,
   discount %. Jos, discount pe tot documentul (procent sau sumă) și Mențiuni.
   La ofertă și la bonul de comandă produsele se pun prin „+ Adaugă” (de la versiunea 27.0, mai jos).
+- „Schimbă ordinea” (de la versiunea 30.0), deasupra produselor, la bon, ofertă, proformă, factură și aviz (nou sau
+  „Modifică”): lângă fiecare produs solicitat și fiecare linie apar ↑ ↓; „Gata” închide. Produsul solicitat se mută
+  cu tot ce e sub el; o linie se mută în cadrul cererii ei; transportul, serviciile și celelalte linii din afara
+  cererilor se mută între ele, după produsele solicitate. Numerotarea, PDF-ul și pagina principală a bonului urmează
+  ordinea nouă (secțiunile bonului își păstrează sortarea după serie sau raft). La bon, bifele, etapele și coletul
+  rămân; două poziții cu același produs își păstrează ordinea între ele. O ofertă sau proformă care are deja un bon
+  de comandă ori o factură sau un aviz parțial din ea nu își mai schimbă ordinea (butonul e inactiv, cu explicația).
 
 PRODUS SOLICITAT: CE CERE CLIENTUL ȘI CE ÎI DAȚI (de la versiunea 27.0)
 - Doar la ofertă și la bonul de comandă. „+ Adaugă” deschide chenarul „Produs solicitat”: Serie / produs
@@ -345,6 +352,16 @@ BONURI DE COMANDĂ PENTRU DEPOZIT (de la versiunea 17.0)
 - „Modifică” și „Anulează bonul” merg până se închide bonul. Se pot adăuga poziții și schimba cele fără factură
   sau aviz; cele care au plecat nu se mai schimbă. Anularea după o livrare parțială anulează doar restul:
   „Livrat parțial · restul anulat”.
+- Redenumirea unui produs de comandat (de la versiunea 32.0): dacă la „Modifică” schimbați denumirea unui produs de
+  comandat care are deja etape bifate (De comandat, Comandat, Ajuns, cu mențiunile lor) sau e în Pregătite ori în
+  Colet, la salvare apare o fereastră cu rândurile redenumite și ce au bifat: „Salvează și păstrează etapele” (trec
+  pe denumirea nouă, cu tot cu locul în Pregătite / Colet), „Salvează și șterge etapele” (rândul începe de la zero)
+  sau „Înapoi” (nu se salvează). Alegerea se aplică tuturor rândurilor din fereastră. Fără nimic bifat, nu apare.
+- „Detalii (opțional)” de pe liniile bonului sunt pentru depozit (de la versiunea 30.0): se văd în secțiunile bonului
+  (De comandat, De pregătit, Pregătite, Colet; nu pe pagina principală) și pe PDF-ul pentru depozit, dar nu
+  trec pe documentele făcute din bon (aviz, factură, ofertă, proformă) și nu apar pe
+  „PDF cu prețuri”. Acolo rubrica „Detalii pentru client” pornește goală. La un bon făcut dintr-o ofertă sau
+  proformă, detaliile scrise pe ea (pentru client) merg mai departe.
 - Livrare în etape: din ofertă sau proformă, „O etapă” → câte bucăți pleacă acum. Fiecare etapă are bonul ei;
   din bonul etapei faceți factura sau avizul doar pentru acea cantitate, cu prețurile din ofertă. Pe ofertă apare
   „Livrat 60 din 100 buc”; rămâne rezervat doar ce n-a plecat. La ultima etapă oferta se închide singură.
@@ -414,6 +431,9 @@ VERSIUNEA PC / TABLETĂ
 ACTUALIZAREA PE GITHUB
 În depozit: „Add file” → „Upload files” → selectezi toate cele 8 fișiere din această arhivă
 (le înlocuiesc pe cele vechi) → „Commit changes”. Așteaptă 1–2 minute.
+La versiunea 32.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
+La versiunea 31.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
+La versiunea 30.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 29.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 28.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 27.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.

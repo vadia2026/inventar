@@ -945,6 +945,22 @@ div.frq-h{grid-template-columns:minmax(0,1fr);cursor:default}
 .bn-pr .bn-pn b{font-size:20px}
 .bn-ls{font:600 15px/1.2 var(--f-mono);color:var(--muted)}
 @media (max-width: 420px){ .bn-p .bn-pm,.bn-rqh .bn-pm{grid-template-columns:minmax(0,1fr) auto minmax(0,1.1fr);gap:6px 8px} .bn-rqn b{font-size:24px} .bn-p:not(.bn-pr) .bn-pn b{font-size:22px} .bn-pr .bn-pn b{font-size:19px} .bn-rls{margin-left:6px} }
+/* v30: "Schimbă ordinea" */
+.fe-ordb{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.fe-ordb:empty{display:none}
+.fe-ordb .btn{min-height:38px;padding:0 14px;font-size:14px}
+.fe-ordb .fl-hint{margin:0;flex:1 1 220px}
+.fl-mv{display:flex;align-items:stretch;gap:6px}
+.fl-mv > .fl{flex:1;min-width:0}
+.mv{display:flex;flex-direction:column;gap:4px;flex:0 0 auto}
+.mv button{width:42px;flex:1;min-height:32px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 18px/1 var(--f-display);cursor:pointer}
+.mv button:not(:disabled):active{background:var(--signal);border-color:var(--signal);color:var(--on-signal)}
+.mv button:disabled{opacity:.3;cursor:default}
+.frq-hmv{display:flex;align-items:center;gap:8px;cursor:default}
+.frq-hmv .frq-hm{flex:1;min-width:0}
+.frq-hmv .mv{flex-direction:row}
+.frq-hmv .mv button{min-height:40px}
+.ordm .fl-go{visibility:hidden}
 /* v28: the rate of the prices written in euro */
 .cv-w{color:var(--warn);font-weight:600}
 .fl-cv{display:block;margin-top:2px;font-size:13px;color:var(--muted)}
@@ -3715,7 +3731,7 @@ async function acOut(){
 
 /* ---------- app version: shown in the account window; a tap checks the site for a newer one and restarts into it ---------- */
 // keep the same number in sw.js (const VERSION); every update goes up by one: 1.0, 2.0, 3.0 ...
-const APP_VER = '29.0', LS_VER = 'app_ver_from';
+const APP_VER = '32.0', LS_VER = 'app_ver_from';
 let verBusy = false;
 const verNum = v => parseFloat(v) || 0;
 function verMsg(msg){ const e = $('#ac-vmsg'); e.hidden = !msg; e.textContent = msg || ''; }
@@ -6135,10 +6151,11 @@ function crCardHtml(e, r, idx, W){
   const head = `<span class="frq-hm"><span class="frq-k">Produs solicitat</span><span class="frq-t"><b class="frq-s">${esc(r.s)}</b>${r.b ? `<span class="frq-b">${esc(r.b)}</span>` : ''}` +
     `<b class="frq-q">${qf(+r.q || 0)} buc</b></span>` + (r.m ? `<small class="frq-m">${esc(r.m)}</small>` : '') + (cv ? `<small class="frq-c ${cv.k}">${esc(cv.t)}</small>` : '') + '</span>';
   return `<div class="frq" data-r="${esc(r.id)}">` +
-    (W ? `<button type="button" class="frq-h" data-a="r-open" data-r="${esc(r.id)}" aria-label="Produsul solicitat ${esc(crName(r))}. Apasă ca să îl schimbi.">${head}<span class="fl-go" aria-hidden="true">›</span></button>`
+    (FX.ord ? `<div class="frq-h frq-hmv">${head}${mvBtns('mvr', `data-r="${esc(r.id)}"`, crShown(e)[0].id !== r.id, crShown(e).slice(-1)[0].id !== r.id, 'produsul solicitat ' + crName(r))}</div>`
+      : W ? `<button type="button" class="frq-h" data-a="r-open" data-r="${esc(r.id)}" aria-label="Produsul solicitat ${esc(crName(r))}. Apasă ca să îl schimbi.">${head}<span class="fl-go" aria-hidden="true">›</span></button>`
       : `<div class="frq-h">${head}</div>`) +
     (idx.length ? `<div class="frq-l">${idx.map(i => edLineHtml(e.linii[i], i)).join('')}</div>` : W ? '<p class="frq-e">Niciun produs pus încă.</p>' : '') +
-    (W ? `<div class="frq-a"><button type="button" class="btn" data-a="l-stoc" data-r="${esc(r.id)}">+ Din stoc</button><button type="button" class="btn" data-a="l-free" data-r="${esc(r.id)}">+ ${e.tip === 'BC' ? 'Produs de comandat' : 'Linie liberă'}</button></div>` : '') +
+    (W && !FX.ord ? `<div class="frq-a"><button type="button" class="btn" data-a="l-stoc" data-r="${esc(r.id)}">+ Din stoc</button><button type="button" class="btn" data-a="l-free" data-r="${esc(r.id)}">+ ${e.tip === 'BC' ? 'Produs de comandat' : 'Linie liberă'}</button></div>` : '') +
     '</div>';
 }
 // the window of a request: what the client asks for; under it, the two ways to give it
@@ -6296,7 +6313,7 @@ function bpSec(e){
 function bonPriceDoc(id){
   const b = FX.bons[id]; if(!b || !b.bp) return null;
   const e = edFromBonEdit(id), d = bpDoc(e);
-  d.linii.forEach((o, i) => { if(bpNoPrice(e.linii[i] || {})) o.np = true; });
+  d.linii.forEach((o, i) => { if(bpNoPrice(e.linii[i] || {})) o.np = true; o.det = ''; });   // the details are for the depot
   const cl = b.cid && FX.clients[b.cid];
   if(cl){ d.client = Object.assign({}, cl); delete d.client.sucs; delete d.client.suc; }
   Object.assign(d, {cc:true, serie:b.serie, nr:b.nr, n:b.n, data:b.data, valab:'', stare:'activa', ment:'', intoc:'', plata:null});   // the payment is on the invoice
@@ -6310,6 +6327,67 @@ async function bonPdfP(id){
   if(!(r > 0)){ toast('Bonul nu are cursul. Deschideți „Modifică” (cu internet, cursul BNR se ia singur) sau scrieți cursul, salvați, apoi faceți PDF-ul.', 'err'); return; }
   try{ deliverFile(await docPDF(d, firma()), fileSafe('Bon de comanda cu preturi ' + b.serie + ' ' + b.nr) + '.pdf', 'application/pdf'); }
   catch(err){ toast('Nu am putut crea PDF-ul.', 'err'); }
+}
+/* v30: "Schimbă ordinea": in the window of a document, the products asked (with all under them) and the lines move up and
+   down with ↑ ↓. A line moves within its request; the lines outside the requests (transport, services, others) among
+   themselves, after the requests. Not on an offer / proforma that already has a bon or a partial delivery made from it
+   (those are tied to its positions). */
+const crGrp = l => l.cr || '';
+// what is shown: the requests of an offer or a bon, or those the document came with
+function crShown(e){ const W = CRW(e), used = new Set(e.linii.map(l => l.cr).filter(Boolean)); return crList(e).filter(r => W || used.has(r.id)); }
+function ordLock(e){
+  if(!e || e.mode !== 'edit' || !e.id || (e.tip !== 'OF' && e.tip !== 'PF')) return '';
+  const id = e.id, w = e.tip === 'OF' ? 'Oferta' : 'Proforma';
+  if(Object.values(FX.bons || {}).some(b => b && b.ord && b.ord.id === id && b.stare !== 'anulat')) return w + ' are deja un bon de comandă: ordinea pozițiilor nu se mai poate schimba.';
+  if(Object.values(FX.docs || {}).some(d => d && d.part && d.part.id === id && d.stare !== 'anulata')) return w + ' are deja o factură sau un aviz parțial: ordinea pozițiilor nu se mai poate schimba.';
+  return '';
+}
+const ordCan = e => crShown(e).length > 1 || e.linii.some((l, i) => i > 0 && crGrp(e.linii[i - 1]) === crGrp(l));
+function ordBar(){
+  const e = FX.ed, b = $('#fe-ordb'); if(!b || !e) return;
+  const lock = ordLock(e);
+  if(lock || !ordCan(e)) FX.ord = false;
+  document.querySelectorAll('#fx-ed .fx-addl').forEach(x => { x.hidden = !!FX.ord; const h = x.nextElementSibling; if(h && h.classList.contains('fl-hint')) h.hidden = !!FX.ord; });
+  if(!ordCan(e)){ b.innerHTML = ''; return; }
+  b.innerHTML = lock ? `<button type="button" class="btn" disabled>Schimbă ordinea</button><p class="fl-hint">${esc(lock)}</p>`
+    : `<button type="button" class="btn${FX.ord ? ' primary' : ''}" data-a="ord" aria-pressed="${!!FX.ord}">${FX.ord ? 'Gata' : 'Schimbă ordinea'}</button>` +
+      (FX.ord ? '<p class="fl-hint">Mutați cu ↑ ↓. Produsul solicitat se mută cu tot ce e sub el; o linie se mută în cadrul cererii ei.</p>' : '');
+}
+const mvBtns = (attr, v, up, down, lab) => `<span class="mv"><button type="button" data-a="${attr}" ${v} data-d="-1"${up ? '' : ' disabled'} aria-label="Mută ${esc(lab)} mai sus">↑</button>` +
+  `<button type="button" data-a="${attr}" ${v} data-d="1"${down ? '' : ' disabled'} aria-label="Mută ${esc(lab)} mai jos">↓</button></span>`;
+function edLineMv(l, i){
+  const e = FX.ed, L = e.linii, g = crGrp(l);
+  return `<div class="fl-mv">${edLineHtml0(l, i)}${mvBtns('mv', `data-i="${i}"`, i > 0 && crGrp(L[i - 1]) === g, i < L.length - 1 && crGrp(L[i + 1]) === g, 'linia ' + (i + 1))}</div>`;
+}
+// on a bon being changed, two positions with the same product keep their order (their ticks and stages go by it)
+function ordKeysOk(e, n){
+  if(e.tip !== 'BC' || e.mode !== 'edit') return true;
+  const last = {};
+  for(const l of n){
+    if(l.bo == null || isServ(l)) continue;
+    const k = hk(l.seria ? prodKey(l.seria, l.brand) : compact(l.den));
+    if(last[k] != null && last[k] > l.bo){ toast(`Două poziții au același produs (${l.den || prodName(l)}): ordinea dintre ele rămâne aceeași.`, 'err'); return false; }
+    last[k] = l.bo;
+  }
+  return true;
+}
+function mvLine(i, d){
+  const e = FX.ed, L = e.linii, j = i + d;
+  if(!L[i] || !L[j] || crGrp(L[i]) !== crGrp(L[j])) return;
+  const n = L.slice(); [n[i], n[j]] = [n[j], n[i]];
+  if(!ordKeysOk(e, n)) return;
+  e.linii = n; edLines(); edDraft();
+  const f = document.querySelector(`#fe-lines [data-a="mv"][data-i="${j}"][data-d="${d}"]`) || document.querySelector(`#fe-lines [data-a="mv"][data-i="${j}"][data-d="${-d}"]`); if(f) f.focus();
+}
+function mvReq(id, d){
+  const e = FX.ed, shown = crShown(e), k = shown.findIndex(r => r.id === id), o = shown[k + d];
+  if(k < 0 || !o) return;
+  const cer = crList(e).slice(), a = cer.findIndex(r => r.id === id), b = cer.findIndex(r => r.id === o.id);
+  [cer[a], cer[b]] = [cer[b], cer[a]];
+  const x = {cer, linii:e.linii.slice()}; crOrd(x);
+  if(!ordKeysOk(e, x.linii)) return;
+  e.cer = cer; e.linii = x.linii; edLines(); edDraft();
+  const f = document.querySelector(`#fe-lines [data-a="mvr"][data-r="${id}"][data-d="${d}"]`) || document.querySelector(`#fe-lines [data-a="mvr"][data-r="${id}"][data-d="${-d}"]`); if(f) f.focus();
 }
 function edLine(l){
   return {k:++lineK, den:l.den || '', det:l.det || '', um:l.um || 'buc', cant:numStr(l.cant == null ? 1 : l.cant), pret:numStr(l.pret), disc:numStr(l.disc || ''),
@@ -6448,7 +6526,7 @@ function edFromBon(bid, tip, keys){
     if(via && tip === 'PF') e.src = oid; else e.part = oid;
     e.linii = parts.map(({l, li, q, sur}) => {
       const oi = via ? bkOi(ord, l, li) : l.oi, o = (ord.linii || [])[oi] || {};
-      return edLine(Object.assign({}, l, {cant:q, sur, pret:o.pret, disc:o.disc, det:o.det || l.det || '', oi:oi != null && oi >= 0 ? oi : null, bli:li,
+      return edLine(Object.assign({}, l, {cant:q, sur, pret:o.pret, disc:o.disc, det:o.det || '', oi:oi != null && oi >= 0 ? oi : null, bli:li,
         pe:ord.cv ? (o.pe != null ? o.pe : null) : null}));
     });
     if(ord.cv) e.linii.forEach(l => { if(l.pe != null){ l.pret = numStr(l.pe); l.pl = ''; } else l.pl = 'L'; l.pe = null; });
@@ -6460,7 +6538,7 @@ function edFromBon(bid, tip, keys){
     e.tm = e.tr = true;
     e.linii = parts.map(({l, li, q, sur}) => {
       const has = l.pret != null && l.pret !== '';
-      const x = edLine(Object.assign({}, l, {cant:q, sur, pret:has ? l.pret : '', disc:l.disc || '', oi:null, bli:li, pe:null}));
+      const x = edLine(Object.assign({}, l, {cant:q, sur, pret:has ? l.pret : '', disc:l.disc || '', det:'', oi:null, bli:li, pe:null}));
       x.pl = ''; x.pe = null;
       if(!has){ const lp = lastPrice(x, e); if(lp) x.pret = numStr(lp.pret); }
       return x;
@@ -6469,7 +6547,7 @@ function edFromBon(bid, tip, keys){
     e = edFrom(tip, null, 'conv');
     if(b.cid && FX.clients[b.cid]){ e.cid = b.cid; e.client = Object.assign({tara:'RO', jud:'', pf:false}, FX.clients[b.cid]); autoMR(e); }
     else if(b.client && b.client.den) e.client.den = b.client.den;
-    e.linii = parts.map(({l, li, q, sur}) => { const x = edLine(Object.assign({}, l, {cant:q, sur, pret:'', oi:null, bli:li})); const lp = lastPrice(x, e); if(lp) x.pret = numStr(lp.pret); return x; });
+    e.linii = parts.map(({l, li, q, sur}) => { const x = edLine(Object.assign({}, l, {cant:q, sur, pret:'', det:'', oi:null, bli:li})); const lp = lastPrice(x, e); if(lp) x.pret = numStr(lp.pret); return x; });
   }
   e.cer = crOut(b, e.linii); crOrd(e);
   e.bon = bid; e.bk = rows.map(r => r.key);
@@ -6725,7 +6803,8 @@ function shelfNames(){
   return [...m.values()].sort((a, b) => locCmp(a, b)).map(v => `<option value="${esc(v)}"></option>`).join('');
 }
 // a line on the document, short: name, details, quantity and price, and where its pieces come from (no shelves here)
-function edLineHtml(l, i){
+function edLineHtml(l, i){ return FX.ord ? edLineMv(l, i) : edLineHtml0(l, i); }
+function edLineHtml0(l, i){
   const e = FX.ed, pr = priced(e), q = num0(l.cant), um = (UM[l.um] || UM.buc)[0];
   const cv = cvEur(e, l), p = num0(l.pret), pl = cvLei(e, l), ds = num0(l.disc), val = r2(q * r2(pl * (1 - ds / 100)));
   return `<button type="button" class="fl fl-c" data-i="${i}" data-a="l-open" aria-label="Linia ${i + 1}: ${esc(l.den || 'fără denumire')}. Apasă ca să o schimbi.">` +
@@ -6760,7 +6839,7 @@ function fxEdBuild(){
     (e.tip === 'FC' || av ? `<details class="fx-sec fx-det"${e.avize.length || Object.values(e.ref).some(Boolean) ? ' open' : ''}><summary><h3>Referințe (opțional)</h3></summary><div id="fe-rf"></div></details>` : '') +
     '</div><div class="fx-col">' +
     (e.tip === 'FC' ? '<section class="fx-sec" id="fe-avs" hidden></section>' : '') +
-    `<section class="fx-sec"><h3>${av || BC ? 'Produse' : 'Produse și servicii'}</h3><div id="fe-lines" style="display:flex;flex-direction:column;gap:8px"></div>` +
+    `<section class="fx-sec"><h3>${av || BC ? 'Produse' : 'Produse și servicii'}</h3><div id="fe-ordb" class="fe-ordb"></div><div id="fe-lines" style="display:flex;flex-direction:column;gap:8px"></div>` +
     (CRW(e) ? '<div class="fx-addl"><button type="button" class="btn primary" data-a="r-new">+ Adaugă</button>' +
         (BC ? '' : '<button type="button" class="btn" data-a="l-tr">+ Transport</button><button type="button" class="btn" data-a="l-srv">+ Serviciu</button>') + '</div>' +
         `<p class="fl-hint">„+ Adaugă”: scrieți ce cere clientul, apoi puneți ce îi dați${BC ? '' : '. Transportul și serviciile se adaugă separat'}. Apăsați pe produsul solicitat sau pe o linie ca să le schimbați sau să le ștergeți.</p></section>`
@@ -6781,7 +6860,7 @@ function fxEdBuild(){
     `<div class="fx-edbar"><div class="tt"><span>${BC ? 'Bucăți' : 'Total'}</span><b id="fe-total"></b></div><button type="button" class="btn primary" data-a="ed-save" id="fe-save"></button></div>`;
   FX.edBuilt = true;
   // what the editor held when it opened: leaving an edited document asks only if something changed since
-  if(FX.ed0k !== e){ FX.ed0k = e; FX.ed0 = null; FX.bnr = ''; setTimeout(() => { if(FX.ed === e && FX.ed0 == null) FX.ed0 = edSig(e); }, 0); }
+  if(FX.ed0k !== e){ FX.ed0k = e; FX.ed0 = null; FX.bnr = ''; FX.ord = false; setTimeout(() => { if(FX.ed === e && FX.ed0 == null) FX.ed0 = edSig(e); }, 0); }
   if(!BC){ edCli(); edMt(); edPl(); edEx(); edRf(); edAvs(); edDisc(); }
   else if(bpOn(e)) edMt();
   if(av){ adrPropose(e); edAd(); }
@@ -6843,6 +6922,7 @@ function edLines(){
   $('#fe-lines').innerHTML = html.length ? html.join('')
     : `<p class="fx-empty" style="padding:12px">${e.tip === 'AV' && e.motiv === 'T' ? 'Adaugă din stoc rulmenții care se mută.' : W ? 'Apăsați „+ Adaugă” și scrieți ce cere clientul: seria, brandul (dacă îl cere), bucățile. Apoi puneți ce îi dați: din stoc sau ' + (e.tip === 'BC' ? 'de comandat.' : 'ca linie liberă.') : 'Adaugă produse din stoc sau linii libere (servicii, transport, produse care nu sunt în stoc).'}</p>`;
   e.linii.forEach((l, i) => edLineUpd(i));
+  $('#fe-lines').classList.toggle('ordm', !!FX.ord); ordBar();
   edTotals();
 }
 function edBar(){
@@ -8391,7 +8471,7 @@ function edFromBonEdit(id){
   const b = FX.bons[id], e = edFrom('BC', null, 'edit'); e.id = id;
   e.client = Object.assign({tara:'RO', jud:'', pf:false}, b.client || {}); e.cid = b.cid || '';
   e.dprep = b.dprep || ''; e.oprep = b.oprep || ''; e.nint = b.nint || '';
-  e.linii = (b.linii || []).map(edLine);
+  e.linii = (b.linii || []).map((l, i) => Object.assign(edLine(l), {bo:i}));   // bo: its place in the bon, for the order of equal products
   e.cer = crList(b).map(r => Object.assign({}, r)); crOrd(e);
   e.data = b.data || e.data; e.bord = !!b.ord; e.bp = !!b.bp;
   if(b.bp){
@@ -8402,15 +8482,54 @@ function edFromBonEdit(id){
   }
   return e;
 }
-function bonSaveEdit(){
+/* v32: a product to order is known by its name; renamed on a bon being changed, it would lose its stages (De comandat,
+   Comandat, Ajuns, with their notes) and its place in Pregătite / Colet. On saving, the app asks: keep them (they go to
+   the new name) or delete them. Its link to an offer / proforma made from the bon always goes along. */
+function bonRenamed(b, e, linii){
+  const old = bonRows(b).cmd.filter(r => r.key[0] === 'c'), nw = bonRows(Object.assign({}, b, {linii})).cmd.filter(r => r.key[0] === 'c');
+  const cm = b.cmd || {}, CL = b.col || {}, OF = b.of || {}, out = [];
+  nw.forEach(r => {
+    const bo = (e.linii[r.li] || {}).bo; if(bo == null) return;
+    const o = old.find(x => x.li === bo); if(!o || o.key === r.key || out.some(x => x.from === o.key)) return;
+    const c = cm[o.key] || {}, st = ['s1', 's2', 's3'].some(s => c[s] && c[s].ok) || !!c.pp || !!CL[o.key];
+    if(st || OF[o.key]) out.push({from:o.key, to:r.key, a:o.den, z:r.den, c, col:CL[o.key] || null, of:OF[o.key] || null, st});
+  });
+  return out;
+}
+function bonRenameOps(rn, keep){
+  const f = {cmd:{}, col:{}, of:{}};
+  rn.forEach(x => { if(x.st){ f.cmd[x.from] = null; if(x.col) f.col[x.from] = null; } if(x.of) f.of[x.from] = null; });
+  rn.forEach(x => { if(x.st && keep){ f.cmd[x.to] = x.c; if(x.col) f.col[x.to] = x.col; } if(x.of) f.of[x.to] = x.of; });
+  ['cmd', 'col', 'of'].forEach(k => { if(!Object.keys(f[k]).length) delete f[k]; });
+  return f;
+}
+function bonRenameAsk(rn){
+  const L = rn.filter(x => x.st);
+  const st = x => [['s1', 'De comandat'], ['s2', 'Comandat'], ['s3', 'Ajuns']].map(([k, l]) => {
+    const c = x.c[k] || {}; if(!c.ok) return '';
+    const who = [c.nm, c.t ? whenStr(c.t) : ''].filter(Boolean).join(', ');
+    return `<li>✓ ${l}${who ? ' · ' + esc(who) : ''}${c.m ? ' · „' + esc(c.m) + '”' : ''}</li>`;
+  }).join('') + (x.col ? '<li>În Colet</li>' : x.c.pp ? '<li>În Pregătite</li>' : '');
+  fxAsk('Ați schimbat denumirea unor produse de comandat',
+    L.map(x => `<p><b style="font-family:inherit">${esc(x.a)}</b> → <b style="font-family:inherit">${esc(x.z)}</b></p><ul style="list-style:none;padding-left:0;margin:4px 0 12px">${st(x)}</ul>`).join('') +
+    (L.length > 1 ? '<p class="who">Alegerea se aplică tuturor rândurilor de mai sus.</p>' : ''),
+    [{l:'Salvează și păstrează etapele', fn:() => bonSaveEdit(true)}, {l:'Salvează și șterge etapele', fn:() => bonSaveEdit(false)}, {l:'Înapoi'}]);
+}
+function bonSaveEdit(keep){
   const e = FX.ed, id = e && e.id, b = FX.bons[id]; if(!b) return;
   if(!bonWork(b)){ toast('Bonul nu se mai poate modifica.', 'err'); return; }
   const d = bonDoc(e), lock = bonLockErrs(id, d.linii);
   if(lock.length){ toast(lock[0], 'err'); return; }
+  const rn = bonRenamed(b, e, d.linii);
+  if(keep !== true && keep !== false && rn.some(x => x.st)){ bonRenameAsk(rn); return; }
   const fields = {client:d.client, cid:d.cid, dprep:d.dprep, oprep:d.oprep, linii:d.linii, cer:d.cer, nint:d.nint, bp:!!d.bp};
+  if(rn.length) Object.assign(fields, bonRenameOps(rn, keep === true));
   if(d.bp) Object.assign(fields, {mon:d.mon, reg:d.reg, cota:d.cota, curs:d.curs, cursd:d.cursd, plei:d.plei, cv:d.cv});
   // a bon already finished goes back to "De pregătit" when its rows change
-  if(b.stare === 'pregatit' && rowsSig(b) !== rowsSig(Object.assign({}, b, {linii:d.linii}))){ fields.stare = 'deschis'; fields.fin = null; }
+  // (a product renamed with its stages kept is the same row)
+  const back = keep === true ? Object.fromEntries(rn.filter(x => x.st).map(x => [x.to, x.from])) : {};
+  const sig = bb => { const Q = bonRows(bb); return Q.pick.concat(Q.cmd).map(r => (back[r.key] || r.key) + ':' + r.q).sort().join(','); };
+  if(b.stare === 'pregatit' && rowsSig(b) !== sig(Object.assign({}, b, {linii:d.linii}))){ fields.stare = 'deschis'; fields.fin = null; }
   FX.ed = null;
   bonPatch(id, fields, 'Bonul a fost modificat.');
   FX.bsel = id; fxPage('bon');
@@ -8651,7 +8770,10 @@ function bindFact(){
     else if(act === 'r-new') crOpen('');
     else if(act === 'r-open') crOpen(a.dataset.r);
     else if(act === 'ad-firma' || act === 'ad-cli' || act === 'ad-suc') adrFill(act);
-    else if(act === 'l-open') lwOpen(+a.dataset.i);
+    else if(act === 'l-open'){ if(!FX.ord) lwOpen(+a.dataset.i); }
+    else if(act === 'ord'){ FX.ord = !FX.ord; edLines(); }
+    else if(act === 'mv') mvLine(+a.dataset.i, +a.dataset.d);
+    else if(act === 'mvr') mvReq(a.dataset.r, +a.dataset.d);
     else if(act === 'cli-new'){ const ed = FX.ed; ed.cid = ''; ed.client = {tara:'RO', jud:'', pf:false}; ed.tm = ed.tr = false; autoMR(ed); if(ed.tip === 'AV'){ adrPropose(ed); edAd(); } edCli(); edMt(); edPl(); edDisc(); edAvs(); edLines(); edChange(); $('#fe-cq').focus(); }
   });
   // typing is handled on 'input'; lists and ticks on 'change'. Nothing is redrawn on blur, so a tap right after typing is not lost
