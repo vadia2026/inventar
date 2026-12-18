@@ -1057,7 +1057,7 @@ div.frq-h{grid-template-columns:minmax(0,1fr);cursor:default}
       </button>
       <button type="button" id="hm-fact" class="big" hidden>
         <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.5h8.5L19 7v14.5H6z"/><path d="M14 2.5V7.5h5"/><path d="M9 12h7M9 15.5h7M9 19h4"/></svg></span>
-        <span class="t">Ofertare / Facturare</span>
+        <span class="t">Documente</span>
         <span class="s" id="hm-fact-s">Oferte, proforme, facturi, avize și bonuri de comandă</span>
       </button>
       <button type="button" id="hm-hist" class="big">
@@ -1312,7 +1312,7 @@ div.frq-h{grid-template-columns:minmax(0,1fr);cursor:default}
       <div id="fx-list" class="fx-page">
         <div class="sh-head fx-head">
           <button type="button" class="iconbtn fx-home" id="fx-back" aria-label="Înapoi la pagina principală"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Înapoi</button>
-          <div class="ttl"><h2>Ofertare / Facturare</h2><p class="sh-sum" id="fx-sum"></p></div>
+          <div class="ttl"><h2>Documente</h2><p class="sh-sum" id="fx-sum"></p></div>
           <button type="button" class="iconbtn primary" id="fx-new"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nou</button>
         </div>
         <p class="fx-err" id="fx-err" hidden></p>
@@ -1337,7 +1337,7 @@ div.frq-h{grid-template-columns:minmax(0,1fr);cursor:default}
       <button type="button" data-v="inv">Adaugă în stoc</button>
       <button type="button" data-v="nv">Inventariere</button>
       <button type="button" data-v="stoc">Vezi stocul</button>
-      <button type="button" data-v="fc" hidden>Ofertare / Facturare<span class="nb" id="dk-fcb" hidden></span></button>
+      <button type="button" data-v="fc" hidden>Documente<span class="nb" id="dk-fcb" hidden></span></button>
       <button type="button" data-v="ist">Istoric</button>
     </nav>
     <span class="dk-tot"><b id="dk-rows">0</b> rânduri · <b id="dk-pcs">0</b> buc</span>
@@ -1536,7 +1536,7 @@ div.frq-h{grid-template-columns:minmax(0,1fr);cursor:default}
   <div class="dlg-box">
     <h3 id="rt-t">Utilizatori și drepturi</h3>
     <p class="who">Bifează ce are voie să facă fiecare coleg. Administratorii au toate drepturile.
-      „Import” = importul din Excel, inclusiv „Înlocuiește stocul”. „Inventariere” = meniul Inventariere, cu bifele și redenumirea rafturilor. „Facturare” = meniul Ofertare / Facturare. „Bonuri” = doar bonurile de comandă din Ofertare / Facturare (pentru cine pregătește marfa în depozit).</p>
+      „Import” = importul din Excel, inclusiv „Înlocuiește stocul”. „Inventariere” = meniul Inventariere, cu bifele și redenumirea rafturilor. „Facturare” = meniul Documente. „Bonuri” = doar bonurile de comandă din Documente (pentru cine pregătește marfa în depozit).</p>
     <div class="rt-list" id="rt-list"></div>
     <form class="rt-add" id="rt-add" autocomplete="off" novalidate>
       <input id="rt-email" type="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="emailul unui coleg nou" aria-label="Emailul colegului">
@@ -3731,7 +3731,7 @@ async function acOut(){
 
 /* ---------- app version: shown in the account window; a tap checks the site for a newer one and restarts into it ---------- */
 // keep the same number in sw.js (const VERSION); every update goes up by one: 1.0, 2.0, 3.0 ...
-const APP_VER = '32.0', LS_VER = 'app_ver_from';
+const APP_VER = '33.0', LS_VER = 'app_ver_from';
 let verBusy = false;
 const verNum = v => parseFloat(v) || 0;
 function verMsg(msg){ const e = $('#ac-vmsg'); e.hidden = !msg; e.textContent = msg || ''; }
@@ -4794,7 +4794,7 @@ function applyRights(){
   }
   if(!imp){ const e = $('#imp'); if(e && !e.hidden){ e.hidden = true; pendingImport = null; } }
 }
-function noRight(d){ toast(d === 'inv' ? 'Contul tău nu are acces la Inventariere. Cere-l unui administrator.' : d === 'fact' ? 'Contul tău nu are acces la Ofertare / Facturare. Cere-l unui administrator.' : 'Contul tău nu are drept de import. Cere-l unui administrator.', 'err'); }
+function noRight(d){ toast(d === 'inv' ? 'Contul tău nu are acces la Inventariere. Cere-l unui administrator.' : d === 'fact' ? 'Contul tău nu are acces la Documente. Cere-l unui administrator.' : 'Contul tău nu are drept de import. Cere-l unui administrator.', 'err'); }
 // the rights screen: colleagues known from the rights list and from the stock and history, plus any added by email
 async function openRights(){
   if(!RT.admin) return;
@@ -4904,6 +4904,7 @@ function cuiLine(p){
   const c = String(p.cui || '').toUpperCase().replace(/\s/g, '');
   if(!c) return '';
   if(p.pf) return 'CNP: ' + c;
+  if((p.tara || 'RO') !== 'RO') return 'ID No.: ' + String(p.cui).trim();   // a client from abroad
   if(/^RO\d+$/.test(c)) return 'CUI: ' + c.slice(2) + ' · Atribut fiscal: RO';
   if(/^[A-Z]{2}[0-9A-Z]{2,}$/.test(c)) return 'Cod TVA: ' + c;
   return 'CUI: ' + c;
@@ -4955,8 +4956,17 @@ function xmlAddress(a, tag){
     `<cac:Country><cbc:IdentificationCode>${xe(a.tara || 'RO')}</cbc:IdentificationCode></cac:Country>` +
     '</' + tag + '>';
 }
+// the client's registration code for VAT (intra-community), as written: "RO12345678", "DE123456789"
+const tvaiN = v => String(v || '').toUpperCase().replace(/\s/g, '');
+const tvaiLine = p => !p || p.pf || !tvaiN(p.tvai) ? '' : ((p.tara || 'RO') === 'RO' ? 'Cod de înregistrare în scopuri de TVA: ' : 'VAT: ') + tvaiN(p.tvai);
+const rcLab = p => (p.tara || 'RO') === 'RO' ? 'Reg. Com.: ' : 'Company Reg. No.: ';
 function xmlParty(p, seller){
   const t = taxIds(p.cui);
+  if(!seller && !p.pf && tvaiN(p.tvai)){   // the buyer's VAT code, when written
+    t.vat = tvaiN(p.tvai);
+    const id = String(p.cui || '').trim();   // abroad the ID No. is then the company's number, kept as written
+    if((p.tara || 'RO') !== 'RO' && tvaiN(id) !== t.vat) t.legal = id;
+  }
   const legal = t.legal || (seller ? '' : '0000000000000');   // a person without CNP: 13 zeros, as ANAF asks
   return '<cac:Party>' +
     xmlAddress(p) +
@@ -5073,7 +5083,8 @@ function partyLines(p, seller){
   const t = taxIds(p.cui), out = [];
   out.push(p.den || '');
   if(p.cui) out.push(cuiLine(p));
-  if(p.rc) out.push('Reg. Com.: ' + p.rc);
+  if(!seller && tvaiLine(p)) out.push(tvaiLine(p));
+  if(p.rc) out.push((seller ? 'Reg. Com.: ' : rcLab(p)) + p.rc);
   if(seller && p.capital) out.push('Capital social: ' + p.capital);
   const ro = (p.tara || 'RO') === 'RO';
   const place = [p.adr, [p.cp, p.loc].filter(Boolean).join(' '), ro ? (p.jud === 'B' ? 'București' : p.jud ? 'jud. ' + (RO_JUD[p.jud] || p.jud) : '') : p.jud, ro ? 'România' : (COUNTRIES[p.tara] || p.tara)]
@@ -5289,11 +5300,20 @@ async function docPDF(d, firma, o){
   ment.forEach(t => { const parts = pdf.splitTextToSize(t, CW); room(parts.length * 4.3 + 1); font(false, 9); pdf.text(parts, M, y); y += parts.length * 4.3 + 1; });
   // shipping and signatures: always on an aviz, on an invoice when filled in
   const x = d.exp || {}, ic = String(d.intoc || '').trim();   // "Întocmit de", as written on the document
-  if(av || expAny(d.exp)){
+  const obs = String(x.obs || '').trim();
+  if(obs && !(av || expAny0(d.exp))){   // only the observations (an AWB): a short block, nothing else
+    const parts = (font(false, 9), pdf.splitTextToSize('Observații: ' + obs, CW));
+    room(parts.length * 4.6 + 14); y += 3;
+    pdf.setDrawColor(...LINE); pdf.setLineWidth(0.3); pdf.line(M, y, W - M, y); y += 5;
+    font(true, 8, MUT); pdf.text('DATE PRIVIND EXPEDIȚIA', M, y); y += 5;
+    font(false, 9); pdf.text(parts, M, y); y += parts.length * 4.6 + 2;
+  }
+  if(av || expAny0(d.exp)){
     const blank = (v, n) => v || '.'.repeat(n || 28);
     const rows = [
       'Numele delegatului: ' + blank(x.del) + '     Act de identitate: ' + blank(x.ci, 22),
       'Mijloc de transport: ' + blank(x.auto, 22) + (x.uit ? '     Cod UIT: ' + x.uit : ''),
+      ...(obs ? ['Observații: ' + obs] : []),
       'Expedierea s-a efectuat în prezența noastră la data de ' + (x.data ? roDate(x.data) : blank('', 14)) + ', ora ' + blank(x.ora, 8) + '.',
     ];
     room(rows.length * 4.6 + 34); y += 3;
@@ -5534,7 +5554,7 @@ const COUNTRIES = {RO:'România', AT:'Austria', BE:'Belgia', BG:'Bulgaria', CY:'
   FI:'Finlanda', FR:'Franța', DE:'Germania', GR:'Grecia', IE:'Irlanda', IT:'Italia', LV:'Letonia', LT:'Lituania', LU:'Luxemburg', MT:'Malta',
   NL:'Țările de Jos', PL:'Polonia', PT:'Portugalia', SK:'Slovacia', SI:'Slovenia', ES:'Spania', SE:'Suedia', HU:'Ungaria',
   MD:'Republica Moldova', UA:'Ucraina', RS:'Serbia', TR:'Turcia', GB:'Regatul Unit', CH:'Elveția', NO:'Norvegia', US:'Statele Unite', CN:'China'};
-const CLI_F = ['den', 'cui', 'rc', 'adr', 'loc', 'jud', 'cp', 'tara', 'tel', 'email'];
+const CLI_F = ['den', 'cui', 'rc', 'tvai', 'adr', 'loc', 'jud', 'cp', 'tara', 'tel', 'email'];
 const LS_WMD = 'fb_wm_documente', LS_WMC = 'fb_wm_clienti', LS_WMB = 'fb_wm_bonuri', LS_FXED = 'fx_draft';
 const FX = {docs:{}, clients:{}, bons:{}, firma:null, err:'', berr:'', ready:false, bready:false, un:[], cliOn:false, firmaOn:false, gen:0, nums:null, numsOn:false, bnr:'',
   page:'list', filter:'all', q:'', show:60, sel:'', bsel:'', bfrom:'', ed:null, edBuilt:false, busy:false, lw:null, pick:'', bdirty:false};
@@ -5884,8 +5904,8 @@ function fxRenderList(){
   const pend = all.filter(d => d.tip === 'FC' && d.spv && d.spv.s !== 'da' && d.stare !== 'anulata'), avf = all.filter(avOpen);
   const er = $('#fx-err'), rules = F ? FX.err || (FX.berr === 'rules' ? 'rules' : '') : FX.berr;
   er.textContent = rules === 'rules'
-    ? (RT.admin ? 'Regulile din Firebase nu sunt încă actualizate pentru Ofertare / Facturare și bonurile de comandă. Copiați în Firebase → Firestore Database → Rules textul din fișierul REGULI-FIREBASE-v19 și apăsați Publish.'
-      : 'Ofertare / Facturare sau bonurile de comandă nu sunt încă pornite în baza de date. Cereți unui administrator să actualizeze regulile din Firebase.')
+    ? (RT.admin ? 'Regulile din Firebase nu sunt încă actualizate pentru Documente și bonurile de comandă. Copiați în Firebase → Firestore Database → Rules textul din fișierul REGULI-FIREBASE-v19 și apăsați Publish.'
+      : 'Documentele sau bonurile de comandă nu sunt încă pornite în baza de date. Cereți unui administrator să actualizeze regulile din Firebase.')
     : rules === 'net' ? 'Nu pot citi documentele. Verificați internetul.' : '';
   er.hidden = !rules;
   const of = all.filter(d => d.tip === 'OF' && reserves(d, t)).length, pf = all.filter(d => d.tip === 'PF' && reserves(d, t)).length;
@@ -5922,7 +5942,7 @@ function partyHtml(c){
   const t = taxIds(c.cui), ro = (c.tara || 'RO') === 'RO', sc = sucText(c);
   const place = [c.adr, [c.cp, c.loc].filter(Boolean).join(' '), ro ? (c.jud === 'B' ? 'București' : c.jud ? 'jud. ' + (RO_JUD[c.jud] || c.jud) : '') : c.jud, COUNTRIES[c.tara] || c.tara].filter(Boolean).join(', ');
   return `<div class="fx-party"><b>${esc(c.den || '–')}</b>` +
-    (c.cui ? `<span>${esc(cuiLine(c))}</span>` : '') + (c.rc ? `<span>Reg. Com.: ${esc(c.rc)}</span>` : '') +
+    (c.cui ? `<span>${esc(cuiLine(c))}</span>` : '') + (tvaiLine(c) ? `<span>${esc(tvaiLine(c))}</span>` : '') + (c.rc ? `<span>${rcLab(c)}${esc(c.rc)}</span>` : '') +
     (place ? `<span>${esc(place)}</span>` : '') + ((c.tel || c.email) ? `<span>${esc([c.tel, c.email].filter(Boolean).join(' · '))}</span>` : '') +
     (sc ? `<span class="fx-sucb"><small>${esc(sucShow(c).lab)}</small>${esc(sucShow(c).t)}</span>` : '') + '</div>';
 }
@@ -5963,7 +5983,8 @@ function scadSpv(d){
   if(d.tip === 'FC' && d.spv && d.spv.s === 'da' && d.spv.t){ const from = isoD(new Date(d.spv.t)); return {due:addDays(from, z), from, z}; }
   return {due:'', from:'', z};
 }
-const expAny = x => !!x && ['del', 'ci', 'auto', 'data', 'ora', 'uit'].some(k => x[k]);
+const expAny0 = x => !!x && ['del', 'ci', 'auto', 'data', 'ora', 'uit'].some(k => x[k]);   // the delegate, the transport, the date
+const expAny = x => expAny0(x) || !!(x && String(x.obs || '').trim());
 function refLines(d){
   const r = d.ref || {}, out = [];
   if(d.avize && d.avize.length) out.push(['Avize', d.avize.map(a => a.serie + ' ' + a.nr + ' din ' + roDate(a.data)).join(', ')]);
@@ -5976,7 +5997,7 @@ function refLines(d){
 function expLines(x){
   if(!expAny(x)) return [];
   return [['Delegat', [x.del, x.ci ? 'CI ' + x.ci : ''].filter(Boolean).join(', ')], ['Mijloc de transport', x.auto || ''],
-    ['Expediat', [x.data ? roDate(x.data) : '', x.ora || ''].filter(Boolean).join(', ')], ['Cod UIT', x.uit || '']].filter(y => y[1]);
+    ['Expediat', [x.data ? roDate(x.data) : '', x.ora || ''].filter(Boolean).join(', ')], ['Cod UIT', x.uit || ''], ['Observații', x.obs || '']].filter(y => y[1]);
 }
 function fxRenderDoc(){
   const id = FX.sel, d = FX.docs[id]; if(!d){ FX.page = 'list'; fxRender(); return; }
@@ -6591,7 +6612,7 @@ function edDoc(e){
     linii:e.linii.map(l => lineOut(l, pr)),
     dtip:av ? '%' : e.dtip, dval:av ? 0 : num0(e.dval), ment:(e.ment || '').trim(), nint:(e.nint || '').trim(), intoc:String(e.intoc || '').trim(),
     plata:av ? null : Object.assign({mod:e.plata.mod || 'OP', zile:e.plata.zile === '' ? null : +e.plata.zile}, spv ? {de:'spv'} : {}),
-    exp:(e.tip === 'FC' || av) && expAny(exp) ? exp : null,
+    exp:(e.tip === 'FC' || av) && expAny(exp) ? exp : e.tip === 'PF' && exp.obs ? {obs:exp.obs} : null,
     ref:Object.values(ref).some(Boolean) ? ref : null};
   { const cer = crOut(e, d.linii); if(cer.length || e.mode === 'edit') d.cer = cer; }
   if(cvOn(e)) cvApply(e, d); else if(e.mode === 'edit' && e.tip !== 'BC') d.cv = null;
@@ -6606,7 +6627,7 @@ function edDoc(e){
 function autoMR(e){
   const c = e.client, t = c.tara || 'RO';
   if(!e.tm) e.mon = t === 'RO' ? 'RON' : 'EUR';
-  if(!e.tr) e.reg = t === 'RO' ? 'S' : EU.includes(t) ? (vatLike(c.cui) ? 'IC' : 'S') : 'EX';
+  if(!e.tr) e.reg = t === 'RO' ? 'S' : EU.includes(t) ? (vatLike(c.cui) || vatLike(tvaiN(c.tvai)) ? 'IC' : 'S') : 'EX';
 }
 function edTitle(e){
   if(e.tip === 'BC') return e.mode === 'edit' ? 'Modifici bonul ' + ((FX.bons[e.id] || {}).serie || '') + ' ' + ((FX.bons[e.id] || {}).nr || '') : TIPN.BC.nou;
@@ -6636,8 +6657,9 @@ function edCliHtml(){
   const known = e.cid && FX.clients[e.cid];
   return (known ? `<div class="fx-cpick"><span>Din listă. Modificările de mai jos se salvează și în listă.</span><button type="button" data-a="cli-new">Altul</button></div>` : '') +
     '<div class="fx-fg">' + inp('den', 'Denumire *', 'w2', 'spellcheck="false"') +
-    (ro && !c.pf ? cuiSplitHtml('data-c', c.cui, e.atrE) : inp('cui', c.pf ? 'CNP' : 'Cod TVA / cod fiscal', '', 'autocapitalize="characters" spellcheck="false"')) +
-    inp('rc', 'Nr. Reg. Com.', '', 'autocapitalize="characters" spellcheck="false"') +
+    (ro && !c.pf ? cuiSplitHtml('data-c', c.cui, e.atrE) : inp('cui', c.pf ? 'CNP' : 'ID No.', '', 'autocapitalize="characters" spellcheck="false"')) +
+    (c.pf ? '' : inp('tvai', ro ? 'Cod de înregistrare în scopuri de TVA (opțional)' : 'VAT (opțional)', '', `autocapitalize="characters" spellcheck="false" placeholder="${ro ? 'ex. RO12345678' : 'ex. DE123456789'}"`)) +
+    inp('rc', ro ? 'Nr. Reg. Com.' : 'Company Reg. No.', '', 'autocapitalize="characters" spellcheck="false"') +
     tara + jud + loc + inp('cp', 'Cod poștal', '', 'inputmode="numeric"') + inp('adr', 'Adresa (stradă, număr) *', 'w2') +
     inp('email', 'Email', '', 'type="email" inputmode="email" autocapitalize="off" spellcheck="false"') + inp('tel', 'Telefon', '', 'type="tel" inputmode="tel"') +
     `<label class="ck w2"><input type="checkbox" data-c="pf"${c.pf ? ' checked' : ''}> Persoană fizică (fără CUI)</label>` +
@@ -6691,12 +6713,16 @@ function edMtHtml(){
     '<div class="fx-row">' + dateIn('data', 'Data', e.data) + (e.tip === 'OF' ? dateIn('valab', 'Valabilă până la', e.valab) : '') + '</div>' +
     (e.tip === 'FC' ? `<p class="fl-hint" id="fe-fut" style="color:var(--warn);font-weight:600" hidden>Data e din viitor. Până atunci nu se mai poate emite o factură cu dată mai veche, iar fișierul e-Factura se urcă în SPV începând cu acea zi.</p>` : '');
 }
+// "Alt termen": chosen, or a number of days that is not among the buttons
+const termAlt = p => !!p.alt || (String(p.zile) !== '' && p.zile != null && !TERMS.some(([z]) => String(z) === String(p.zile)));
 function edPlHtml(){
   const e = FX.ed, p = e.plata;
   const mods = Object.entries(PLATA).map(([k, v]) => `<option value="${k}"${p.mod === k ? ' selected' : ''}>${esc(v[0])}</option>`).join('');
   const spvOk = e.reg === 'S' && +p.zile > 0, spv = spvOk && p.de === 'spv';
   return `<label>Modul de plată<select data-o="plata.mod">${mods}</select></label>` +
-    `<div class="fx-f"><span class="fx-l">Termen de plată</span><div class="fx-seg" id="fe-terms">${TERMS.map(([z, l]) => `<button type="button" class="sg${String(z) === String(p.zile) ? ' on' : ''}" data-a="term" data-z="${z}">${l}</button>`).join('')}</div></div>` +
+    `<div class="fx-f"><span class="fx-l">Termen de plată</span><div class="fx-seg" id="fe-terms">${TERMS.map(([z, l]) => `<button type="button" class="sg${!termAlt(p) && String(z) === String(p.zile) ? ' on' : ''}" data-a="term" data-z="${z}">${l}</button>`).join('')}` +
+      `<button type="button" class="sg${termAlt(p) ? ' on' : ''}" data-a="term" data-z="alt">Alt termen</button></div></div>` +
+    (termAlt(p) && !spv ? `<div class="fx-row"><label>Numărul de zile<input data-o="plata.zile" data-zc="1" inputmode="numeric" value="${esc(p.zile)}" placeholder="ex. 20"></label></div>` : '') +
     (spvOk ? `<div class="fx-f"><span class="fx-l">Termenul curge de la</span><div class="fx-seg">${[['', 'Data facturii'], ['spv', 'Data încărcării în SPV']].map(([v, l]) =>
       `<button type="button" class="sg${(spv ? 'spv' : '') === v ? ' on' : ''}" data-a="tde" data-v="${v}">${l}</button>`).join('')}</div></div>` : '') +
     (spv ? `<div class="fx-row"><label>Numărul de zile<input data-o="plata.zile" inputmode="numeric" value="${esc(p.zile)}"></label></div>`
@@ -6706,7 +6732,7 @@ function edPlHtml(){
 }
 function edPlUpd(){
   const e = FX.ed; if(!e || !$('#fe-pltxt')) return;
-  document.querySelectorAll('#fe-terms [data-z]').forEach(b => b.classList.toggle('on', b.dataset.z === String(e.plata.zile)));
+  document.querySelectorAll('#fe-terms [data-z]').forEach(b => b.classList.toggle('on', b.dataset.z === 'alt' ? termAlt(e.plata) : !termAlt(e.plata) && b.dataset.z === String(e.plata.zile)));
   $('#fe-pltxt').textContent = 'Pe document: „Modalitate de plată: ' + plataText(edDoc(e)) + '.”';
 }
 // "Întocmit de" written before: yours first, then the colleagues'
@@ -6776,10 +6802,12 @@ function adrFill(act){
 const adrLines = d => d.tip === 'AV' && d.adr ? [['Adresa de ridicare', d.adr.rid || ''], ['Adresa de livrare', d.adr.liv || '']].filter(x => String(x[1]).trim()) : [];
 function edExHtml(){
   const x = FX.ed.exp;
+  const obs = `<label class="w2">Observații (ex. AWB)<input data-o="exp.obs" value="${esc(x.obs || '')}" spellcheck="false" placeholder="ex. AWB 1234567890 (Fan Courier)"></label>`;
+  if(FX.ed.tip === 'PF') return `<div class="fx-fg">${obs}</div><p class="fl-hint">Apare pe proformă doar dacă o completați.</p>`;
   const inp = (k, lab, extra) => `<label>${lab}<input data-o="exp.${k}" value="${esc(x[k] || '')}" ${extra || ''}></label>`;
   return '<div class="fx-fg">' + inp('del', 'Numele delegatului', 'list="fe-dl-del" autocomplete="off"') + inp('ci', 'Carte de identitate (opțional)', 'autocapitalize="characters" placeholder="seria, numărul"') +
     inp('auto', 'Mijloc de transport (nr. auto)', 'list="fe-dl-auto" autocapitalize="characters" autocomplete="off"') + inp('uit', 'Cod UIT (e-Transport)', 'inputmode="numeric" placeholder="dacă e cazul"') +
-    inp('data', 'Data expedierii', 'type="date"') + inp('ora', 'Ora', 'type="time"') + '</div>' +
+    inp('data', 'Data expedierii', 'type="date"') + inp('ora', 'Ora', 'type="time"') + obs + '</div>' +
     `<datalist id="fe-dl-del">${knownExp('del')}</datalist><datalist id="fe-dl-auto">${knownExp('auto')}</datalist>` +
     '<p class="fl-hint">Apar pe document doar dacă le completați. Delegații și mașinile folosite rămân în listă pentru data viitoare.</p>';
 }
@@ -6835,7 +6863,7 @@ function fxEdBuild(){
     (av ? '<section class="fx-sec"><h3>Ridicare și livrare</h3><div id="fe-ad" class="fx-ad"></div></section>' : '') +
     (BC ? '' : `<section class="fx-sec"><h3>${av ? 'Data și prețuri' : 'Monedă, TVA și date'}</h3><div id="fe-mt" style="display:flex;flex-direction:column;gap:10px"></div></section>`) +
     (av || BC ? '' : '<section class="fx-sec"><h3>Plata</h3><div id="fe-pl" style="display:flex;flex-direction:column;gap:10px"></div></section>') +
-    (e.tip === 'FC' || av ? `<details class="fx-sec fx-det"${av || expAny(e.exp) ? ' open' : ''}><summary><h3>Date privind expediția${av ? '' : ' (opțional)'}</h3></summary><div id="fe-ex" style="display:flex;flex-direction:column;gap:10px"></div></details>` : '') +
+    (e.tip === 'FC' || e.tip === 'PF' || av ? `<details class="fx-sec fx-det"${av || expAny(e.exp) ? ' open' : ''}><summary><h3>Date privind expediția${av ? '' : ' (opțional)'}</h3></summary><div id="fe-ex" style="display:flex;flex-direction:column;gap:10px"></div></details>` : '') +
     (e.tip === 'FC' || av ? `<details class="fx-sec fx-det"${e.avize.length || Object.values(e.ref).some(Boolean) ? ' open' : ''}><summary><h3>Referințe (opțional)</h3></summary><div id="fe-rf"></div></details>` : '') +
     '</div><div class="fx-col">' +
     (e.tip === 'FC' ? '<section class="fx-sec" id="fe-avs" hidden></section>' : '') +
@@ -7060,7 +7088,7 @@ function fxCheck(e){
       else if(!cuiOk(cui)) (strict ? errs : warns).push('CUI-ul nu pare corect (cifra de control nu se potrivește). Verifică-l.');
     }
     if(ro && cl.pf && cui && !/^\d{13}$/.test(cui)) errs.push('CNP-ul are 13 cifre. Dacă nu îl ai, lasă căsuța goală.');
-    if(!av && d.reg === 'IC' && !vatLike(cui)) errs.push('Pentru livrare în UE clientul trebuie să aibă cod de TVA (ex. DE123456789).');
+    if(!av && d.reg === 'IC' && !vatLike(cui) && !vatLike(tvaiN(cl.tvai))) errs.push('Pentru livrare în UE completați la client rubrica „VAT” (ex. DE123456789).');
     const sc = cl.suc;
     if(sc){
       if(!sc.den) errs.push('Sucursală / punct de lucru: scrieți denumirea.');
@@ -7103,6 +7131,7 @@ function fxCheck(e){
     if(d.scad < d.data) errs.push('Scadența nu poate fi înaintea datei documentului.');
     else if(!cl.pf && daysBetween(d.data, d.scad) > 60) warns.push('Termenul de plată depășește 60 de zile, limita obișnuită între firme (Legea 72/2013).');
   }
+  if(!av && e.plata.de !== 'spv' && termAlt(e.plata) && !/^\d+$/.test(String(e.plata.zile == null ? '' : e.plata.zile).trim())) errs.push('Termenul de plată: scrieți numărul de zile (un număr întreg).');
   if(!av && e.plata.de === 'spv' && e.reg === 'S' && e.plata.zile !== '0'){
     const z = numIn(e.plata.zile);
     if(isNaN(z) || z < 1 || z !== Math.round(z)) errs.push('Scrieți numărul de zile ale termenului de plată (de la încărcarea în SPV).');
@@ -8727,9 +8756,9 @@ function bindFact(){
     else if(act === 'av-back') fxAvBack(id);
     else if(act === 'av-gone') fxAvGone(id);
     else if(act === 'term'){
-      const ed = FX.ed; ed.plata.zile = a.dataset.z;
-      if(ed.tip !== 'OF') ed.scad = addDays(ed.data, +a.dataset.z);
-      edPl(); edChange();
+      const ed = FX.ed;
+      if(a.dataset.z === 'alt'){ ed.plata.alt = true; edPl(); edChange(); const f = document.querySelector('#fe-pl [data-zc]') || document.querySelector('#fe-pl [data-o="plata.zile"]'); if(f){ f.focus(); f.select(); } }
+      else { ed.plata.alt = false; ed.plata.zile = a.dataset.z; if(ed.tip !== 'OF') ed.scad = addDays(ed.data, +a.dataset.z); edPl(); edChange(); }
     }
     else if(act === 'edit') fxEditOpen('edit', id);
     else if(act === 'bon'){ if(d && d.bk && d.bon) bonOpen(d.bon.id, id); else fxBonFromDoc(id); }
@@ -8795,7 +8824,7 @@ function bindFact(){
       if(k === 'tara'){ if(t.value !== 'RO' || !RO_JUD[ed.client.jud]) ed.client.jud = ''; if(ed.client.suc && t.value !== 'RO') ed.client.suc.jud = ''; autoMR(ed); edCli(); relines(); edPl(); bnrFill(false); }
       else if(k === 'jud'){ if(t.value === 'B' || /^Sector/.test(ed.client.loc || '')) ed.client.loc = ''; edCli(); }
       else if(k === 'pf') edCli();
-      else if(k === 'cui'){ const was = ed.mon + ed.reg; autoMR(ed); if(ed.mon + ed.reg !== was && ed.tip !== 'AV'){ relines(); edPl(); bnrFill(false); } }
+      else if(k === 'cui' || k === 'tvai'){ const was = ed.mon + ed.reg; autoMR(ed); if(ed.mon + ed.reg !== was && ed.tip !== 'AV'){ relines(); edPl(); bnrFill(false); } }
       edChange(); return;
     }
     if(t.dataset.sc){   // the branch / working point
@@ -8817,6 +8846,8 @@ function bindFact(){
     }
     if(t.dataset.o){   // nested fields: plata.mod, exp.del, ref.cmd …
       const [o, k] = t.dataset.o.split('.'); ed[o][k] = t.value;
+      if(o === 'plata' && k === 'zile' && !ed.plata.de && ed.tip !== 'OF' && ed.tip !== 'AV' && /^\d+$/.test(t.value.trim())){   // the due date follows the days
+        ed.scad = addDays(ed.data, +t.value.trim()); const sc = document.querySelector('#fe-pl [data-e="scad"]'); if(sc) sc.value = ed.scad; }
       if(o === 'exp' && k === 'del' && !ed.exp.ci){   // a delegate used before: their ID card comes with the name
         const hit = fxAll().find(d => d.exp && d.exp.ci && String(d.exp.del || '').trim().toUpperCase() === t.value.trim().toUpperCase());
         if(hit){ ed.exp.ci = hit.exp.ci; const ci = document.querySelector('#fe-ex [data-o="exp.ci"]'); if(ci) ci.value = hit.exp.ci; }

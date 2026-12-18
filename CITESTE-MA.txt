@@ -1,8 +1,8 @@
 INVENTAR RULMENȚI - stoc comun pentru echipă (Firebase)
-Versiunea 32.0
+Versiunea 33.0
 
 VERSIUNEA APLICAȚIEI
-- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 32.0”.
+- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 33.0”.
 - Fiecare actualizare primește numărul următor: 2.0, 3.0, 4.0 ...
 - Apasă butonul ca să verifici dacă pe site a apărut o versiune nouă. Dacă da, aplicația
   o instalează și repornește singură. Dacă nu, scrie „Ai ultima versiune.”
@@ -58,15 +58,16 @@ DREPTURI PE CONT (de la versiunea 11.0)
 - Cine nu are „Import” nu vede Importă; cine nu are „Inventariere” nu vede meniul Inventariere.
   Restul (căutare, stoc, Adaugă, modificări, Istoric, export) rămâne pentru toți.
 - Serverul refuză și el importul și inventarierea fără drept, chiar dacă cineva ar umbla la aplicație.
-- De la versiunea 14.0 există și dreptul „Facturare” (meniul Ofertare / Facturare).
+- De la versiunea 14.0 există și dreptul „Facturare” (meniul Documente; până la
+  versiunea 33.0 se numea „Ofertare / Facturare”).
 - De la versiunea 17.0 există și dreptul „Bonuri”: cine îl are (de exemplu colegul din depozit) vede în
-  Ofertare / Facturare doar bonurile de comandă; le face, le bifează și le finalizează, dar nu face și nu schimbă
+  Documente doar bonurile de comandă; le face, le bifează și le finalizează, dar nu face și nu schimbă
   oferte, proforme, facturi sau avize. Cine are „Facturare” lucrează și cu bonurile, fără alt drept.
 - Regulile Firebase sunt în fișierul trimis separat (REGULI-FIREBASE-v19.txt). Nu-l urcați pe GitHub.
 
 MENIURI (de la versiunea 14.0)
 - Ordinea, la fel pe telefon și pe PC: Caută în stoc · Adaugă în stoc · Inventariere · Vezi stocul ·
-  Ofertare / Facturare · Istoric. Pe telefon, Exportă Excel e ultimul.
+  Documente · Istoric. Pe telefon, Exportă Excel e ultimul.
 - Versiunea PC se deschide pe „Caută în stoc”. În căsuțele de căutare de pe PC (Caută în stoc,
   Vezi stocul, Istoric), „✕” de la capăt șterge ce ai scris.
 
@@ -147,6 +148,10 @@ PLATA, EXPEDIȚIA, DATA FACTURII (de la versiunea 15.0)
   primește rămân pe aviz.
 - Date privind expediția (opțional pe factură, mereu pe aviz): delegat, carte de identitate (opțional), număr auto,
   data și ora, cod UIT. Delegații și mașinile folosite apar ca propuneri data viitoare. Nu se cere CNP.
+  De la versiunea 33.0 și „Observații (ex. AWB)”, de exemplu „AWB 1234567890 (Fan Courier)”; pe proformă secțiunea
+  are doar această rubrică. Pe PDF apare numai dacă o completați.
+- Termen de plată: La vedere, 15, 30, 45, 60 de zile sau (de la versiunea 33.0) „Alt termen”, cu „Numărul de zile”:
+  scadența = data documentului + zilele scrise și se recalculează dacă schimbați data.
 - Referințe (opțional): data livrării, numărul avizului, comanda și contractul clientului; trec și în e-Factura.
 - Notă internă: se vede doar în aplicație, nu pe documente.
 - Factura poate avea o dată din viitor, cel mult 30 de zile. Până la acea dată nu se mai poate emite o factură cu
@@ -230,7 +235,14 @@ ANULAREA UNEI FACTURI (de la versiunea 19.0)
 
 CUI ȘI ATRIBUT FISCAL (de la versiunea 20.0)
 - Pe documente, la furnizor și la client: „CUI: 14399840 · Atribut fiscal: RO” (plătitor de TVA) sau doar
-  „CUI: 14399840” (neplătitor). Persoanele fizice au „CNP: …”, clienții din UE „Cod TVA: DE…”.
+  „CUI: 14399840” (neplătitor). Persoanele fizice au „CNP: …”.
+- Clienții din străinătate (de la versiunea 33.0): rubrica se numește „ID No.”, fără atribut fiscal; pe document
+  „ID No.: …” și „Company Reg. No.: …” (în loc de „Reg. Com.”).
+- Codul de TVA intracomunitar al clientului (de la versiunea 33.0, opțional): rubrica „Cod de înregistrare în scopuri
+  de TVA” (clienți din România) sau „VAT” (din străinătate), în fereastra documentului; se păstrează în lista de
+  clienți. Pe ofertă, proformă, factură și aviz apare sub CUI / ID No.: „Cod de înregistrare în scopuri de TVA:
+  RO12345678”, respectiv „VAT: DE123456789”. În fișierul e-Factura devine codul de TVA al cumpărătorului.
+  Pentru un client din UE, „Livrare în UE” (TVA 0%) se alege singură și când codul este scris la „VAT”.
 - În datele clientului și în „Date firmă”, căsuța „CUI și atribut fiscal” are două părți: numărul și „RO” sau
   „fără”. Dacă lipiți „RO14399840”, aplicația îl desparte singură. Clienții salvați înainte apar despărțiți.
 - În fișierul e-Factura codul rămâne întreg, cu RO, cum cere ANAF.
@@ -406,7 +418,7 @@ AVIZE DE ÎNSOȚIRE A MĂRFII (de la versiunea 15.0)
 VERSIUNEA PC / TABLETĂ
 - Pe ecrane late (calculator, tabletă ținută orizontal) aplicația se deschide singură în
   versiunea PC: meniu sus (Caută în stoc, Adaugă în stoc, Inventariere, Vezi stocul,
-  Ofertare / Facturare, Istoric), tabel cu tot stocul,
+  Documente, Istoric), tabel cu tot stocul,
   ordonat prin clic pe capul de coloană, iar la clic pe un rând se deschide un panou în dreapta.
 - Inventarierea se face pe un singur rând: scrii Seria, Brand, Bucăți, Localizare, Observații,
   treci cu Tab și salvezi cu Enter. Localizarea rămâne pentru rulmentul următor.
@@ -431,6 +443,7 @@ VERSIUNEA PC / TABLETĂ
 ACTUALIZAREA PE GITHUB
 În depozit: „Add file” → „Upload files” → selectezi toate cele 8 fișiere din această arhivă
 (le înlocuiesc pe cele vechi) → „Commit changes”. Așteaptă 1–2 minute.
+La versiunea 33.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 32.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 31.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 30.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
