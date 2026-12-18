@@ -3731,7 +3731,7 @@ async function acOut(){
 
 /* ---------- app version: shown in the account window; a tap checks the site for a newer one and restarts into it ---------- */
 // keep the same number in sw.js (const VERSION); every update goes up by one: 1.0, 2.0, 3.0 ...
-const APP_VER = '33.0', LS_VER = 'app_ver_from';
+const APP_VER = '34.0', LS_VER = 'app_ver_from';
 let verBusy = false;
 const verNum = v => parseFloat(v) || 0;
 function verMsg(msg){ const e = $('#ac-vmsg'); e.hidden = !msg; e.textContent = msg || ''; }
@@ -4958,7 +4958,7 @@ function xmlAddress(a, tag){
 }
 // the client's registration code for VAT (intra-community), as written: "RO12345678", "DE123456789"
 const tvaiN = v => String(v || '').toUpperCase().replace(/\s/g, '');
-const tvaiLine = p => !p || p.pf || !tvaiN(p.tvai) ? '' : ((p.tara || 'RO') === 'RO' ? 'Cod de înregistrare în scopuri de TVA: ' : 'VAT: ') + tvaiN(p.tvai);
+const tvaiLine = (p, lg) => !p || p.pf || !tvaiN(p.tvai) ? '' : ((p.tara || 'RO') === 'RO' ? ({en:'VAT: ', bi:'Cod de înregistrare în scopuri de TVA / VAT: '}[lg] || 'Cod de înregistrare în scopuri de TVA: ') : 'VAT: ') + tvaiN(p.tvai);
 const rcLab = p => (p.tara || 'RO') === 'RO' ? 'Reg. Com.: ' : 'Company Reg. No.: ';
 function xmlParty(p, seller){
   const t = taxIds(p.cui);
@@ -5079,15 +5079,16 @@ const roDate = s => s ? s.slice(8, 10) + '.' + s.slice(5, 7) + '.' + s.slice(0, 
 function imgSize(src){
   return new Promise(res => { const i = new Image(); i.onload = () => res({w:i.naturalWidth, h:i.naturalHeight}); i.onerror = () => res(null); i.src = src; });
 }
-function partyLines(p, seller){
-  const t = taxIds(p.cui), out = [];
+function partyLines(p, seller, lg){
+  lg = seller ? 'ro' : lg || 'ro';
+  const out = [];
   out.push(p.den || '');
   if(p.cui) out.push(cuiLine(p));
-  if(!seller && tvaiLine(p)) out.push(tvaiLine(p));
+  if(!seller && tvaiLine(p)) out.push(tvaiLine(p, lg));
   if(p.rc) out.push((seller ? 'Reg. Com.: ' : rcLab(p)) + p.rc);
   if(seller && p.capital) out.push('Capital social: ' + p.capital);
   const ro = (p.tara || 'RO') === 'RO';
-  const place = [p.adr, [p.cp, p.loc].filter(Boolean).join(' '), ro ? (p.jud === 'B' ? 'București' : p.jud ? 'jud. ' + (RO_JUD[p.jud] || p.jud) : '') : p.jud, ro ? 'România' : (COUNTRIES[p.tara] || p.tara)]
+  const place = [p.adr, [p.cp, p.loc].filter(Boolean).join(' '), ro ? (p.jud === 'B' ? 'București' : p.jud ? 'jud. ' + (RO_JUD[p.jud] || p.jud) : '') : p.jud, ctryName(p.tara || 'RO', lg)]
     .filter(x => x && String(x).trim()).join(', ');
   if(place) out.push(place);
   if(p.tel || p.email) out.push([p.tel, p.email].filter(Boolean).join(' · '));
@@ -5108,38 +5109,55 @@ function pdfMark(pdf, text, col, W, H, size){
 }
 async function docPDF(d, firma, o){
   o = o || {};
+  // up to 5 lines a document stays on one page: if it does not fit, it is drawn again a little tighter, then with the
+  // letterhead at 90% and at 80% of its height
+  let r = await docPDFd(d, firma, o, 0);
+  if(r.pages > 1 && (d.linii || []).length <= 5){
+    for(const lv of [1, 2, 3]){ const t = await docPDFd(d, firma, o, lv); if(t.pages === 1){ r = t; break; } }
+  }
+  return r.blob;
+}
+async function docPDFd(d, firma, o, lv){
+  const lg = pdfLang(d, o), BI = lg === 'bi', C = lv > 0;   // C: tighter
+  const L = (ro, en) => lg === 'ro' || ro === en ? ro : lg === 'en' ? en : ro + ' / ' + en;   // a label
+  const L3 = (ro, en, bi) => lg === 'ro' ? ro : lg === 'en' ? en : bi;
+  const S = (ro, en) => !en || lg === 'ro' ? [ro] : lg === 'en' ? [en] : [ro, en];   // a sentence; bilingual: the English one under it
   const {jsPDF} = window.jspdf;
   const pdf = new jsPDF({unit:'mm', format:'a4', compress:true});
   pdf.addFileToVFS('n.ttf', PDF_FONTS.n); pdf.addFont('n.ttf', 'Bw', 'normal');
   pdf.addFileToVFS('b.ttf', PDF_FONTS.b); pdf.addFont('b.ttf', 'Bw', 'bold');
-  const c = docCalc(d), cur = d.mon || 'RON', W = 210, H = 297, M = 12, CW = W - 2 * M;
+  const c = docCalc(d), cur = d.mon || 'RON', W = 210, H = 297, M = 12, CW = W - 2 * M, BOT = H - (C ? 11 : 14);
   const av = d.tip === 'AV', priced = !(av && !d.cp), T = av && d.motiv === 'T';
   const INK = [20, 26, 33], MUT = [96, 104, 112], LINE = [205, 198, 182], GOLD = [184, 150, 78], FILL = [245, 241, 232];
   const font = (b, sz, col) => { pdf.setFont('Bw', b ? 'bold' : 'normal'); pdf.setFontSize(sz); pdf.setTextColor(...(col || INK)); };
   let y = M;
   if(firma.antet){
     const sz = await imgSize(firma.antet);
-    if(sz){ const h = Math.min(CW * sz.h / sz.w, 92), w = h * sz.w / sz.h; pdf.addImage(firma.antet, firma.antet.startsWith('data:image/png') ? 'PNG' : 'JPEG', M + (CW - w) / 2, y, w, h); y += h + 5; }
+    if(sz){
+      const k = lv >= 3 ? 0.8 : lv === 2 ? 0.9 : 1, h = Math.min(CW * sz.h / sz.w, 92) * k, w = h * sz.w / sz.h;
+      pdf.addImage(firma.antet, firma.antet.startsWith('data:image/png') ? 'PNG' : 'JPEG', M + (CW - w) / 2, y, w, h); y += h + (C ? 3 : 5);
+    }
   }
   // title and number
-  const title = d.cc ? 'BON DE COMANDĂ' : PDF_TITLE[d.tip] + (d.sto ? ' DE STORNARE' : '');
-  font(true, av ? 15 : 18); pdf.text(title, M, y + 6);
+  const tRo = d.cc ? 'BON DE COMANDĂ' : PDF_TITLE[d.tip] + (d.sto ? ' DE STORNARE' : ''), tEn = d.sto ? 'REVERSAL INVOICE' : PDF_TITLE_EN[d.tip] || tRo;
+  font(true, av ? 15 : 18); pdf.text(lg === 'en' ? tEn : tRo, M, y + 6);
+  if(BI){ font(true, 11, MUT); pdf.text(tEn, M, y + 11.5); }
   const right = [];
   if(d.cc) right.push(['Nr. ' + d.serie + ' ' + d.nr, true]);
-  else if(d.tip !== 'OF') right.push(['Seria ' + d.serie + ' nr. ' + d.nr, true]);
-  right.push([(d.tip === 'FC' ? 'Data emiterii: ' : 'Data: ') + roDate(d.data), false]);
-  if(d.tip === 'OF' && d.valab) right.push(['Valabilă până la: ' + roDate(d.valab), false]);
-  if(d.tip !== 'OF' && !av && d.scad) right.push(['Data scadenței: ' + roDate(d.scad), false]);
-  if(d.tip === 'FC' && d.stare === 'anulata') right.push(['Anulată' + (d.anul && d.anul.t ? ' la ' + hDate(d.anul.t) : ''), true]);
+  else if(d.tip !== 'OF') right.push([L3('Seria ' + d.serie + ' nr. ' + d.nr, 'Series ' + d.serie + ' No. ' + d.nr, 'Seria / Series ' + d.serie + ' · Nr. / No. ' + d.nr), true]);
+  right.push([(d.tip === 'FC' ? L('Data emiterii', 'Issue date') : L('Data', 'Date')) + ': ' + roDate(d.data), false]);
+  if(d.tip === 'OF' && d.valab) right.push([L('Valabilă până la', 'Valid until') + ': ' + roDate(d.valab), false]);
+  if(d.tip !== 'OF' && !av && d.scad) right.push([L('Data scadenței', 'Due date') + ': ' + roDate(d.scad), false]);
+  if(d.tip === 'FC' && d.stare === 'anulata') right.push([L('Anulată', 'Cancelled') + (d.anul && d.anul.t ? ' ' + L('la', 'on') + ' ' + hDate(d.anul.t) : ''), true]);
   right.forEach(([t, b], i) => { font(b, b ? 11 : 9.5); pdf.text(t, W - M, y + 2 + i * 5, {align:'right'}); });
-  y += Math.max(10, right.length * 5 + 2);
-  pdf.setDrawColor(...GOLD); pdf.setLineWidth(0.6); pdf.line(M, y, W - M, y); y += 5;
+  y += Math.max(BI ? 14 : 10, right.length * 5 + 2);
+  pdf.setDrawColor(...GOLD); pdf.setLineWidth(0.6); pdf.line(M, y, W - M, y); y += C ? 4 : 5;
   // parties
   const colW = (CW - 8) / 2;
   const block = (label, lines, x, suc) => {
     font(true, 8, MUT); pdf.text(label.toUpperCase(), x, y);
     let yy = y + 5;
-    lines.forEach((t, i) => { font(i === 0, i === 0 ? 10.5 : 9); const parts = pdf.splitTextToSize(t, colW); pdf.text(parts, x, yy); yy += parts.length * (i === 0 ? 4.8 : 4.2); });
+    lines.forEach((t, i) => { font(i === 0, i === 0 ? 10.5 : 9); const parts = pdf.splitTextToSize(t, colW); pdf.text(parts, x, yy); yy += parts.length * (i === 0 ? (C ? 4.5 : 4.8) : (C ? 3.9 : 4.2)); });
     if(suc){   // the branch of the client: a thin line, the title, then the name and the address
       const sy = yy - 1.6;
       pdf.setDrawColor(...LINE); pdf.setLineWidth(0.3); pdf.line(x, sy, x + colW, sy);
@@ -5149,18 +5167,20 @@ async function docPDF(d, firma, o){
     }
     return yy;
   };
-  const seller = partyLines(firma, true);
-  let L = ['Furnizor', seller], R = ['Cumpărător', partyLines(d.client || {}, false)];
-  if(av && d.motiv !== 'V') L = ['Expeditor', seller];
-  if(av && d.motiv === 'P') R = ['Destinatar', partyLines(d.client || {}, false)];
-  if(av && d.motiv === 'R') R = ['Destinatar (furnizor)', partyLines(d.client || {}, false)];
+  const seller = partyLines(firma, true), cli = partyLines(d.client || {}, false, lg);
+  let Lb = [L('Furnizor', 'Seller'), seller], Rb = [L('Cumpărător', 'Buyer'), cli];
+  if(av && d.motiv !== 'V') Lb = [L('Expeditor', 'Consignor'), seller];
+  if(av && d.motiv === 'P') Rb = [L('Destinatar', 'Consignee'), cli];
+  if(av && d.motiv === 'R') Rb = [L('Destinatar (furnizor)', 'Consignee (supplier)'), cli];
   if(T){
     const from = [...new Set((d.linii || []).flatMap(l => lineSur(l).map(x => x.loc)).filter(Boolean))];
-    L = ['Expeditor', seller.concat(from.length ? ['Din: ' + from.join(', ')] : [])];
-    R = ['Destinatar', [firma.den || '', 'Spre: ' + (d.tloc || '')]];
+    Lb = ['Expeditor', seller.concat(from.length ? ['Din: ' + from.join(', ')] : [])];
+    Rb = ['Destinatar', [firma.den || '', 'Spre: ' + (d.tloc || '')]];
   }
-  const yA = block(L[0], L[1], M), yB = block(R[0], R[1], M + colW + 8, T ? null : sucShow(d.client));
-  y = Math.max(yA, yB) + 2;
+  const sv = T ? null : sucShow(d.client);
+  const suc = sv ? {lab:L(sv.lab, {S:'VIA BRANCH', P:'VIA WORKING POINT'}[(d.client.suc || {}).tip === 'P' ? 'P' : 'S']), t:sv.t} : null;
+  const yA = block(Lb[0], Lb[1], M), yB = block(Rb[0], Rb[1], M + colW + 8, suc);
+  y = Math.max(yA, yB) + (C ? 1 : 2);
   const ad = av && d.adr ? {rid:String(d.adr.rid || '').trim(), liv:String(d.adr.liv || '').trim()} : null;
   if(ad && (ad.rid || ad.liv)){
     pdf.setDrawColor(...LINE); pdf.setLineWidth(0.3); pdf.line(M, y, W - M, y); y += 5;
@@ -5170,46 +5190,63 @@ async function docPDF(d, firma, o){
       font(false, 9.5); const parts = pdf.splitTextToSize(t, colW); pdf.text(parts, x, y + 4.8);
       return y + 4.8 + parts.length * 4.3;
     };
-    const ya = ab('ADRESA DE RIDICARE', ad.rid, M), yb = ab('ADRESA DE LIVRARE', ad.liv, M + colW + 8);
+    const ya = ab(L('ADRESA DE RIDICARE', 'PICK-UP ADDRESS'), ad.rid, M), yb = ab(L('ADRESA DE LIVRARE', 'DELIVERY ADDRESS'), ad.liv, M + colW + 8);
     y = Math.max(ya, yb) + 1;
   }
   // reason (aviz) and references
   const info = [];
-  if(av && MOTIV[d.motiv]) info.push('Motivul: ' + MOTIV[d.motiv].pdf + (MOTIV[d.motiv].ment ? ' · ' + MOTIV[d.motiv].ment : ''));
-  const refs = refLines(d).map(([k, v]) => k + ': ' + v);
-  if(refs.length) info.push(refs.join(' · '));
-  info.forEach(t => { const parts = pdf.splitTextToSize(t, CW); font(av && t.startsWith('Motivul'), 9); pdf.text(parts, M, y + 3); y += parts.length * 4.3; });
-  y += info.length ? 3 : 2;
+  if(av && MOTIV[d.motiv]){
+    const mr = MOTIV[d.motiv], me_ = MOTIV_EN[d.motiv] || {};
+    info.push([L('Motivul', 'Reason') + ': ' + L(mr.pdf, me_.pdf || mr.pdf) + (mr.ment ? ' · ' + L(mr.ment, me_.ment || mr.ment) : ''), true]);
+  }
+  const refs = refLinesL(d, L).map(([k, v]) => k + ': ' + v);
+  if(refs.length) info.push([refs.join(' · '), false]);
+  info.forEach(([t, b]) => { font(b, 9); const parts = pdf.splitTextToSize(t, CW); pdf.text(parts, M, y + 3); y += parts.length * 4.3; });
+  y += info.length ? (C ? 2 : 3) : (C ? 1 : 2);
   // lines
+  const hd = (ro, en) => lg === 'ro' ? ro : lg === 'en' ? en : ro + '\n' + en;
+  const vatH = d.reg === 'S' ? hd('TVA ' + c.cota + '%', 'VAT ' + c.cota + '%') : hd('TVA', 'VAT');
+  const pu = hd('Preț unitar\n(fără TVA)', 'Unit price\n(excl. VAT)'), va = hd('Valoare\n(fără TVA)', 'Amount\n(excl. VAT)');
+  const wu = BI ? 18 : 13, wd = BI ? -5 : 0;   // bilingual: the unit column a little wider ("buc/pcs")
   let cols;
-  if(!av) cols = [{t:'Nr.', w:9, a:'left'}, {t:'Denumire produs / serviciu', w:71, a:'left'}, {t:'U.M.', w:13, a:'left'}, {t:'Cant.', w:15, a:'right'},
-    {t:'Preț unitar\n(fără TVA)', w:26, a:'right'}, {t:'Valoare\n(fără TVA)', w:28, a:'right'}, {t:d.reg === 'S' ? 'TVA ' + c.cota + '%' : 'TVA', w:24, a:'right'}];
-  else if(priced) cols = [{t:'Nr.', w:9, a:'left'}, {t:'Denumirea produsului', w:95, a:'left'}, {t:'U.M.', w:13, a:'left'}, {t:'Cant.', w:15, a:'right'},
-    {t:'Preț unitar\n(fără TVA)', w:26, a:'right'}, {t:'Valoare\n(fără TVA)', w:28, a:'right'}];
-  else cols = [{t:'Nr.', w:9, a:'left'}, {t:'Denumirea produsului', w:T ? 104 : 139, a:'left'}, {t:'U.M.', w:18, a:'left'}, {t:'Cantitate', w:20, a:'right'}]
-    .concat(T ? [{t:'Din raftul', w:35, a:'left'}] : []);
+  if(!av) cols = [{t:hd('Nr.', 'No.'), w:9, a:'left'}, {t:hd('Denumire produs / serviciu', 'Product / service'), w:71 + wd, a:'left'}, {t:hd('U.M.', 'Unit'), w:wu, a:'left'},
+    {t:hd('Cant.', 'Qty'), w:15, a:'right'}, {t:pu, w:26, a:'right'}, {t:va, w:28, a:'right'}, {t:vatH, w:24, a:'right'}];
+  else if(priced) cols = [{t:hd('Nr.', 'No.'), w:9, a:'left'}, {t:hd('Denumirea produsului', 'Product'), w:95 + wd, a:'left'}, {t:hd('U.M.', 'Unit'), w:wu, a:'left'},
+    {t:hd('Cant.', 'Qty'), w:15, a:'right'}, {t:pu, w:26, a:'right'}, {t:va, w:28, a:'right'}];
+  else cols = [{t:hd('Nr.', 'No.'), w:9, a:'left'}, {t:hd('Denumirea produsului', 'Product'), w:T ? 104 : 139, a:'left'}, {t:hd('U.M.', 'Unit'), w:18, a:'left'},
+    {t:hd('Cantitate', 'Quantity'), w:20, a:'right'}].concat(T ? [{t:'Din raftul', w:35, a:'left'}] : []);
+  const hfs = BI ? (C ? 7 : 7.5) : 8, hlh = hfs * 0.3528 * 1.15, hn = Math.max(...cols.map(col => col.t.split('\n').length));
+  const hb = BI ? hn * hlh + 3 : 10;
   const head = () => {
-    pdf.setFillColor(...FILL); pdf.rect(M, y, CW, 10, 'F');
-    let x = M; font(true, 8, MUT);
-    cols.forEach(col => { const lines = col.t.split('\n'); pdf.text(lines, col.a === 'right' ? x + col.w - 1.5 : x + 1.5, y + (lines.length > 1 ? 4 : 6), {align:col.a}); x += col.w; });
-    y += 12;
+    pdf.setFillColor(...FILL); pdf.rect(M, y, CW, hb, 'F');
+    let x = M; font(true, hfs, MUT);
+    cols.forEach(col => {
+      const lines = col.t.split('\n'), ty = y + (hb - lines.length * hlh) / 2 + hlh * 0.78;
+      pdf.text(lines, col.a === 'right' ? x + col.w - 1.5 : x + 1.5, ty, {align:col.a}); x += col.w;
+    });
+    y += hb + (C ? 1 : 2);
   };
-  const room = need => { if(y + need > H - M - 10){ pdf.addPage(); y = M + 4; head(); } };
+  let inTab = true;   // a new page repeats the head of the table only while there are lines to come
+  const room = need => { if(y + need > BOT){ pdf.addPage(); y = M + 4; if(inTab) head(); } };
   head();
   const lineVat = v => d.reg === 'S' ? m2(r2(v * c.cota / 100)) : '0,00';
+  const umL = k => { const ro = (UM[k] || UM.buc)[0], en = UM_EN[k] || ro; return lg === 'ro' ? ro : lg === 'en' ? en : ro === en ? ro : ro + '/' + en; };
+  const ufs = BI ? 8 : 9.5;
   let crLast = '';
   c.lines.forEach((l, i) => {
     font(false, 9.5);   // measure in the font the line is written in
     const den = pdf.splitTextToSize(l.den || '', cols[1].w - 3);
     font(false, 8.5);
     const det = l.det ? pdf.splitTextToSize(l.det, cols[1].w - 3) : [];   // the line's details, for the client
-    const sub = priced && l.disc ? [`preț listă ${m2(l.pret)} · discount ${qf(l.disc)}%`] : [];
+    const sub = priced && l.disc ? [`${L('preț listă', 'list price')} ${m2(l.pret)} · discount ${qf(l.disc)}%`] : [];
     const from = T ? pdf.splitTextToSize(surLocs(l), cols[cols.length - 1].w - 2) : [];
-    const h = Math.max(den.length * 4.3 + det.length * 3.9 + sub.length * 3.8, from.length * 4.3) + 2.5;
+    font(false, ufs); const um = pdf.splitTextToSize(umL(l.um), cols[2].w - 2);
+    const RL = C ? 4 : 4.3, h = Math.max(den.length * RL + det.length * 3.9 + sub.length * 3.8, from.length * RL, um.length * (BI ? 3.5 : RL)) + (C ? 2.2 : 2.5);
     const rq = d.tip === 'OF' && l.cr && l.cr !== crLast ? crGet(d, l.cr) : null; crLast = l.cr || '';
     if(rq){
-      const lab = 'SOLICITAT:'; font(true, 8.5); const lw = pdf.getTextWidth(lab) + 2.5;
-      font(false, 9.5); const t = pdf.splitTextToSize(crText(rq), CW - lw - 4), bh = t.length * 4.3 + 2.8;
+      const lab = L('SOLICITAT', 'REQUESTED') + ':'; font(true, 8.5); const lw = pdf.getTextWidth(lab) + 2.5;
+      const rt = [rq.s, rq.b, qf(+rq.q || 0) + ' ' + umL('buc'), rq.m].filter(Boolean).join(' · ');
+      font(false, 9.5); const t = pdf.splitTextToSize(rt, CW - lw - 4), bh = t.length * 4.3 + 2.8;
       room(bh + h + 1);
       pdf.setFillColor(238, 230, 211); pdf.rect(M, y - 0.6, CW, bh, 'F');
       font(true, 8.5); pdf.text(lab, M + 1.5, y + 3.6);
@@ -5218,7 +5255,6 @@ async function docPDF(d, firma, o){
     }
     room(h);
     let x = M;
-    const um = (UM[l.um] || UM.buc)[0];
     const cells = !av ? [String(i + 1), null, um, qf(l.cant), l.np ? '—' : m2(l.pn), l.np ? '—' : m2(l.val), l.np ? '—' : lineVat(l.val)]
       : priced ? [String(i + 1), null, um, qf(l.cant), m2(l.pn), m2(l.val)]
       : [String(i + 1), null, um, qf(l.cant)].concat(T ? [null] : []);
@@ -5226,10 +5262,11 @@ async function docPDF(d, firma, o){
       const col = cols[k];
       if(k === 1){
         font(false, 9.5); pdf.text(den, x + 1.5, y + 3.5);
-        let yy = y + 3.5 + den.length * 4.3;
+        let yy = y + 3.5 + den.length * RL;
         if(det.length){ font(false, 8.5, MUT); pdf.text(det, x + 1.5, yy - 0.4); yy += det.length * 3.9; }
         if(sub.length){ font(false, 7.5, MUT); pdf.text(sub, x + 1.5, yy); }
       }
+      else if(k === 2){ font(false, ufs); pdf.text(t, x + 1.5, y + 3.5); }
       else if(t === null){ font(false, 9); pdf.text(from, x + 1.5, y + 3.5); }
       else { font(false, 9.5); pdf.text(pdf.splitTextToSize(t, col.w - 2)[0] || '', col.a === 'right' ? x + col.w - 1.5 : x + 1.5, y + 3.5, {align:col.a}); }
       x += col.w;
@@ -5243,8 +5280,13 @@ async function docPDF(d, firma, o){
     pdf.text(d.reg === 'S' ? m2(-r2(c.ddisc * c.cota / 100)) : '0,00', W - M - 1.5, y + 3.5, {align:'right'});
     y += 6; pdf.line(M, y - 1, W - M, y - 1);
   }
+  inTab = false;
   // totals
   const lei = !av && c.totLei != null;
+  const vatL = d.reg === 'S' ? L('TVA ' + c.cota + '%', 'VAT ' + c.cota + '%') : L('TVA', 'VAT');
+  const tvaRonL = (u) => L3(`TVA în lei (curs BNR ${k4(d.curs)}${d.cursd ? ' din ' + roDate(d.cursd) : ''})`, `VAT in RON (NBR rate ${k4(d.curs)}${d.cursd ? ' of ' + roDate(d.cursd) : ''})`,
+    `TVA în lei / VAT in RON (BNR ${k4(d.curs)}${d.cursd ? ' · ' + roDate(d.cursd) : ''})`);
+  const LEI = lg === 'ro' ? 'LEI' : 'RON';
   if(lei){
     // in euro, paid in lei: the totals in euro, a gold line, the VAT in lei, then the total in lei in a box
     const bw = 95, bx = W - M - bw, lx = bx + 3, vx = W - M - 3;
@@ -5255,101 +5297,126 @@ async function docPDF(d, firma, o){
       pdf.text(l, lx, y + 4); pdf.setFontSize(sz); pdf.text(v, vx, y + 4, {align:'right'});
     };
     room(56); y += 3;
-    row('Total fără TVA', m2(c.base) + ' ' + cur, false, 10); y += 5.6;
-    row(d.reg === 'S' ? 'TVA ' + c.cota + '%' : 'TVA', m2(c.tva) + ' ' + cur, false, 10); y += 5.8;
+    row(L('Total fără TVA', 'Total excl. VAT'), m2(c.base) + ' ' + cur, false, 10); y += 5.6;
+    row(vatL, m2(c.tva) + ' ' + cur, false, 10); y += 5.8;
     row('Total', m2(c.total) + ' ' + cur, true, 11.5); y += 7;
     pdf.setDrawColor(...GOLD); pdf.setLineWidth(0.6); pdf.line(bx, y, W - M, y); y += 2.6;
-    if(c.tvaRon != null){ row(`TVA în lei (curs BNR ${k4(d.curs)}${d.cursd ? ' din ' + roDate(d.cursd) : ''})`, m2(c.tvaRon) + ' LEI', false, 10); y += 7.4; }
+    if(c.tvaRon != null){ row(tvaRonL(), m2(c.tvaRon) + ' ' + LEI, false, 10); y += 7.4; }
     else y += 1.5;
     pdf.setFillColor(...FILL); pdf.roundedRect(bx, y, bw, 11.5, 2, 2, 'F');
-    font(true, 14); pdf.text('TOTAL', lx + 1.5, y + 7.9); pdf.text(m2(c.totLei) + ' LEI', vx - 0.5, y + 7.9, {align:'right'});
-    y += 11.5 + 8;
+    font(true, 14); pdf.text('TOTAL', lx + 1.5, y + 7.9); pdf.text(m2(c.totLei) + ' ' + LEI, vx - 0.5, y + 7.9, {align:'right'});
+    y += 11.5 + (C ? 5 : 8);
   }
   let tot;
   if(lei) tot = [];
-  else if(av) tot = priced ? [['TOTAL (fără TVA)', m2(c.base) + ' ' + cur, true]] : [['CANTITATE TOTALĂ', qf(c.lines.reduce((a, l) => a + l.cant, 0)), true]];
+  else if(av) tot = priced ? [[L('TOTAL (fără TVA)', 'TOTAL (excl. VAT)'), m2(c.base) + ' ' + cur, true]] : [[L('CANTITATE TOTALĂ', 'TOTAL QUANTITY'), qf(c.lines.reduce((a, l) => a + l.cant, 0)), true]];
   else {
-    tot = [['Total fără TVA', m2(c.base) + ' ' + cur, false], [d.reg === 'S' ? 'TVA ' + c.cota + '%' : 'TVA', m2(c.tva) + ' ' + cur, false]];
-    if(c.tvaRon != null) tot.push([`TVA în lei (curs BNR ${k4(d.curs)}${d.cursd ? ' din ' + roDate(d.cursd) : ''})`, m2(c.tvaRon) + ' RON', false]);
-    tot.push([d.tip === 'OF' ? 'TOTAL' : 'TOTAL DE PLATĂ', m2(c.total) + ' ' + cur, true]);
+    tot = [[L('Total fără TVA', 'Total excl. VAT'), m2(c.base) + ' ' + cur, false], [vatL, m2(c.tva) + ' ' + cur, false]];
+    if(c.tvaRon != null) tot.push([tvaRonL(), m2(c.tvaRon) + ' RON', false]);
+    tot.push([d.tip === 'OF' ? 'TOTAL' : L('TOTAL DE PLATĂ', 'AMOUNT DUE'), m2(c.total) + ' ' + cur, true]);
   }
-  if(tot.length){ room(tot.length * 6 + 6); y += 3; }
+  if(tot.length){ room(tot.length * 6 + 6); y += C ? 2 : 3; }
   tot.forEach(([l, v, b]) => {
     if(b){ y += 1.5; pdf.setDrawColor(...GOLD); pdf.setLineWidth(0.6); pdf.line(W - M - 95, y, W - M, y); y += 1.5; }
-    font(b, b ? 12 : 10); pdf.text(l, W - M - 52, y + 4, {align:'right'}); pdf.text(v, W - M, y + 4, {align:'right'}); y += b ? 7 : 5.5;
+    font(b, b ? 12 : 10); pdf.text(l, W - M - 52, y + 4, {align:'right'}); pdf.text(v, W - M, y + 4, {align:'right'}); y += b ? 7 : (C ? 5 : 5.5);
   });
-  if(tot.length) y += 4;
+  if(tot.length) y += C ? 2.5 : 4;
   // paid in lei: right under the totals, so the client sees what to pay
-  const plt = lei ? pleiText(d, c, true) : cvText(d);
-  if(plt){ font(true, 10); const parts = pdf.splitTextToSize(plt, CW); room(parts.length * 4.8 + 3); pdf.text(parts, M, y + 1); y += parts.length * 4.8 + 3; }
-  // mentions
+  const plt = lei ? S(pleiText(d, c, true), pleiTextEn(d, c, true)) : cvText(d) ? S(cvText(d), cvTextEn(d)) : [];
+  plt.forEach((t, i) => { font(true, i ? 9 : 10, i ? MUT : INK); const parts = pdf.splitTextToSize(t, CW); room(parts.length * 4.8 + 3); pdf.text(parts, M, y + 1); y += parts.length * (i ? 4.2 : 4.8) + (i || plt.length === 1 ? 3 : 0.4); });
+  // mentions: [Romanian, English] (no English: printed as written)
   const ment = [];
-  if(d.sto) ment.push(`Stornare a facturii ${d.sto.serie} ${d.sto.nr} din ${d.sto.dataRo}.`);
-  if(!av && REG[d.reg] && REG[d.reg].text) ment.push(REG[d.reg].text);
-  if(d.tip === 'PF') ment.push('Factura proformă nu este document fiscal.');
-  if(d.cc && (d.linii || []).some(l => l.np)) ment.push('Produsele fără preț („—”) nu sunt incluse în total; prețul lor se stabilește la facturare.');
+  if(d.sto) ment.push([`Stornare a facturii ${d.sto.serie} ${d.sto.nr} din ${d.sto.dataRo}.`, `Reversal of invoice ${d.sto.serie} ${d.sto.nr} dated ${d.sto.dataRo}.`]);
+  if(!av && REG[d.reg] && REG[d.reg].text) ment.push([REG[d.reg].text, REG_EN[d.reg]]);
+  if(d.tip === 'PF') ment.push(['Factura proformă nu este document fiscal.', 'This proforma invoice is not a tax document.']);
+  if(d.cc && (d.linii || []).some(l => l.np)) ment.push(['Produsele fără preț („—”) nu sunt incluse în total; prețul lor se stabilește la facturare.']);
   const pt = plataText(d);
-  if(pt) ment.push('Modalitate de plată: ' + pt + '.');
-  if(d.termen) ment.push(d.termen);
-  if(d.ment) ment.push(d.ment);
+  if(pt) ment.push(['Modalitate de plată: ' + pt + '.', 'Payment terms: ' + plataTextEn(d) + '.']);
+  if(d.termen) ment.push([d.termen]);
+  if(d.ment) ment.push([d.ment]);
   const accts = conturi(firma, lei ? 'RON' : cur);
-  if(d.tip !== 'OF' && !av && accts.length && !firma.antet && (!d.plata || d.plata.mod === 'OP'))
-    ment.push((accts.length === 1 ? 'Plata în contul ' : 'Plata în unul din conturile: ') +
-      accts.map(a => a.iban + (a.banca || a.bic ? ' (' + [a.banca, a.bic ? 'SWIFT ' + a.bic : ''].filter(Boolean).join(', ') + ')' : '')).join('; ') + '.');
-  if((d.tip === 'FC' || d.tip === 'AV') && d.mfix) ment.push(d.mfix);
-  ment.forEach(t => { const parts = pdf.splitTextToSize(t, CW); room(parts.length * 4.3 + 1); font(false, 9); pdf.text(parts, M, y); y += parts.length * 4.3 + 1; });
-  // shipping and signatures: always on an aviz, on an invoice when filled in
-  const x = d.exp || {}, ic = String(d.intoc || '').trim();   // "Întocmit de", as written on the document
-  const obs = String(x.obs || '').trim();
-  if(obs && !(av || expAny0(d.exp))){   // only the observations (an AWB): a short block, nothing else
-    const parts = (font(false, 9), pdf.splitTextToSize('Observații: ' + obs, CW));
-    room(parts.length * 4.6 + 14); y += 3;
-    pdf.setDrawColor(...LINE); pdf.setLineWidth(0.3); pdf.line(M, y, W - M, y); y += 5;
-    font(true, 8, MUT); pdf.text('DATE PRIVIND EXPEDIȚIA', M, y); y += 5;
-    font(false, 9); pdf.text(parts, M, y); y += parts.length * 4.6 + 2;
+  if(d.tip !== 'OF' && !av && accts.length && !firma.antet && (!d.plata || d.plata.mod === 'OP')){
+    const list = accts.map(a => a.iban + (a.banca || a.bic ? ' (' + [a.banca, a.bic ? 'SWIFT ' + a.bic : ''].filter(Boolean).join(', ') + ')' : '')).join('; ') + '.';
+    ment.push([(accts.length === 1 ? 'Plata în contul ' : 'Plata în unul din conturile: ') + list, (accts.length === 1 ? 'Payment to account ' : 'Payment to one of the accounts: ') + list]);
   }
-  if(av || expAny0(d.exp)){
-    const blank = (v, n) => v || '.'.repeat(n || 28);
-    const rows = [
-      'Numele delegatului: ' + blank(x.del) + '     Act de identitate: ' + blank(x.ci, 22),
-      'Mijloc de transport: ' + blank(x.auto, 22) + (x.uit ? '     Cod UIT: ' + x.uit : ''),
-      ...(obs ? ['Observații: ' + obs] : []),
-      'Expedierea s-a efectuat în prezența noastră la data de ' + (x.data ? roDate(x.data) : blank('', 14)) + ', ora ' + blank(x.ora, 8) + '.',
-    ];
-    room(rows.length * 4.6 + 34); y += 3;
-    pdf.setDrawColor(...LINE); pdf.setLineWidth(0.3); pdf.line(M, y, W - M, y); y += 5;
-    font(true, 8, MUT); pdf.text('DATE PRIVIND EXPEDIȚIA', M, y); y += 5;
-    rows.forEach(t => { const parts = pdf.splitTextToSize(t, CW); font(false, 9); pdf.text(parts, M, y); y += parts.length * 4.6; });
-    y += 4;
-    // "Întocmit de" only when it was filled in, in a box next to the delegate and the receiver
-    const bw = (CW - 8) / 3, boxes = (ic ? [['Întocmit de', ic, true]] : []).concat([['Semnătura delegatului', ''], ['Primit (nume, semnătura, data)', '']]);
-    boxes.forEach(([lab, val, box], i) => {
-      const bx = M + i * (bw + 4);
-      if(box){ pdf.setDrawColor(...LINE); pdf.setLineWidth(0.3); pdf.rect(bx - 1.5, y - 4.5, bw + 1.5, 22); }
-      font(true, 8, MUT); pdf.text(lab.toUpperCase(), bx, y);
-      if(val){ font(false, 9.5); pdf.text(pdf.splitTextToSize(val, bw - 3).slice(0, 2), bx, y + 5); }
-      if(!box){ pdf.setDrawColor(...LINE); pdf.setLineWidth(0.3); pdf.line(bx, y + 16, bx + bw, y + 16); }
+  if((d.tip === 'FC' || d.tip === 'AV') && d.mfix){
+    const en = d.mfixEn != null ? d.mfixEn : d.tip === 'FC' ? firma.mentFCen : firma.mentAVen;   // documents issued before 34.0: today's text
+    if(lg !== 'en') ment.push([d.mfix, en || '']); else if(en) ment.push([en]);
+  }
+  const LH = C ? 4 : 4.3, EFS = C ? 8 : 8.5, ELH = C ? 3.5 : 3.9, GAP = C ? 0.6 : 1;
+  ment.forEach(([ro, en]) => {
+    const ts = S(ro, en);
+    ts.forEach((t, i) => {
+      font(false, i ? EFS : 9, i ? MUT : INK); const parts = pdf.splitTextToSize(t, CW), lh = i ? ELH : LH;
+      room(parts.length * lh + (ts.length > 1 && !i ? 4 : GAP)); pdf.text(parts, M, y); y += parts.length * lh + (ts.length > 1 && !i ? 0.2 : GAP);
     });
-    y += 20;
-  } else if(ic){
+  });
+  // shipping and signatures: only what was filled in
+  const x = d.exp || {}, ic = String(d.intoc || '').trim(), f = k => String(x[k] || '').trim(), del = f('del');
+  const pair = arr => arr.filter(([, v]) => v).map(([l, v]) => l + ': ' + v).join('     ');
+  const rows = [];   // each: the text, and in bilingual the English sentence under it
+  const rw1 = pair([[L3('Numele delegatului', 'Carrier / driver', 'Delegat / Carrier'), del], [L('Act de identitate', 'ID document'), f('ci')]]);
+  if(rw1) rows.push([rw1]);
+  const rw2 = pair([[L('Mijloc de transport', 'Means of transport'), f('auto')], [L('Cod UIT', 'UIT code'), f('uit')]]);
+  if(rw2) rows.push([rw2]);
+  if(f('obs')) rows.push([L('Observații', 'Remarks') + ': ' + f('obs')]);
+  if(f('data')){
+    const dr = roDate(f('data')), ora = f('ora');
+    const sr = S('Expedierea s-a efectuat în prezența noastră la data de ' + dr + (ora ? ', ora ' + ora : '') + '.', 'Dispatched in our presence on ' + dr + (ora ? ', at ' + ora : '') + '.');
+    font(false, 9); rows.push(sr.length > 1 && pdf.getTextWidth(sr.join(' / ')) <= CW ? [sr.join(' / ')] : sr);   // bilingual: one line when it fits
+  }
+  // the boxes: "Întocmit de" when written, the delegate's signature when there is a delegate, the receiver's on an aviz
+  // (on an invoice only together with the delegate)
+  const boxes = [];
+  if(ic) boxes.push([[L3('Întocmit de', 'Prepared by', 'Întocmit de'), BI ? 'Prepared by' : ''], ic, true]);
+  if(del) boxes.push([[L3('Semnătura delegatului', "Carrier's signature", 'Semnătura delegatului'), BI ? "Carrier's signature" : ''], '']);
+  if(av || (d.tip === 'FC' && del)) boxes.push([[L3('Primit (nume, semnătura, data)', 'Received by (name, signature, date)', 'Primit (nume, semnătura, data)'), BI ? 'Received by (name, signature, date)' : ''], '']);
+  const solo = boxes.length === 1 && boxes[0][2];   // only "Întocmit de": its box at the bottom left
+  const bw = (CW - 8) / 3, sig = C ? 11 : 14, BFS = BI ? 7.5 : 8, BLH = BI ? 3.1 : 3.4;
+  font(true, BFS); const labs = boxes.map(([lab, , box]) => lab.filter(Boolean).flatMap(t => pdf.splitTextToSize(t.toUpperCase(), bw - (box ? 3 : 0))));
+  const nl = labs.length ? Math.max(...labs.map(z => z.length)) : 0, bh = solo ? 0 : boxes.length ? (nl - 1) * BLH + sig + 2 : 0;
+  const RH = C ? 4.2 : 4.6;
+  if(rows.length){
+    const rl = rows.map(r => r.map((t, i) => { font(false, i ? EFS : 9); return pdf.splitTextToSize(t, CW); }));
+    const hr = rl.reduce((a, r) => a + r.reduce((b, p, i) => b + p.length * (i ? ELH : RH), 0), 0);
+    room(hr + (C ? 8 : 13) + (bh ? bh + 4 : 0)); y += C ? 2 : 3;
+    pdf.setDrawColor(...LINE); pdf.setLineWidth(0.3); pdf.line(M, y, W - M, y); y += C ? 4 : 5;
+    font(true, 8, MUT); pdf.text(L('DATE PRIVIND EXPEDIȚIA', 'SHIPPING DETAILS'), M, y); y += C ? 4 : 5;
+    rl.forEach(r => r.forEach((parts, i) => { font(false, i ? EFS : 9, i ? MUT : INK); pdf.text(parts, M, y); y += parts.length * (i ? ELH : RH); }));
+  }
+  if(bh){
+    room(bh + 6); y += rows.length ? (C ? 2.5 : 4) : (C ? 4 : 6);
+    boxes.forEach(([, val, box], i) => {
+      const bx = M + i * (bw + 4), yv = y + (nl - 1) * BLH;
+      if(box){ pdf.setDrawColor(...LINE); pdf.setLineWidth(0.3); pdf.rect(bx - 1.5, y - 4.5, bw + 1.5, bh + 2.5); }
+      font(true, BFS, MUT); pdf.text(labs[i], bx, y, {lineHeightFactor:BLH / (BFS * 0.3528)});
+      if(val){ font(false, 9.5); pdf.text(pdf.splitTextToSize(val, bw - 3).slice(0, 2), bx, yv + 5); }
+      if(!box){ pdf.setDrawColor(...LINE); pdf.setLineWidth(0.3); pdf.line(bx, yv + sig - 2, bx + bw, yv + sig - 2); }
+    });
+    y += bh;
+  } else if(solo){
     // a box at the bottom left, with what was written; nothing at all when it was left empty
     font(false, 9.5); const parts = pdf.splitTextToSize(ic, 72);
-    const bh = 10 + parts.length * 4.4;
-    room(bh + 6); y += 3;
-    pdf.setDrawColor(...LINE); pdf.setLineWidth(0.3); pdf.rect(M, y, 78, bh);
-    font(true, 8, MUT); pdf.text('ÎNTOCMIT DE', M + 3, y + 5);
-    font(false, 9.5); pdf.text(parts, M + 3, y + 10);
-    y += bh;
+    const lb = labs[0], bhh = 10 + parts.length * 4.4 + (lb.length - 1) * 3.4;
+    room(bhh + 6); y += 3;
+    pdf.setDrawColor(...LINE); pdf.setLineWidth(0.3); pdf.rect(M, y, 78, bhh);
+    font(true, 8, MUT); pdf.text(lb, M + 3, y + 5);
+    font(false, 9.5); pdf.text(parts, M + 3, y + 10 + (lb.length - 1) * 3.4);
+    y += bhh;
   }
   // page numbers
   const pages = pdf.getNumberOfPages();
+  const nm = d.cc ? 'Bon de comandă ' + d.serie + ' ' + d.nr : d.tip === 'OF' ? L('Ofertă', 'Quotation') : d.serie + ' ' + d.nr;
   for(let p = 1; p <= pages; p++){
     pdf.setPage(p); font(false, 7.5, MUT);
-    pdf.text((d.cc ? 'Bon de comandă ' + d.serie + ' ' + d.nr : d.tip === 'OF' ? 'Ofertă' : d.serie + ' ' + d.nr) + (o.mark ? ' · previzualizare' : '') + ' · pagina ' + p + ' din ' + pages, W - M, H - 6, {align:'right'});
+    pdf.text(nm + (o.mark ? ' · ' + L('previzualizare', 'preview') : '') + ' · ' + L3('pagina ' + p + ' din ' + pages, 'page ' + p + ' of ' + pages, 'pagina / page ' + p + ' din / of ' + pages), W - M, H - 6, {align:'right'});
   }
-  if(o.mark) pdfMark(pdf, o.mark, [90, 98, 108], W, H, 64);
-  else if((d.tip === 'FC' || d.tip === 'AV') && d.stare === 'anulata') pdfMark(pdf, d.tip === 'FC' ? 'ANULATĂ' : 'ANULAT', [190, 30, 30], W, H, 110);
-  return pdf.output('blob');
+  if(o.mark) pdfMark(pdf, lg === 'en' && o.mark === 'PREVIZUALIZARE' ? 'PREVIEW' : o.mark, [90, 98, 108], W, H, 64);
+  else if((d.tip === 'FC' || d.tip === 'AV') && d.stare === 'anulata'){
+    const ro = d.tip === 'FC' ? 'ANULATĂ' : 'ANULAT';
+    pdfMark(pdf, L(ro, 'CANCELLED'), [190, 30, 30], W, H, BI ? 58 : 110);
+  }
+  return {blob:pdf.output('blob'), pages, y};
 }
 
 // the bon de comandă, for the warehouse: no prices, no letterhead; depot by depot, shelf by shelf, with boxes to tick
@@ -5543,12 +5610,80 @@ const PLATA = {
 const TERMS = [[0, 'La vedere'], [15, '15 zile'], [30, '30 de zile'], [45, '45 de zile'], [60, '60 de zile']];
 // Romanian: 1 zi, 2–19 zile, 20 de zile … (and 100, 120 de zile)
 const zile = n => n === 1 ? '1 zi' : n + (n % 100 === 0 || n % 100 >= 20 ? ' de zile' : ' zile');
+// v34: the language of a document's PDF: 'ro' (as before), 'en' (English) or 'bi' (bilingual: "FACTURĂ / INVOICE").
+// The letterhead and the company's own data stay in Romanian; what was typed (products, mentions, notes) is printed as written.
+// The XML for SPV, the app and the bon's PDFs stay in Romanian. The terms follow the VAT Directive (2006/112/EC) and EN 16931.
+const LANGS = {ro:'Română', en:'English', bi:'Bilingv'};
+const pdfLang = (d, o) => {
+  if(d.cc || d.tip === 'BC' || (d.tip === 'AV' && d.motiv === 'T')) return 'ro';   // the bon, a transfer between our depots
+  const v = (o && o.lang) || d.lang;
+  return LANGS[v] ? v : 'ro';
+};
+// the editor: chosen by hand, or from the client's country (abroad: English)
+const langOf = e => e.tip === 'BC' || (e.tip === 'AV' && e.motiv === 'T') ? 'ro'
+  : e.tl && LANGS[e.lang] ? e.lang : ((e.client && e.client.tara) || 'RO') !== 'RO' ? 'en' : 'ro';
+const COUNTRIES_EN = {RO:'Romania', AT:'Austria', BE:'Belgium', BG:'Bulgaria', CY:'Cyprus', CZ:'Czechia', HR:'Croatia', DK:'Denmark', EE:'Estonia',
+  FI:'Finland', FR:'France', DE:'Germany', GR:'Greece', IE:'Ireland', IT:'Italy', LV:'Latvia', LT:'Lithuania', LU:'Luxembourg', MT:'Malta',
+  NL:'Netherlands', PL:'Poland', PT:'Portugal', SK:'Slovakia', SI:'Slovenia', ES:'Spain', SE:'Sweden', HU:'Hungary',
+  MD:'Republic of Moldova', UA:'Ukraine', RS:'Serbia', TR:'Türkiye', GB:'United Kingdom', CH:'Switzerland', NO:'Norway', US:'United States', CN:'China'};
+const ctryName = (k, lg) => {
+  const ro = COUNTRIES[k] || k, en = COUNTRIES_EN[k] || ro;
+  return lg === 'en' ? en : lg === 'bi' && en !== ro ? ro + ' / ' + en : ro;
+};
+const PDF_TITLE_EN = {OF:'QUOTATION', PF:'PROFORMA INVOICE', FC:'INVOICE', AV:'DELIVERY NOTE'};
+const MOTIV_EN = {V:{pdf:'Sale (invoice to follow)'}, T:{pdf:'Transfer between warehouses', ment:'No invoice'},
+  P:{pdf:'Sent for processing / repair', ment:'For processing by third parties'}, R:{pdf:'Return to supplier'}};
+const UM_EN = {buc:'pcs', set:'set', kg:'kg', m:'m', km:'km', ora:'hour', serv:'service'};
+const PLATA_EN = {OP:'bank transfer', NUM:'cash', CARD:'card', RAMB:'cash on delivery', COMP:'set-off', BO:'promissory note', CEC:'cheque'};
+// the exemption: the article of the Fiscal Code, and the one of the Directive that every client in the EU knows
+const REG_EN = {IC:'VAT exempt under Art. 294(2)(a) of the Romanian Fiscal Code (intra-Community supply of goods – Art. 138 of Directive 2006/112/EC).',
+  EX:'VAT exempt with right of deduction under Art. 294(1)(a) of the Romanian Fiscal Code (export of goods – Art. 146 of Directive 2006/112/EC).'};
+const MENT_FC_EN = 'This invoice is valid without signature and stamp, in accordance with the legislation in force.';
+const MENT_AV_EN = 'This delivery note is valid without signature and stamp, in accordance with the legislation in force.';
+const daysEn = n => n === 1 ? '1 day' : n + ' days';
+function plataTextEn(d){
+  const p = d.plata; if(!p || d.tip === 'AV') return '';
+  const mod = PLATA_EN[p.mod] || PLATA_EN.OP;
+  if(p.de === 'spv' && +p.zile > 0) return mod + ', within ' + daysEn(+p.zile) + ' of the invoice being uploaded to the RO e-Factura system (SPV)';
+  const z = d.tip === 'OF' ? (+p.zile || 0) : Math.max(0, daysBetween(d.data, d.scad || d.data));
+  const when = d.tip === 'OF' ? (z ? `within ${daysEn(z)} of the invoice date` : 'due on receipt')
+    : (z ? `within ${daysEn(z)} of the invoice date (due date ${roDate(d.scad)})` : `due on receipt (due date ${roDate(d.scad || d.data)})`);
+  return mod + ', ' + when;
+}
+function pleiTextEn(d, c, short){
+  c = c || docCalc(d); if(c.totLei == null) return '';
+  const fix = d.plei.tip === 'fix';
+  return `Payment in RON at ${fix ? 'the agreed exchange rate' : 'the NBR exchange rate' + (d.cursd ? ' of ' + roDate(d.cursd) : '')}: 1 ${d.mon} = ${k4(c.plCurs)} RON.` +
+    (short ? '' : ` Amount due: ${m2(c.totLei)} RON.`);
+}
+const cvTextEn = d => !cvText(d) ? '' : (d.cv.tip === 'fix' ? 'Agreed exchange rate' : 'NBR exchange rate' + (d.cv.data ? ' of ' + roDate(d.cv.data) : '')) + ': 1 EUR = ' + k4(+d.cv.curs) + ' RON.';
+function refLinesL(d, L){
+  const r = d.ref || {}, out = [];
+  if(d.avize && d.avize.length) out.push([L('Avize', 'Delivery notes'), d.avize.map(a => a.serie + ' ' + a.nr + ' ' + L('din', 'dated') + ' ' + roDate(a.data)).join(', ')]);
+  else if(r.aviz) out.push([L('Aviz de însoțire', 'Delivery note'), r.aviz]);
+  if(r.livr) out.push([L('Data livrării', 'Delivery date'), roDate(r.livr)]);
+  if(r.cmd) out.push([L('Comanda', 'Purchase order'), r.cmd]);
+  if(r.ctr) out.push([L('Contract', 'Contract'), r.ctr]);
+  return out;
+}
+// the editor's choice: under the preview
+function edLangHtml(){
+  const e = FX.ed, v = langOf(e), auto = !e.tl;
+  return `<h3>Limba PDF</h3>${segHtml('lang', v, Object.entries(LANGS))}` +
+    `<p class="fl-hint">${auto ? 'Aleasă după țara clientului (din străinătate: English). ' : ''}Antetul și datele firmei rămân în română; ce scrieți (produse, mențiuni) apare cum ați scris.</p>`;
+}
+function edLang(){
+  const b = $('#fe-lang'), e = FX.ed; if(!b || !e) return;
+  const on = e.tip !== 'BC' && !(e.tip === 'AV' && e.motiv === 'T');
+  b.hidden = !on; if(on) b.innerHTML = edLangHtml();
+}
 const MENT_FC = 'Factura este valabilă fără semnătură și ștampilă, conform legislației în vigoare.';
 const MENT_AV = 'Avizul este valabil fără semnătură și ștampilă, conform legislației în vigoare.';
 const FUT_DAYS = 30;   // an invoice or aviz may carry a date at most this many days ahead
 const COTA = 21;
 // public registry data only; IBANs, phone, email and the letterhead are kept in the database (Date firmă)
-const FIRMA_DEF = {den:'VADIA IMPEX S.R.L.', cui:'RO12037720', rc:'J12/395/1997', adr:'Str. Ploiești nr. 40', loc:'Cluj-Napoca', jud:'CJ', cp:'400157', tara:'RO', zs:15, zo:15, mentFC:MENT_FC, mentAV:MENT_AV};
+const FIRMA_DEF = {den:'VADIA IMPEX S.R.L.', cui:'RO12037720', rc:'J12/395/1997', adr:'Str. Ploiești nr. 40', loc:'Cluj-Napoca', jud:'CJ', cp:'400157', tara:'RO', zs:15, zo:15, mentFC:MENT_FC, mentAV:MENT_AV,
+  mentFCen:MENT_FC_EN, mentAVen:MENT_AV_EN};
 const EU = ['AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'HU', 'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PL', 'PT', 'SE', 'SI', 'SK'];
 const COUNTRIES = {RO:'România', AT:'Austria', BE:'Belgia', BG:'Bulgaria', CY:'Cipru', CZ:'Cehia', HR:'Croația', DK:'Danemarca', EE:'Estonia',
   FI:'Finlanda', FR:'Franța', DE:'Germania', GR:'Grecia', IE:'Irlanda', IT:'Italia', LV:'Letonia', LT:'Lituania', LU:'Luxemburg', MT:'Malta',
@@ -6003,7 +6138,8 @@ function fxRenderDoc(){
   const id = FX.sel, d = FX.docs[id]; if(!d){ FX.page = 'list'; fxRender(); return; }
   const c = docCalc(d), t = todayS(), s = spvInfo(d), av = d.tip === 'AV';
   const A = (a, l, cls) => `<button type="button" class="btn${cls ? ' ' + cls : ''}" data-a="${a}">${l}</button>`;
-  const acts = [A('pdf', 'Descarcă PDF', 'primary')];
+  const lg = pdfLang(d), acts = [A('pdf', 'Descarcă PDF' + (lg === 'en' ? ' (English)' : lg === 'bi' ? ' (bilingv)' : ''), 'primary')];
+  if(!(av && d.motiv === 'T')) acts.push(A('pdf-lang', 'PDF în altă limbă', 'ghost'));
   const active = d.stare === 'activa';
   if(d.tip === 'FC'){
     const off = d.stare === 'anulata';
@@ -6037,6 +6173,7 @@ function fxRenderDoc(){
   const dl = (d.tip === 'OF' || d.tip === 'PF') ? dlvOf(id) : null;
   if(dl) kv.push(['Livrat', fmt(dlvPcs(d, dl)) + ' din ' + fmt(ordPcs(d)) + ' buc, cu ' + (dl.docs.length === 1 ? 'un document' : dl.docs.length + ' documente')]);
   if(d.intoc) kv.push(['Întocmit de', d.intoc + ' (pe document)']);
+  if(lg !== 'ro') kv.push(['Limba PDF', LANGS[lg]]);
   if(d.tip === 'FC' && d.stare === 'anulata') kv.push(['Anulată', (d.anul ? [d.anul.nm, whenStr(d.anul.t)].filter(Boolean).join(', ') : '') || 'da']);
   const ss = d.tip !== 'OF' && !av ? scadSpv(d) : null;
   if(ss) kv.push(['Scadența', ss.due ? roDate(ss.due) + ' (' + zile(ss.z) + ' de la ' + roDate(ss.from) + ', ziua marcării în SPV)'
@@ -6440,8 +6577,10 @@ function edFrom(tip, from, mode){
     pl:false, plt:'bnr', plc:'', cursd:'', cursq:'', cursA:true,
     // lei with prices written in euro (cv): at the BNR rate (curs, as above) or a fixed one (cvc); cvk: the BNR rate kept from
     // the document it came from; cvw: a fixed rate copied from an older document
-    cv:false, cvt:'bnr', cvc:'', cvk:'', cvw:null};
+    cv:false, cvt:'bnr', cvc:'', cvk:'', cvw:null,
+    lang:'', tl:false};   // the PDF's language: chosen by hand (tl) or from the client's country
   if(from){
+    if(LANGS[from.lang]){ e.lang = from.lang; e.tl = true; }
     e.client = Object.assign({tara:'RO', jud:'', pf:false}, from.client || {});
     e.cid = from.cid || ''; e.mon = from.mon || 'RON'; e.reg = from.reg || 'S'; e.curs = numStr(from.curs || '');
     e.linii = (from.linii || []).map(l => Object.assign(edLine(l), {av:''}));
@@ -6622,6 +6761,7 @@ function edDoc(e){
   if(e.bon){ const b = FX.bons[e.bon] || {}; d.bon = {id:e.bon, serie:b.serie || '', nr:b.nr || ''}; if(e.bk) d.bk = e.bk.slice(); }
   if(e.part){ const o = FX.docs[e.part] || {}; d.part = {id:e.part, tip:o.tip || '', serie:o.serie || '', nr:o.nr || ''}; }
   if(e.tip === 'BC') return bonDoc(e, d);
+  d.lang = langOf(e);
   return d;
 }
 function autoMR(e){
@@ -6882,6 +7022,7 @@ function fxEdBuild(){
       `<datalist id="fe-dl-int">${knownIntoc()}</datalist><p class="fl-hint">Apare pe document, într-un chenar. Dacă o lăsați goală, pe document nu apare nimic despre „Întocmit de”.${e.tip === 'FC' || e.tip === 'AV' ? ' După emitere nu se mai poate schimba.' : ''}</p></section>`) +
     `<section class="fx-sec"><h3>${BC ? 'Notă pentru depozit' : 'Notă internă'}</h3><textarea data-e="nint" rows="2" placeholder="${BC ? 'ex. clientul vine la 14:00' : 'se vede doar în aplicație, nu pe document'}">${esc(e.nint)}</textarea></section>` +
     '<section class="fx-sec" id="fe-tot"></section>' +
+    (BC ? '' : '<section class="fx-sec" id="fe-lang"></section>') +
     `<div class="fx-prev"><button type="button" class="btn" data-a="ed-prev">Previzualizează</button><p class="fl-hint">Vedeți PDF-ul exact cum va arăta, cu „PREVIZUALIZARE” peste pagină. Nu se emite nimic și nu se folosește niciun număr.</p></div>` +
     '</div></div>' +
     '<p class="fx-err" id="fe-err" hidden></p>' +
@@ -6889,7 +7030,7 @@ function fxEdBuild(){
   FX.edBuilt = true;
   // what the editor held when it opened: leaving an edited document asks only if something changed since
   if(FX.ed0k !== e){ FX.ed0k = e; FX.ed0 = null; FX.bnr = ''; FX.ord = false; setTimeout(() => { if(FX.ed === e && FX.ed0 == null) FX.ed0 = edSig(e); }, 0); }
-  if(!BC){ edCli(); edMt(); edPl(); edEx(); edRf(); edAvs(); edDisc(); }
+  if(!BC){ edCli(); edMt(); edPl(); edEx(); edRf(); edAvs(); edDisc(); edLang(); }
   else if(bpOn(e)) edMt();
   if(av){ adrPropose(e); edAd(); }
   edLines(); edBar(); edNr();
@@ -6929,7 +7070,7 @@ async function bnrFill(force){
   }
   bnrHint();
 }
-function edCli(){ const b = $('#fe-cli'); if(b) b.innerHTML = edCliHtml(); edAdSync(); }
+function edCli(){ const b = $('#fe-cli'); if(b) b.innerHTML = edCliHtml(); edAdSync(); edLang(); }
 function edMt(){ const b = $('#fe-mt'); if(b) b.innerHTML = edMtHtml(); }
 function edPl(){ const b = $('#fe-pl'); if(b){ b.innerHTML = edPlHtml(); edPlUpd(); } }
 function edEx(){ const b = $('#fe-ex'); if(b) b.innerHTML = edExHtml(); }
@@ -7332,8 +7473,8 @@ async function fxIssue(d0, exp, opt){
       const doc = Object.assign({}, d, {serie:SERIE[kind], n, nr, cid:cl ? cl.id : '', stare,
         src:src ? {tip:src.tip, id:e.src, serie:src.serie, nr:src.nr} : null, dest:null, sto:null, stornata:null,
         spv:kind === 'FC' && d.reg === 'S' ? {s:'nu'} : null, base:c.base, tva:c.tva, total:c.total, t:now, iem:m.em, inm:m.nm}, stamp());
-      if(kind === 'FC') doc.mfix = firma().mentFC || '';
-      if(kind === 'AV') doc.mfix = firma().mentAV || '';
+      if(kind === 'FC'){ doc.mfix = firma().mentFC || ''; doc.mfixEn = firma().mentFCen || ''; }
+      if(kind === 'AV'){ doc.mfix = firma().mentAV || ''; doc.mfixEn = firma().mentAVen || ''; }
       if(T) doc.mut = so.moves;
       if(bk && bs && ret.size) doc.bscz = Object.fromEntries(ret);
       const ops = [{col:'documente', id, data:doc}];
@@ -7494,14 +7635,14 @@ async function fxIssueStorno(id, back){
   const base = {tip:'FC', client:o.client, cid:o.cid || '', mon:o.mon, reg:o.reg, cota:o.cota, curs:o.curs || 0, cursd:o.cursd || '', plei:o.plei || null,
     ...(o.cv ? {cv:o.cv} : {}), ...(o.dve != null && o.dtip === 'v' ? {dve:-(+o.dve || 0)} : {}), data:t, scad:t, valab:'',
     linii:(o.linii || []).map(l => Object.assign({}, l, {cant:-(+l.cant || 0)})), dtip:o.dtip || '%', dval:o.dtip === 'v' ? -(+o.dval || 0) : (+o.dval || 0), ment:'',
-    plata:o.plata ? {mod:o.plata.mod, zile:0} : null, sto:{id, serie:o.serie, nr:o.nr, data:o.data, dataRo:roDate(o.data)}};
+    plata:o.plata ? {mod:o.plata.mod, zile:0} : null, sto:{id, serie:o.serie, nr:o.nr, data:o.data, dataRo:roDate(o.data)}, ...(o.lang ? {lang:o.lang} : {})};
   const c = docCalc(base);
   FX.busy = true; fxRender();
   let made = null;
   try{
     await withTimeout(FB.issue('FC', n => {
       const nr = String(n).padStart(6, '0'), nid = 'FC-' + n;
-      const doc = Object.assign({}, base, {serie:SERIE.FC, n, nr, stare:'emisa', src:null, dest:null, stornata:null, mfix:firma().mentFC || '',
+      const doc = Object.assign({}, base, {serie:SERIE.FC, n, nr, stare:'emisa', src:null, dest:null, stornata:null, mfix:firma().mentFC || '', mfixEn:firma().mentFCen || '',
         spv:o.reg === 'S' ? {s:'nu'} : null, base:c.base, tva:c.tva, total:c.total, t:now, iem:m.em, inm:m.nm}, stamp());
       const up = Object.assign({stornata:{id:nid, serie:SERIE.FC, nr}}, stamp());
       const so = back ? stockOps(doc, 'Storno ' + SERIE.FC + ' ' + nr + ' la ' + o.serie + ' ' + o.nr) : {ops:[], local:[]};
@@ -7616,8 +7757,8 @@ async function fxPreview(){
       name = 'Previzualizare bon de comanda.pdf';
     } else {
       Object.assign(d, {serie:SERIE[e.tip], nr, inm:own ? own.inm : m.nm, nm:m.nm});
-      if(e.tip === 'FC') d.mfix = F.mentFC || '';
-      if(e.tip === 'AV') d.mfix = F.mentAV || '';
+      if(e.tip === 'FC'){ d.mfix = F.mentFC || ''; d.mfixEn = F.mentFCen || ''; }
+      if(e.tip === 'AV'){ d.mfix = F.mentAV || ''; d.mfixEn = F.mentAVen || ''; }
       blob = await docPDF(d, F, {mark:'PREVIZUALIZARE'});
       name = fileSafe('Previzualizare ' + ({OF:'oferta', PF:'proforma', FC:'factura', AV:'aviz'}[e.tip] || '')) + '.pdf';
     }
@@ -7637,9 +7778,12 @@ function loadJsPDF(){
   return !!window.jspdf;
 }
 const fileSafe = s => String(s || '').replace(/[\\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
-function fileName(d, ext){
-  if(d.tip === 'OF') return fileSafe('Oferta ' + ((d.client && d.client.den) || '') + ' ' + roDate(d.data)) + '.' + ext;
-  return fileSafe(({PF:'Proforma ', AV:'Aviz '}[d.tip] || (d.sto ? 'Factura storno ' : 'Factura ')) + d.serie + ' ' + d.nr) + '.' + ext;
+function fileName(d, ext, lg){
+  lg = ext === 'pdf' ? pdfLang(d, lg ? {lang:lg} : null) : 'ro';
+  const N = (ro, en) => lg === 'ro' || ro === en ? ro : lg === 'en' ? en : ro + '-' + en;
+  if(d.tip === 'OF') return fileSafe(N('Oferta', 'Quotation') + ' ' + ((d.client && d.client.den) || '') + ' ' + roDate(d.data)) + '.' + ext;
+  return fileSafe((d.tip === 'PF' ? 'Proforma' : d.tip === 'AV' ? N('Aviz', 'Delivery note') : d.sto ? N('Factura storno', 'Reversal invoice') : N('Factura', 'Invoice')) +
+    ' ' + d.serie + ' ' + d.nr) + '.' + ext;
 }
 function deliverFile(blob, name, type){
   let file = null;
@@ -7651,11 +7795,11 @@ function deliverFile(blob, name, type){
   downloadBlob(blob, name);
   toast('Am descărcat ' + name + ' (în Descărcări).');
 }
-async function fxPdf(id){
+async function fxPdf(id, lg){
   const d = FX.docs[id]; if(!d) return;
   if(!loadJsPDF()){ toast('Modulul PDF nu s-a încărcat. Redeschide aplicația.', 'err'); return; }
-  try{ deliverFile(await docPDF(d, firma()), fileName(d, 'pdf'), 'application/pdf'); }
-  catch(e){ toast('Nu am putut crea PDF-ul.', 'err'); }
+  try{ deliverFile(await docPDF(d, firma(), lg ? {lang:lg} : {}), fileName(d, 'pdf', lg), 'application/pdf'); }
+  catch(e){ console.error('PDF', e); toast('Nu am putut crea PDF-ul.', 'err'); }
 }
 function fxXml(id, sure){
   const d = FX.docs[id], F = firma(); if(!d) return;
@@ -7673,7 +7817,9 @@ function fxXml(id, sure){
 /* company data (administrators) */
 const FFL = [['den', 'Denumire', 'w2'], ['cui', 'CUI (cu RO, plătitor de TVA)'], ['rc', 'Nr. Reg. Com.'], ['adr', 'Adresa (stradă, număr)', 'w2'],
   ['loc', 'Localitate'], ['jud', 'Județ'], ['cp', 'Cod poștal'], ['capital', 'Capital social'], ['tel', 'Telefon'], ['email', 'Email'],
-  ['zs', 'Scadența facturii (zile)'], ['zo', 'Valabilitatea ofertei (zile)'], ['mentFC', 'Mențiune pe fiecare factură', 'w2'], ['mentAV', 'Mențiune pe fiecare aviz', 'w2']];
+  ['zs', 'Scadența facturii (zile)'], ['zo', 'Valabilitatea ofertei (zile)'], ['mentFC', 'Mențiune pe fiecare factură', 'w2'], ['mentAV', 'Mențiune pe fiecare aviz', 'w2'],
+  ['mentFCen', 'Mențiune pe factură, în engleză (pe PDF-ul în engleză sau bilingv)', 'w2'], ['mentAVen', 'Mențiune pe aviz, în engleză (pe PDF-ul în engleză sau bilingv)', 'w2']];
+const MENT_DEF = {mentFC:MENT_FC, mentAV:MENT_AV, mentFCen:MENT_FC_EN, mentAVen:MENT_AV_EN};
 const FFX = {antet:'', acc:[]};
 function ffAccHtml(a, i){
   const sel = ['RON', 'EUR'].map(m => `<option value="${m}"${(a.mon || 'RON') === m ? ' selected' : ''}>${m === 'RON' ? 'Lei (RON)' : 'Euro (EUR)'}</option>`).join('');
@@ -7698,8 +7844,8 @@ function openFirma(){
   fxEnsure();
   const F = firma();
   $('#acct').hidden = true;
-  $('#fxf-g').innerHTML = FFL.map(([k, l, cls]) => k === 'cui' ? cuiSplitHtml('data-ffc', F.cui, 'RO') : k === 'mentFC' || k === 'mentAV'
-    ? `<label class="w2">${l}<textarea data-ff="${k}" rows="2" style="height:auto;min-height:64px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:500 16px var(--f-body);padding:10px;text-transform:none;letter-spacing:0">${esc(F[k] == null ? (k === 'mentFC' ? MENT_FC : MENT_AV) : F[k])}</textarea></label>`
+  $('#fxf-g').innerHTML = FFL.map(([k, l, cls]) => k === 'cui' ? cuiSplitHtml('data-ffc', F.cui, 'RO') : MENT_DEF[k] != null
+    ? `<label class="w2">${l}<textarea data-ff="${k}" rows="2" style="height:auto;min-height:64px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:500 16px var(--f-body);padding:10px;text-transform:none;letter-spacing:0">${esc(F[k] == null ? MENT_DEF[k] : F[k])}</textarea></label>`
     : k === 'jud'
     ? `<label>${l}<select data-ff="jud">${Object.entries(RO_JUD).sort((a, b) => coll.compare(a[1], b[1])).map(([v, n]) => `<option value="${v}"${F.jud === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`
     : `<label${cls ? ` class="${cls}"` : ''}>${l}<input data-ff="${k}" value="${esc(F[k] == null ? '' : F[k])}"${k === 'zs' || k === 'zo' ? ' inputmode="numeric"' : ''}${/^iban|cui|rc/.test(k) ? ' autocapitalize="characters" spellcheck="false"' : ''}></label>`).join('');
@@ -8715,10 +8861,11 @@ function bindFact(){
     }
     if(sg && FX.ed){
       const k = sg.dataset.s, v = sg.dataset.v, ed = FX.ed;
-      if(ed[k] === v) return;
+      if(k === 'lang' ? langOf(ed) === v && ed.tl : ed[k] === v) return;
       ed[k] = v;
       if(k === 'mon') ed.tm = true;
       if(k === 'reg') ed.tr = true;
+      if(k === 'lang'){ ed.tl = true; edLang(); edChange(); return; }
       if(k === 'tip' || k === 'motiv'){
         if(k === 'tip' && v === 'FC') ed.linii.forEach(l => { l.av = ''; });
         if(k === 'tip' && v === 'BC') ed.linii = ed.linii.filter(l => !l.srv);   // services are not prepared
@@ -8747,6 +8894,8 @@ function bindFact(){
     if(act === 'more'){ FX.show += 120; fxRenderList(); }
     else if(act === 'to-list'){ FX.sel = ''; fxPage('list'); }
     else if(act === 'pdf') fxPdf(id);
+    else if(act === 'pdf-lang') fxAsk('PDF în altă limbă', '<p>Se descarcă doar PDF-ul în limba aleasă; documentul rămâne neschimbat.</p>',
+      Object.entries(LANGS).map(([k, l]) => ({l, fn:() => { fxPdf(id, k); }})).concat([{l:'Înapoi'}]));
     else if(act === 'xml') fxXml(id);
     else if(act === 'spv-da') fxPatch(id, {spv:{s:'da', t:Date.now(), nm:me().nm}}, 'Factura e marcată trimisă în SPV.');
     else if(act === 'spv-nu') fxPatch(id, {spv:{s:'nu'}}, 'Factura e marcată netrimisă în SPV.');

@@ -1,8 +1,8 @@
 INVENTAR RULMENȚI - stoc comun pentru echipă (Firebase)
-Versiunea 33.0
+Versiunea 34.0
 
 VERSIUNEA APLICAȚIEI
-- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 33.0”.
+- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 34.0”.
 - Fiecare actualizare primește numărul următor: 2.0, 3.0, 4.0 ...
 - Apasă butonul ca să verifici dacă pe site a apărut o versiune nouă. Dacă da, aplicația
   o instalează și repornește singură. Dacă nu, scrie „Ai ultima versiune.”
@@ -144,12 +144,16 @@ PLATA, EXPEDIȚIA, DATA FACTURII (de la versiunea 15.0)
   semnătură și ștampilă, conform legislației în vigoare.” Apare sub produse, după mențiunile scrise de voi, înainte
   de „Date privind expediția”. Textul îl schimbă sau îl golește un administrator în „Datele firmei” → „Mențiune pe
   fiecare aviz” (golit: nu mai apare nimic). Se salvează cu avizul la emitere: avizele emise își păstrează textul,
-  iar cele emise înainte de 23.0 rămân fără mențiune. Rândurile pentru semnătura delegatului și a celui care
-  primește rămân pe aviz.
+  iar cele emise înainte de 23.0 rămân fără mențiune. Chenarul pentru semnătura celui care primește rămâne mereu
+  pe aviz; cel pentru semnătura delegatului apare doar dacă e completat delegatul (de la versiunea 34.0).
 - Date privind expediția (opțional pe factură, mereu pe aviz): delegat, carte de identitate (opțional), număr auto,
   data și ora, cod UIT. Delegații și mașinile folosite apar ca propuneri data viitoare. Nu se cere CNP.
   De la versiunea 33.0 și „Observații (ex. AWB)”, de exemplu „AWB 1234567890 (Fan Courier)”; pe proformă secțiunea
   are doar această rubrică. Pe PDF apare numai dacă o completați.
+  De la versiunea 34.0, pe PDF apar doar rubricile completate (fără puncte de suspensie): delegatul, actul de
+  identitate, mijlocul de transport, codul UIT, observațiile, iar „Expedierea s-a efectuat … la data de …” doar dacă
+  e completată data („, ora …” doar cu ora). Pe factură, chenarele „Semnătura delegatului” și „Primit” apar doar
+  dacă e completat delegatul.
 - Termen de plată: La vedere, 15, 30, 45, 60 de zile sau (de la versiunea 33.0) „Alt termen”, cu „Numărul de zile”:
   scadența = data documentului + zilele scrise și se recalculează dacă schimbați data.
 - Referințe (opțional): data livrării, numărul avizului, comanda și contractul clientului; trec și în e-Factura.
@@ -212,6 +216,37 @@ SUCURSALĂ / PUNCT DE LUCRU (de la versiunea 19.0)
 - Sucursalele folosite rămân la client: data viitoare le alegeți din „Folosite înainte”.
 - Merge la oferte, proforme, facturi și avize.
 
+PDF ÎN ENGLEZĂ SAU BILINGV (de la versiunea 34.0)
+- În documentul pe care îl completați (ofertă, proformă, factură, aviz), deasupra butonului „Previzualizează”, e
+  „Limba PDF”: Română, English sau Bilingv. Se alege singură după țara clientului (din străinătate: English, din
+  România: Română); o puteți schimba. Se păstrează cu documentul și trece mai departe (ofertă → proformă → factură,
+  aviz, stornare, „Document nou după acesta”).
+- Bilingv: „FACTURĂ” cu „INVOICE” dedesubt, etichetele „Furnizor / Seller”, iar propozițiile (scutirea de TVA,
+  plata, mențiunea fixă) în română și dedesubt, mai mic, în engleză.
+- Rămân în română: antetul și datele firmei noastre (CUI, atribut fiscal, Reg. Com., adresa). Ce scrieți voi
+  (produse, detalii, mențiuni, nr. comenzii, observații) apare exact cum ați scris. Datele calendaristice și
+  sumele se scriu ca până acum (18.12.2026, 1.234,56). Fișierul e-Factura, aplicația și bonul de comandă rămân în
+  română.
+- Termenii: INVOICE, PROFORMA INVOICE, REVERSAL INVOICE (stornare), QUOTATION, DELIVERY NOTE; Seller, Buyer,
+  Consignor, Consignee; Issue date, Due date, Valid until; Purchase order; Unit price (excl. VAT), Amount (excl.
+  VAT), Total excl. VAT, AMOUNT DUE; Payment terms; SHIPPING DETAILS, Carrier / driver, ID document, Means of
+  transport, Remarks; Prepared by, Carrier's signature, Received by (name, signature, date). Unitățile: pcs, hour,
+  service. Țara clientului în engleză (Poland). Scutirea: „VAT exempt under Art. 294(2)(a) of the Romanian Fiscal
+  Code (intra-Community supply of goods – Art. 138 of Directive 2006/112/EC).” (la export: art. 294(1)(a), Art. 146).
+- Fișierul se numește „Invoice VAD CJ 000003.pdf” (bilingv: „Factura-Invoice VAD CJ 000003.pdf”), „Quotation …”,
+  „Delivery note …”, „Reversal invoice …”.
+- Pagina documentului: „Descarcă PDF (English)” descarcă în limba documentului; „PDF în altă limbă” îl descarcă în
+  română, engleză sau bilingv fără să schimbe documentul (merge și la documentele emise înainte de 34.0, care
+  rămân în română la „Descarcă PDF”).
+- În „Datele firmei” sunt și „Mențiune pe factură, în engleză” și „Mențiune pe aviz, în engleză”, completate cu
+  „This invoice is valid without signature and stamp, in accordance with the legislation in force.”, respectiv
+  „This delivery note is valid …”. Se salvează cu documentul la emitere, ca mențiunea în română.
+
+O SINGURĂ PAGINĂ PÂNĂ LA 5 PRODUSE (de la versiunea 34.0)
+- Un document cu cel mult 5 rânduri încape pe o pagină: dacă nu încape, aplicația îl așază mai strâns, apoi
+  micșorează antetul la 90% și, dacă e nevoie, la 80% din înălțime. Cu mai multe rânduri trece pe pagina 2 ca
+  înainte; pe pagina nouă capul de tabel apare doar dacă acolo continuă produsele.
+
 PREVIZUALIZARE ȘI NUMĂRUL DOCUMENTULUI (de la versiunea 19.0)
 - „Previzualizează” (jos, în documentul pe care îl completați): PDF-ul exact cum va arăta, cu „PREVIZUALIZARE”
   scris peste pagină. Nu se emite nimic și nu se folosește niciun număr. Pe calculator se deschide într-o filă
@@ -250,8 +285,8 @@ CUI ȘI ATRIBUT FISCAL (de la versiunea 20.0)
 ÎNTOCMIT DE (de la versiunea 20.0)
 - În documentul pe care îl completați (ofertă, proformă, factură, aviz) e căsuța „Întocmit de”: scrieți numele
   celui care a întocmit documentul și, dacă vreți, actul de identitate. Ce ați scris înainte apare ca propunere.
-- Completată: pe PDF apare un chenar „Întocmit de” cu aceste date (jos, în stânga; pe aviz, lângă „Semnătura
-  delegatului” și „Primit”). Necompletată: pe PDF nu apare nimic despre „Întocmit de”.
+- Completată: pe PDF apare un chenar „Întocmit de” cu aceste date (jos, în stânga; lângă „Semnătura
+  delegatului” și „Primit”, când acestea apar). Necompletată: pe PDF nu apare nimic despre „Întocmit de”.
 - Numele colegului din aplicație nu mai apare pe PDF. În aplicație, jos în pagina documentului, scrie cine l-a
   emis și când („Emis în aplicație de …”). Nota internă rămâne cum era.
 - La factură și aviz căsuța se completează înainte de emitere; la ofertă și proformă se poate schimba cu „Modifică”.
@@ -443,6 +478,7 @@ VERSIUNEA PC / TABLETĂ
 ACTUALIZAREA PE GITHUB
 În depozit: „Add file” → „Upload files” → selectezi toate cele 8 fișiere din această arhivă
 (le înlocuiesc pe cele vechi) → „Commit changes”. Așteaptă 1–2 minute.
+La versiunea 34.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 33.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 32.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 31.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
