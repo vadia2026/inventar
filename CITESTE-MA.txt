@@ -1,14 +1,19 @@
 INVENTAR RULMENȚI - stoc comun pentru echipă (Firebase)
-Versiunea 35.0
+Versiunea 36.0
 
 VERSIUNEA APLICAȚIEI
-- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 35.0”.
+- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 36.0”.
 - Fiecare actualizare primește numărul următor: 2.0, 3.0, 4.0 ...
 - Apasă butonul ca să verifici dacă pe site a apărut o versiune nouă. Dacă da, aplicația
   o instalează și repornește singură. Dacă nu, scrie „Ai ultima versiune.”
 - Are nevoie de internet. După ce urci fișierele pe GitHub, așteaptă 1–2 minute înainte să apeși.
 - Și fără buton aplicația se actualizează singură: cu internet, versiunea nouă apare
   după una-două deschideri.
+- De la versiunea 36.0, când pe site e o versiune mai nouă, apare sus o bandă galbenă: „Aplicația nu e la zi”, cu
+  versiunea pe care o aveți, cea nouă și butonul „Actualizează acum”. Aplicația verifică singură la deschidere,
+  când reveniți în ea și la 20 de minute cât e deschisă (cu internet). Banda nu oprește lucrul și nimic nu
+  repornește până nu apăsați butonul. În timpul dictării în stoc banda nu se vede. Aparatele cu versiuni dinainte
+  de 36.0 nu au banda: pe ele se apasă o dată butonul cu versiunea.
 
 Ce e nou față de versiunea fără cont
 - Fiecare utilizator intră cu emailul și parola lui. La prima intrare își scrie numele.
@@ -373,11 +378,19 @@ BONURI DE COMANDĂ PENTRU DEPOZIT (de la versiunea 17.0)
   a bifat și când. Bifa „Ajuns” nu adaugă piesele în stoc: ele pleacă direct la client.
 - „Lipsă” pe un rând: piesa nu e pe raft; rândul trece la „De comandat”, cu „lipsă de pe raftul …”.
   „Era pe raft” îl aduce înapoi.
-- „Finalizare” merge doar când totul e bifat (la produsele de comandat: „Ajuns”). Bonul devine „Pregătit”,
+- Starea bonului se schimbă singură (de la versiunea 36.0), în lista de documente, în bon și pe documentul lui:
+  - „De pregătit · 3 din 5”: mai sunt rânduri nebifate (la produsele de comandat bifa care contează e „Ajuns”);
+  - „Pregătit · 2 din 5 în colet”: totul e bifat, dar nu e tot în colet;
+  - „În colet · gata de livrare”: totul e în colet;
+  - „Finalizat de …” (și „scăzut din stoc”): s-a apăsat „Finalizare”; „Livrat”: totul are factură sau aviz;
+  - la un bon livrat în parte se vede și restul: „Livrat parțial · restul în colet”.
+  Pe pagina principală și în „Documente” bonurile nefinalizate se numără la fel: „2 de pregătit · 1 pregătit ·
+  1 gata de livrare”.
+- „Finalizare” merge doar când totul e bifat (la produsele de comandat: „Ajuns”). Bonul devine „Finalizat”,
   cu numele și ora. „Redeschide bonul” îl redeschide. Două variante (de la versiunea 21.0):
   - „Finalizează”: stocul nu se schimbă; se scade la factură sau aviz.
   - „Finalizează și scade din stoc”: bucățile pregătite se scad acum de pe rafturi (în Istoric: „Bon de comandă”);
-    bonul apare „Pregătit · scăzut din stoc” și nu mai rezervă stocul.
+    bonul apare „Finalizat de … · scăzut din stoc” și nu mai rezervă stocul.
   - Factura sau avizul făcute după aceea (din bon sau din oferta / proforma bonului) nu mai scad încă o dată ce a
     scăzut bonul; scad doar ce e în plus. Dacă au mai puține bucăți, întreabă dacă readuce restul pe raft.
     La un aviz de vânzare, bucățile revin în stoc ca „avizate” și se scad o singură dată, la factură.
@@ -497,6 +510,7 @@ VERSIUNEA PC / TABLETĂ
 ACTUALIZAREA PE GITHUB
 În depozit: „Add file” → „Upload files” → selectezi toate cele 8 fișiere din această arhivă
 (le înlocuiesc pe cele vechi) → „Commit changes”. Așteaptă 1–2 minute.
+La versiunea 36.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 35.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 34.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 33.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.

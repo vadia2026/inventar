@@ -67,6 +67,17 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 button:focus-visible,input:focus-visible{outline:3px solid var(--steel);outline-offset:2px}
 #app{height:100%;max-width:560px;margin:0 auto;position:relative}
 .screen{height:100%}
+/* a newer version is on the site: a band above the app, which gets the rest of the height */
+body.upd-on{display:flex;flex-direction:column}
+body.upd-on>#app,body.upd-on>#desk{flex:1 1 0;min-height:0;height:auto}
+body.upd-on>#app{width:100%}
+.upd{flex:none;width:100%;max-width:560px;margin:8px auto 0;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px;border:2px solid var(--signal);border-radius:12px;background:var(--signal-soft);color:var(--ink);font-size:15px;line-height:1.3}
+.upd span{flex:1 1 0;min-width:0}
+.upd b{display:block;font-weight:700}
+.upd .btn{flex:none;min-height:44px;font-size:17px;padding:0 12px;border-color:var(--ink)}
+body.is-desk .upd{max-width:none;margin:0;border-width:0 0 2px;border-radius:0;padding:6px 20px;justify-content:center}
+body.is-desk .upd span{flex:0 1 auto}
+body.is-desk .upd b{display:inline;margin-right:6px}
 .nav-mv{box-shadow:-12px 0 28px rgba(0,0,0,.18);will-change:transform}
 #nav-arr{position:fixed;z-index:20;left:max(8px,env(safe-area-inset-left,0px));width:44px;height:44px;margin-top:-22px;border-radius:50%;display:grid;place-items:center;
   background:var(--surface);border:2px solid var(--line);color:var(--ink);font:700 28px/1 var(--f-display);opacity:0;pointer-events:none;transition:background .12s,border-color .12s,color .12s}
@@ -1009,6 +1020,7 @@ div.frq-h{grid-template-columns:minmax(0,1fr);cursor:default}
 </style>
 </head>
 <body>
+<div id="upd" class="upd" role="status" hidden><span id="upd-t"></span><button type="button" class="btn" id="upd-go">Actualizează acum</button></div>
 <div id="app">
   <!-- HOME -->
   <section id="scr-home" class="screen home" hidden>
@@ -2521,7 +2533,7 @@ function go(name){
   if(name === 'home') IV.back = false;
   if(name === 'hist'){ renderHist(); wakeOff(); }
   if(name === 'fc'){ fxRender(); wakeOff(); }
-  syncUI();
+  updBand(); syncUI();
   navGuard();
 }
 function onData(){
@@ -3746,7 +3758,7 @@ async function acOut(){
 
 /* ---------- app version: shown in the account window; a tap checks the site for a newer one and restarts into it ---------- */
 // keep the same number in sw.js (const VERSION); every update goes up by one: 1.0, 2.0, 3.0 ...
-const APP_VER = '35.0', LS_VER = 'app_ver_from';
+const APP_VER = '36.0', LS_VER = 'app_ver_from';
 let verBusy = false;
 const verNum = v => parseFloat(v) || 0;
 function verMsg(msg){ const e = $('#ac-vmsg'); e.hidden = !msg; e.textContent = msg || ''; }
@@ -3786,6 +3798,44 @@ async function checkUpdate(){
   }catch(e){}
   lsSet(LS_VER, APP_VER);
   location.reload();
+}
+// v36: the app looks by itself for a newer version (at the start, when one comes back to it, every 20 minutes) and says so in
+// a band above; nothing restarts until the button is pressed. Not shown over the screens of the dictated entry.
+const UPD = {v:'', t:0, busy:false};
+function updBand(){
+  const e = $('#upd'), on = !!UPD.v && (D.on || !['field', 'review', 'qty'].includes(S.screen));
+  if(on) $('#upd-t').innerHTML = `<b>Aplicația nu e la zi</b>aveți ${esc(APP_VER)}, a apărut ${esc(UPD.v)}`;
+  if(e.hidden === !on) return;
+  e.hidden = !on; document.body.classList.toggle('upd-on', on);
+}
+async function updCheck(now){
+  if(UPD.busy || verBusy || !navigator.onLine || location.protocol === 'file:' || (!now && Date.now() - UPD.t < 120000)) return;
+  UPD.busy = true;
+  try{ const nv = await latestVer(); UPD.t = Date.now(); UPD.v = verNum(nv) > verNum(APP_VER) ? nv : ''; }catch(e){}   // no answer: nothing changes
+  UPD.busy = false; updBand();
+}
+function updAsk(){
+  const e = (D.on || S.screen === 'fc') && FX.page === 'ed' ? FX.ed : null;
+  if(!e){ updRun(); return; }
+  confirmDlg('Actualizați acum?', e.mode === 'new' ? 'Aplicația repornește. Documentul început se păstrează: îl găsiți la „Nou”.'
+    : 'Aplicația repornește, iar ce ați schimbat pe pagina deschisă și nu ați salvat se pierde. Salvați întâi, apoi actualizați.', 'Actualizează', updRun);
+}
+async function updRun(){
+  const b = $('#upd-go'); if(b.disabled) return;
+  if(!navigator.onLine){ toast('Fără internet nu se poate actualiza. Încearcă din nou când ai conexiune.', 'err'); return; }
+  b.disabled = true; b.textContent = 'Se instalează…';
+  await checkUpdate();
+  if(verBusy) return;   // it restarts
+  b.disabled = false; b.textContent = 'Actualizează acum';
+  await updCheck(true);
+  if(UPD.v) toast('Versiunea nouă nu s-a putut instala. Încearcă din nou peste un minut.', 'err');
+}
+function bindUpd(){
+  $('#upd-go').addEventListener('click', updAsk);
+  setTimeout(() => updCheck(true), 2500);
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') updCheck(); });
+  window.addEventListener('online', () => updCheck());
+  setInterval(() => { if(document.visibilityState === 'visible') updCheck(); }, 1200000);
 }
 function verAfterRestart(){
   const from = lsGet(LS_VER); if(!from) return;
@@ -4060,7 +4110,7 @@ function bindCloud(){
   $('#ac-form').addEventListener('submit', e => { e.preventDefault(); acSave(); });
   $('#ac-out').addEventListener('click', acOut);
   $('#ac-ver').addEventListener('click', checkUpdate);
-  verAfterRestart();
+  verAfterRestart(); bindUpd();
   $('#cf-ok').addEventListener('click', () => { $('#cf').hidden = true; const f = CF.fn; CF.fn = null; if(f) f(); });
   $('#cf-no').addEventListener('click', () => { $('#cf').hidden = true; CF.fn = null; });
   $('#hm-mig-go').addEventListener('click', migrate);
@@ -4105,10 +4155,10 @@ const LS_VIEW = 'inv_view';
 const D = {on:false, view:'caut', sort:{k:'', dir:1}, sel:'', dirty:false, delArm:false, session:[], pend:null, dl:''};
 const mqWide = window.matchMedia ? window.matchMedia('(min-width: 900px)') : null;
 function wantDesk(){ const v = lsGet(LS_VIEW); return v ? v === 'pc' : !!(mqWide && mqWide.matches); }
-function dkOff(){ D.on = false; $('#desk').hidden = true; $('#app').hidden = false; document.body.classList.remove('is-desk'); }
+function dkOff(){ D.on = false; $('#desk').hidden = true; $('#app').hidden = false; document.body.classList.remove('is-desk'); updBand(); }
 function enterApp(){
   if(wantDesk()){
-    D.on = true; $('#app').hidden = true; $('#desk').hidden = false; document.body.classList.add('is-desk');
+    D.on = true; $('#app').hidden = true; $('#desk').hidden = false; document.body.classList.add('is-desk'); updBand();
     dkShow(D.view); syncUI();
   } else { dkOff(); go('home'); }
 }
@@ -6060,10 +6110,10 @@ function fxRenderList(){
   er.hidden = !rules;
   const of = all.filter(d => d.tip === 'OF' && reserves(d, t)).length, pf = all.filter(d => d.tip === 'PF' && reserves(d, t)).length;
   const bo = bons.filter(b => b.stare === 'deschis').length;
-  const bTxt = `${bo} ${bo === 1 ? 'bon de pregătit' : 'bonuri de pregătit'}`;
+  const bTxt = bonCount();
   $('#fx-sum').textContent = !FX.ready && F ? 'Se încarcă…' : F
-    ? `${of} ${of === 1 ? 'ofertă activă' : 'oferte active'} · ${pf} ${pf === 1 ? 'proformă activă' : 'proforme active'} · ${all.filter(d => d.tip === 'FC').length} facturi · ${all.filter(d => d.tip === 'AV').length} avize · ${bTxt}`
-    : 'Bonuri de comandă · ' + bTxt;
+    ? `${of} ${of === 1 ? 'ofertă activă' : 'oferte active'} · ${pf} ${pf === 1 ? 'proformă activă' : 'proforme active'} · ${all.filter(d => d.tip === 'FC').length} facturi · ${all.filter(d => d.tip === 'AV').length} avize${bTxt ? ' · ' + bTxt : ''}`
+    : bTxt ? cap1(bTxt) : 'Niciun bon de comandă de pregătit';
   const al = $('#fx-alert'), sp = F ? spvPending() : {n:0}, ap = F ? avPending() : {n:0};
   if(sp.n || ap.n){
     al.className = 'fx-alert' + ((sp.n && sp.lvl === 'err') || (ap.n && ap.lvl === 'err') ? ' err' : '');
@@ -8355,28 +8405,41 @@ function bonLockErrs(id, linii){
 }
 const bonHasDl = id => { const b = FX.bons[id]; return !!b && !!b.dl && Object.values(b.dl).some(Boolean); };
 const facText = f => f ? ({FC:'facturat prin ', AV:'avizat prin ', OF:'ofertat prin ', PF:'proformă '}[f.tip] || '') + f.serie + ' ' + f.nr : '';
+// v36: the state follows the ticks and the parcel, by itself: rows not ticked = to prepare; all ticked = prepared; all in the
+// parcel = ready to go. "Finalizare" stays a step of its own (there one chooses if the stock goes down now).
+function bonSt(b){
+  const p = bonProg(b), n = p.left.length, ok = p.left.filter(r => r.ok).length, col = p.left.filter(r => r.sec === 'col').length;
+  const k = b.stare === 'anulat' ? 'off' : b.stare === 'livrat' || (p.total && !n && p.nDl) ? 'liv' : b.stare === 'pregatit' ? 'fin' : !n || ok < n ? 'pick' : col === n ? 'col' : 'done';
+  const t = {pick:'De pregătit · ' + ok + ' din ' + n, done:'Pregătit · ' + col + ' din ' + n + ' în colet', col:'În colet · gata de livrare'}[k] || '';
+  return {k, p, n, ok, col, t, part:p.nDl > 0 && n > 0};
+}
 function bonStateText(b){
-  const p = bonProg(b), part = p.nDl > 0 && p.left.length > 0;
-  if(b.stare === 'anulat') return p.nDl ? 'Livrat parțial · restul anulat' : 'Anulat';
-  const fac = b.fac && !b.dl ? ' · ' + facText(b.fac) : '';
-  if(b.stare === 'livrat' || (p.total && !p.left.length && p.nDl)) return 'Livrat' + fac;
-  if(part) return 'Livrat parțial · ' + (b.stare === 'pregatit' ? 'pregătit' : 'gata ' + p.done + ' din ' + p.total);
-  if(b.stare === 'pregatit') return 'Pregătit' + (b.fin && b.fin.nm ? ' de ' + b.fin.nm : '') + (scazOn(b) ? ' · scăzut din stoc' : '') + fac;
-  return 'De pregătit · ' + p.done + ' din ' + p.total + fac;
+  const z = bonSt(b), fac = b.fac && !b.dl ? ' · ' + facText(b.fac) : '';
+  if(z.k === 'off') return z.p.nDl ? 'Livrat parțial · restul anulat' : 'Anulat';
+  if(z.k === 'liv') return 'Livrat' + fac;
+  if(z.part) return 'Livrat parțial · restul ' + {fin:'finalizat', pick:'de pregătit, ' + z.ok + ' din ' + z.n + ' gata', done:'pregătit, ' + z.col + ' din ' + z.n + ' în colet', col:'în colet'}[z.k];
+  if(z.k === 'fin') return 'Finalizat' + (b.fin && b.fin.nm ? ' de ' + b.fin.nm : '') + (scazOn(b) ? ' · scăzut din stoc' : '') + fac;
+  return z.t + fac;
+}
+// "bonuri de comandă: 2 de pregătit · 1 pregătit · 1 gata de livrare"; '' when there are none open
+function bonCount(){
+  const c = {pick:0, done:0, col:0}; bnAll().forEach(b => { if(b.stare === 'deschis'){ const k = bonSt(b).k; if(c[k] != null) c[k]++; } });
+  const t = [c.pick && c.pick + ' de pregătit', c.done && c.done + (c.done === 1 ? ' pregătit' : ' pregătite'), c.col && c.col + ' gata de livrare'].filter(Boolean);
+  return t.length ? 'bonuri de comandă: ' + t.join(' · ') : '';
 }
 function bonCard(b){
-  const p = bonProg(b), n = (b.linii || []).length, q = (b.linii || []).reduce((a, l) => a + (+l.cant || 0), 0), chips = [];
-  const nCol = p.all.filter(r => r.sec === 'col').length, part = p.nDl > 0 && p.left.length > 0;
-  if(b.stare === 'anulat') chips.push(['off', p.nDl ? 'Livrat parțial · restul anulat' : 'Anulat']);
-  else if(b.stare === 'livrat' || (p.total && !p.left.length && p.nDl)) chips.push(['ok', 'Livrat']);
+  const z = bonSt(b), p = z.p, n = (b.linii || []).length, q = (b.linii || []).reduce((a, l) => a + (+l.cant || 0), 0), chips = [];
+  const cmdLeft = p.cmd.filter(r => !r.ok && !r.dl).length;   // still to order or on the way
+  if(z.k === 'off') chips.push(['off', p.nDl ? 'Livrat parțial · restul anulat' : 'Anulat']);
+  else if(z.k === 'liv') chips.push(['ok', 'Livrat']);
   else {
-    if(part) chips.push(['warn', 'Livrat parțial']);
-    if(b.stare === 'pregatit') chips.push(['ok', 'Pregătit' + (b.fin && b.fin.t ? ' · ' + whenStr(b.fin.t) : '')]);
-    else chips.push([p.done ? 'warn' : '', 'De pregătit · ' + p.done + ' din ' + p.total]);
-    if(nCol) chips.push(['rz', nCol + ' în colet']);
+    if(z.part) chips.push(['warn', 'Livrat parțial']);
+    if(z.k === 'fin') chips.push(['ok', 'Finalizat' + (b.fin && b.fin.t ? ' · ' + whenStr(b.fin.t) : '')]);
+    else chips.push([z.k === 'pick' ? (z.ok ? 'warn' : '') : 'ok', z.t]);
+    if(z.col && (z.k === 'pick' || z.k === 'fin')) chips.push(['rz', z.col + ' în colet']);
   }
   if(b.etapa) chips.push(['', 'Etapa ' + b.etapa]);
-  if(b.stare === 'deschis' && p.cmd.length) chips.push(['rz', p.cmd.length + ' de comandat']);
+  if(b.stare === 'deschis' && cmdLeft) chips.push(['rz', cmdLeft + ' de comandat']);
   if(b.stare === 'deschis' && p.changed) chips.push(['warn', p.changed === 1 ? 'Un rând modificat' : p.changed + ' rânduri modificate']);
   if(scazOn(b)) chips.push(['rz', 'Scăzut din stoc']);
   if(b.fac && !b.dl) chips.push(['ok', cap1(facText(b.fac))]);
@@ -8678,11 +8741,11 @@ function bonFinish(id){
   }
   const lab = 'Bonul ' + b.serie + ' ' + b.nr;
   if(!bonCanScad(b)){
-    confirmDlg('Finalizezi bonul?', lab + ' se marchează „Pregătit”. Stocul nu se schimbă: se scade la factură sau aviz.', 'Finalizează', () => bonFin(id, false));
+    confirmDlg('Finalizezi bonul?', lab + ' se marchează „Finalizat”. Stocul nu se schimbă: se scade la factură sau aviz.', 'Finalizează', () => bonFin(id, false));
     return;
   }
   const {add, back, had} = bonScadPlan(b), nh = scazTot(had), na = scazTot(add), nb = scazTot(back);
-  fxAsk('Finalizați bonul?', `<p>${esc(lab)} se marchează „Pregătit”.</p>` +
+  fxAsk('Finalizați bonul?', `<p>${esc(lab)} se marchează „Finalizat”.</p>` +
     '<p><b style="font-family:inherit">Finalizează</b>: stocul nu se schimbă; se scade la factură sau aviz.</p>' +
     `<p><b style="font-family:inherit">Finalizează și scade din stoc</b>: ${na ? 'bucățile pregătite se scad acum de pe rafturi' : 'nu mai e nimic de scăzut'}; factura sau avizul de după nu le mai scad încă o dată.</p>` +
     (na ? `<ul>${scazList(add, '−')}</ul>` : '') +
@@ -8702,7 +8765,7 @@ const scazList = (r, sign) => Object.entries(r || {}).filter(([, q]) => +q > 0).
 function bonFin(id, scad, backOk){
   const b = FX.bons[id]; if(!b || b.stare !== 'deschis') return;
   const m = me(), fin = {nm:m.nm, em:m.em, t:Date.now()}, lab = 'Bonul ' + b.serie + ' ' + b.nr;
-  if(!scad || !bonCanScad(b)){ bonPatch(id, {stare:'pregatit', fin}, lab + ' e pregătit.'); return; }
+  if(!scad || !bonCanScad(b)){ bonPatch(id, {stare:'pregatit', fin}, lab + ' e finalizat.'); return; }
   const {need, had} = bonScadPlan(b), agg = new Map(), r = {};
   new Set([...need.keys(), ...Object.keys(had)]).forEach(rid => {
     const n = need.get(rid) || 0, h = +had[rid] || 0, d = n - h;
@@ -8710,7 +8773,7 @@ function bonFin(id, scad, backOk){
     r[rid] = d < 0 && !backOk ? h : n;   // every row written, so a row no longer used is set to 0
   });
   const so = stockDelta(agg, 'Bon ' + b.serie + ' ' + b.nr + (b.client && b.client.den ? ' · ' + b.client.den : ''), 'bon');
-  bonPatchSo(id, {stare:'pregatit', fin, scaz:{t:fin.t, nm:m.nm, em:m.em, r, dus:null}}, so, lab + ' e pregătit; bucățile au fost scăzute din stoc.');
+  bonPatchSo(id, {stare:'pregatit', fin, scaz:{t:fin.t, nm:m.nm, em:m.em, r, dus:null}}, so, lab + ' e finalizat; bucățile au fost scăzute din stoc.');
 }
 // a bon changed together with the stock
 function bonPatchSo(id, fields, so, msg){
@@ -8733,8 +8796,8 @@ const scazBackOn = () => { const x = $('#fxq-back'); return !!(x && x.checked); 
 function bonReopen(id){
   const b = FX.bons[id]; if(!b) return;
   const r = scazR(b), n = scazTot(r);
-  if(!n){ confirmDlg('Redeschizi bonul?', 'Bonul revine la „De pregătit”; bifele rămân.', 'Redeschide', () => bonPatch(id, {stare:'deschis', fin:null}, 'Bonul a fost redeschis.')); return; }
-  fxAsk('Redeschideți bonul?', '<p>Bonul revine la „De pregătit”; bifele rămân.</p>' +
+  if(!n){ confirmDlg('Redeschizi bonul?', 'Bonul nu mai e finalizat; bifele și coletul rămân.', 'Redeschide', () => bonPatch(id, {stare:'deschis', fin:null}, 'Bonul a fost redeschis.')); return; }
+  fxAsk('Redeschideți bonul?', '<p>Bonul nu mai e finalizat; bifele și coletul rămân.</p>' +
     scazBackHtml(r, n, 'Debifați doar dacă bucățile rămân deoparte, pregătite pentru același client: bonul ține minte că sunt deja scăzute și nu le mai scade încă o dată.'),
     [{l:'Redeschide', fn:() => bonUnscad(id, {stare:'deschis', fin:null}, scazBackOn(), 'Bonul a fost redeschis.')}, {l:'Înapoi'}]);
 }
@@ -8983,8 +9046,7 @@ function fxPend(){
 }
 function fxHome(){
   const b = $('#hm-fact'); if(!b) return;
-  const p = fxPend(), s = $('#hm-fact-s'), bo = fxAny() ? bnAll().filter(x => x.stare === 'deschis').length : 0;
-  const bt = bo ? bo + (bo === 1 ? ' bon de comandă de pregătit' : ' bonuri de comandă de pregătit') : '';
+  const p = fxPend(), s = $('#hm-fact-s'), bt = fxAny() ? bonCount() : '';
   b.classList.toggle('alert', !!p.n); b.classList.toggle('err', !!p.n && p.lvl === 'err');
   s.textContent = p.n ? p.txt + (bt ? ' · ' + bt : '') : bt ? cap1(bt) : fxCan() ? 'Oferte, proforme, facturi, avize și bonuri de comandă' : 'Bonuri de comandă pentru depozit';
 }
