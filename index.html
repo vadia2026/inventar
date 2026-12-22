@@ -832,6 +832,21 @@ body.is-desk .fx-home{display:none}
 .bn-t2{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;border:0;background:transparent;color:var(--ink);font:600 15px/1.1 var(--f-body);text-align:left}
 .fx .bn-sx input{height:42px;font-size:15px}
 .bn-c.ok .bn-ch > b:first-child{color:var(--ok)}
+.sw-l{display:flex;flex-direction:column;gap:8px}
+.sw-r{border:2px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.sw-r.on{border-color:var(--steel)}
+.sw-r .ck>span,.sw-n>span,.sw-q>span,.sw-m{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere;font-size:15px;line-height:1.35}
+.sw-r small,.sw-m small,.sw-tot small{font-size:13px;font-weight:500;color:var(--muted)}
+.sw-q{display:grid;grid-template-columns:minmax(0,1fr) 96px;align-items:center;gap:10px}
+.sw-q input,.sw-m input{height:44px;border:2px solid var(--line);border-radius:10px;padding:0 8px;font:600 16px var(--f-body);background:var(--bg);color:var(--ink);min-width:0}
+.sw-q input{text-align:center}
+.sw-m input{width:100%;font-weight:500}
+.sw-sh{display:flex;flex-direction:column;gap:6px;padding-left:32px}
+.sw-tot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;font-size:16px}
+.sw-tot b{font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sw-tot small{grid-column:1 / 3}
+.sw-tot[hidden]{display:none}
+.sw-err{color:var(--err);font-weight:600;font-size:15px;margin:0}
 .bn-stg{display:flex;flex-direction:column;gap:8px}
 .bn-stg label{display:grid;grid-template-columns:minmax(0,1fr) 96px;align-items:center;gap:10px;font-size:15px}
 .bn-stg label span{display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
@@ -3731,7 +3746,7 @@ async function acOut(){
 
 /* ---------- app version: shown in the account window; a tap checks the site for a newer one and restarts into it ---------- */
 // keep the same number in sw.js (const VERSION); every update goes up by one: 1.0, 2.0, 3.0 ...
-const APP_VER = '34.0', LS_VER = 'app_ver_from';
+const APP_VER = '35.0', LS_VER = 'app_ver_from';
 let verBusy = false;
 const verNum = v => parseFloat(v) || 0;
 function verMsg(msg){ const e = $('#ac-vmsg'); e.hidden = !msg; e.textContent = msg || ''; }
@@ -4879,7 +4894,7 @@ function docCalc(d){
   const dval = +d.dval || 0;
   const ddisc = d.dtip === '%' ? r2(sub * dval / 100) : r2(dval);
   const base = r2(sub - ddisc);
-  const tva = r2(base * cota / 100);
+  const tva = d.tvx != null && cota ? r2(+d.tvx) : r2(base * cota / 100);   // tvx: the last storno in part (v35)
   const total = r2(base + tva);
   const curs = +d.curs || 0;
   // a document in euro paid in lei: the rate of the payment (fixed, or the BNR rate) and the total in lei
@@ -5007,7 +5022,7 @@ function efacturaXML(d, firma){
   const c = docCalc(d), cur = d.mon || 'RON', reg = d.reg || 'S';
   const id = d.serie + ' ' + d.nr;
   const notes = [];
-  if(d.sto) notes.push(`Stornare a facturii ${d.sto.serie} ${d.sto.nr} din ${d.sto.dataRo}.`);
+  if(d.sto) notes.push(stoText(d));
   if(REG[reg].text) notes.push(REG[reg].text);
   if(d.ment) notes.push(d.ment);
   const plt = pleiText(d, c); if(plt) notes.push(plt);
@@ -5326,7 +5341,7 @@ async function docPDFd(d, firma, o, lv){
   plt.forEach((t, i) => { font(true, i ? 9 : 10, i ? MUT : INK); const parts = pdf.splitTextToSize(t, CW); room(parts.length * 4.8 + 3); pdf.text(parts, M, y + 1); y += parts.length * (i ? 4.2 : 4.8) + (i || plt.length === 1 ? 3 : 0.4); });
   // mentions: [Romanian, English] (no English: printed as written)
   const ment = [];
-  if(d.sto) ment.push([`Stornare a facturii ${d.sto.serie} ${d.sto.nr} din ${d.sto.dataRo}.`, `Reversal of invoice ${d.sto.serie} ${d.sto.nr} dated ${d.sto.dataRo}.`]);
+  if(d.sto) ment.push([stoText(d), stoTextEn(d)]);
   if(!av && REG[d.reg] && REG[d.reg].text) ment.push([REG[d.reg].text, REG_EN[d.reg]]);
   if(d.tip === 'PF') ment.push(['Factura proformă nu este document fiscal.', 'This proforma invoice is not a tax document.']);
   if(d.cc && (d.linii || []).some(l => l.np)) ment.push(['Produsele fără preț („—”) nu sunt incluse în total; prețul lor se stabilește la facturare.']);
@@ -5779,7 +5794,7 @@ function bonCanScad(b){
 function delivered(){
   const m = new Map();
   Object.entries(FX.docs).forEach(([id, d]) => {
-    if(!d.part || !d.part.id || d.stare === 'anulata' || d.stornata || d.sto) return;
+    if(!d.part || !d.part.id || d.stare === 'anulata' || (stoAll(d) && !d.stornata.par) || d.sto) return;
     const e = m.get(d.part.id) || {q:new Map(), r:new Map(), docs:[]};
     e.docs.push(id);
     (d.linii || []).forEach(l => {
@@ -5974,8 +5989,8 @@ function fxChips(d){
   const t = todayS(), c = [];
   if(d.tip === 'FC'){
     if(d.stare === 'anulata') return [['off', 'Anulată' + (d.anul && d.anul.t ? ' · ' + whenStr(d.anul.t) : '')]];
-    if(d.sto) c.push(['off', 'Storno la ' + d.sto.serie + ' ' + d.sto.nr]);
-    if(d.stornata) c.push(['off', 'Stornată prin ' + d.stornata.serie + ' ' + d.stornata.nr]);
+    if(d.sto) c.push(['off', (d.sto.par ? 'Storno parțial la ' : 'Storno la ') + d.sto.serie + ' ' + d.sto.nr]);
+    const sr = stoRefs(d); if(sr.length) c.push([stoAll(d) ? 'off' : 'warn', (stoAll(d) ? 'Stornată' : 'Stornată parțial') + (sr.length === 1 ? ' prin ' + sr[0].serie + ' ' + sr[0].nr : ' · ' + sr.length + ' facturi de stornare')]);
     if(d.data > t) c.push(['warn', 'Cu data ' + roDate(d.data)]);
     const s = spvInfo(d);
     if(s) c.push(s.sent ? ['ok', 'Trimisă în SPV'] : [s.lvl, 'Netrimisă în SPV · ' + (s.left < 0 ? 'termen depășit' : s.left === 0 ? 'azi e ultima zi' : 'până la ' + roDate(s.due))]);
@@ -6011,7 +6026,7 @@ function fxChips(d){
 const ordPcs = d => (d.linii || []).reduce((a, l) => a + (isServ(l) || !(+l.cant > 0) ? 0 : +l.cant), 0);
 const dlvPcs = (d, dl) => (d.linii || []).reduce((a, l, i) => a + (isServ(l) ? 0 : Math.min(+l.cant || 0, dl.q.get(i) || 0)), 0);
 const chipsHtml = d => fxChips(d).map(([k, l]) => `<span class="fst${k ? ' ' + k : ''}">${esc(l)}</span>`).join('');
-const isOff = d => ['anulata', 'transf', 'facturat', 'revenit', 'scazut'].includes(d.stare) || !!d.stornata || (d.tip === 'OF' && d.stare === 'activa' && (d.valab || '') < todayS());
+const isOff = d => ['anulata', 'transf', 'facturat', 'revenit', 'scazut'].includes(d.stare) || stoAll(d) || (d.tip === 'OF' && d.stare === 'activa' && (d.valab || '') < todayS());
 function fxMatch(d, q){
   const c = d.client || {};
   return [c.den, c.cui, d.serie + d.nr, d.nr, String(d.n || ''), d.tloc, d.ord ? d.ord.serie + d.ord.nr : ''].some(v => compact(v).includes(q)) ||
@@ -6144,9 +6159,9 @@ function fxRenderDoc(){
   if(d.tip === 'FC'){
     const off = d.stare === 'anulata';
     if(s) acts.push(A('xml', 'Fișier e-Factura (XML)'), s.sent ? A('spv-nu', 'Marchează netrimisă în SPV', 'ghost') : A('spv-da', 'Marchează trimisă în SPV', s.lvl === 'err' ? 'warn' : ''));
-    if(!d.sto && !d.stornata && !off) acts.push(A('bon', d.bk && d.bon ? 'Bonul de comandă ' + d.bon.serie + ' ' + d.bon.nr : bonLabel(id)));
+    if(!d.sto && !stoAll(d) && !off) acts.push(A('bon', d.bk && d.bon ? 'Bonul de comandă ' + d.bon.serie + ' ' + d.bon.nr : bonLabel(id)));
     if(fcCanCancel(d)) acts.push(A('fc-cancel', 'Anulează factura', 'danger'));
-    if(!d.sto && !d.stornata && !off) acts.push(A('storno', 'Stornează factura', 'danger'));
+    if(!d.sto && !stoAll(d) && !off) acts.push(A('storno', stoPart(d) ? 'Stornează din ce a rămas' : 'Stornează factura', 'danger'));
     acts.push(A('dup', 'Factură nouă după aceasta', 'ghost'));
   } else if(av){
     if(d.motiv === 'V' && active) acts.push(A('av-fc', 'Fă factură din aviz'));
@@ -6172,6 +6187,8 @@ function fxRenderDoc(){
   if(d.tip === 'OF') kv.push(['Valabilă până la', roDate(d.valab)]);
   const dl = (d.tip === 'OF' || d.tip === 'PF') ? dlvOf(id) : null;
   if(dl) kv.push(['Livrat', fmt(dlvPcs(d, dl)) + ' din ' + fmt(ordPcs(d)) + ' buc, cu ' + (dl.docs.length === 1 ? 'un document' : dl.docs.length + ' documente')]);
+  if(d.sto && d.sto.mot) kv.push(['Motivul stornării', d.sto.mot]);
+  if(d.tip === 'FC' && d.stornata && d.stornata.par){ const z = stoSum(d); kv.push(['Stornat până acum', m2(r2(z.b + z.t)) + ' ' + (d.mon || 'RON')], ['Rămas după stornare', m2(r2(c.total - z.b - z.t)) + ' ' + (d.mon || 'RON')]); }
   if(d.intoc) kv.push(['Întocmit de', d.intoc + ' (pe document)']);
   if(lg !== 'ro') kv.push(['Limba PDF', LANGS[lg]]);
   if(d.tip === 'FC' && d.stare === 'anulata') kv.push(['Anulată', (d.anul ? [d.anul.nm, whenStr(d.anul.t)].filter(Boolean).join(', ') : '') || 'da']);
@@ -6193,8 +6210,8 @@ function fxRenderDoc(){
   if(d.avize && d.avize.length) meta.push('Din ' + d.avize.map(a => link(Object.assign({tip:'AV'}, a))).join(', ') + '.');
   if(d.dest && d.dest.length) meta.push('Transformat în ' + d.dest.map(link).join(', ') + '.');
   if(d.fc) meta.push('Facturat prin ' + link(Object.assign({tip:'FC'}, d.fc)) + '.');
-  if(d.sto) meta.push('Stornează ' + link({tip:'FC', id:d.sto.id, serie:d.sto.serie, nr:d.sto.nr}) + '.');
-  if(d.stornata) meta.push('Stornată prin ' + link({tip:'FC', id:d.stornata.id, serie:d.stornata.serie, nr:d.stornata.nr}) + '.');
+  if(d.sto) meta.push((d.sto.par ? 'Stornează parțial ' : 'Stornează ') + link({tip:'FC', id:d.sto.id, serie:d.sto.serie, nr:d.sto.nr}) + '.');
+  const srs = stoRefs(d); if(srs.length) meta.push((stoAll(d) ? 'Stornată' : 'Stornată parțial') + ' prin ' + srs.map(x => link({tip:'FC', id:x.id, serie:x.serie, nr:x.nr})).join(', ') + '.');
   if(d.tip === 'OF') meta.push('Numărul ' + esc(d.serie + ' ' + d.nr) + ' e doar pentru evidența internă: nu apare pe oferta trimisă clientului.');
   const who = av ? (MOTIV[d.motiv] || {}).who || 'Destinatar' : 'Client';
   const priced = !(av && !d.cp);
@@ -6206,7 +6223,7 @@ function fxRenderDoc(){
     (av && d.motiv === 'T' ? `<section class="fx-sec"><h3>Transfer</h3><div class="fx-party"><b>Spre ${esc(d.tloc || '')}</b><span>Bucățile au fost mutate din raftul de plecare pe acest raft.</span></div></section>`
       : `<section class="fx-sec"><h3>${esc(who)}</h3>${partyHtml(d.client || {})}</section>`) +
     `<section class="fx-sec"><h3>Produse${av ? '' : ' și servicii'}</h3>${crRows(d, c.lines, (l, i) => `<div class="fx-ln"><span class="n">${i + 1}.</span><span class="d">${esc(l.den)}${l.det ? `<small class="fx-lnd">${esc(l.det)}</small>` : ''}</span><span class="v">${priced ? m2(l.val) : qf(l.cant) + ' ' + esc((UM[l.um] || UM.buc)[0])}</span>` +
-      `<span class="q">${priced ? qf(l.cant) + ' ' + esc((UM[l.um] || UM.buc)[0]) + ' × ' + m2(l.pn) + ' ' + esc(d.mon) + (l.disc ? ' (preț listă ' + m2(l.pret) + ', discount ' + qf(l.disc) + '%)' : '') + (d.cv && l.pe != null ? ' (' + m2(l.pe) + ' EUR)' : '') : ''}${av && d.motiv === 'T' && lineSur(l).length ? ' · din ' + esc(surLocs(l)) : ''}${l.av ? ' · din avizul ' + esc((FX.docs[l.av] || {}).nr || '') : ''}</span></div>`)}</section>` +
+      `<span class="q">${priced ? qf(l.cant) + ' ' + esc((UM[l.um] || UM.buc)[0]) + ' × ' + m2(l.pn) + ' ' + esc(d.mon) + (l.disc ? ' (preț listă ' + m2(l.pret) + ', discount ' + qf(l.disc) + '%)' : '') + (d.cv && l.pe != null ? ' (' + m2(l.pe) + ' EUR)' : '') : ''}${av && d.motiv === 'T' && lineSur(l).length ? ' · din ' + esc(surLocs(l)) : ''}${l.av ? ' · din avizul ' + esc((FX.docs[l.av] || {}).nr || '') : ''}${d.tip === 'FC' && d.stornata && d.stornata.par && stoDone(d, i) ? ' · stornat ' + qf(stoDone(d, i)) + ', rămas ' + qf(r3(l.cant - stoDone(d, i))) : ''}${d.sto && l.nb ? ' · ' + fmt(+l.nb) + ' buc nu au revenit în stoc' : ''}</span></div>`)}</section>` +
     bonsSec(id) +
     `<section class="fx-sec">${totHtml(c, d)}</section>` +
     ((d.ment || ((d.tip === 'FC' || d.tip === 'AV') && d.mfix)) ? `<section class="fx-sec"><h3>Mențiuni</h3><p style="margin:0;white-space:pre-wrap">${esc([d.ment, d.tip === 'FC' || d.tip === 'AV' ? d.mfix : ''].filter(Boolean).join('\n'))}</p></section>` : '') +
@@ -6730,7 +6747,7 @@ function fxEditOpen(mode, id, tip, keys){
   }
   else {
     FX.ed = edFrom(d.sto ? 'FC' : d.tip, d, 'new');
-    if(d.sto) FX.ed.linii.forEach(l => { l.cant = numStr(Math.abs(num0(l.cant))); });
+    if(d.sto){ FX.ed.linii.forEach(l => { l.cant = numStr(Math.abs(num0(l.cant))); }); if(FX.ed.dtip === 'v') FX.ed.dval = numStr(Math.abs(num0(FX.ed.dval)) || ''); }
   }
   fxPage('ed');
 }
@@ -7618,40 +7635,214 @@ function fxAvGone(id){
     fxPatch(id, {stare:'scazut', fin:Date.now()}, 'Bucățile au fost scăzute din stoc.', so.ops, so);
   });
 }
-function fxStorno(id){
-  const o = FX.docs[id]; if(!o) return;
-  const n = (o.linii || []).reduce((a, l) => a + (+l.cant > 0 ? surQ(l) : 0), 0);
-  fxAsk('Stornezi factura ' + o.serie + ' ' + o.nr + '?',
-    `<p>Se emite o factură nouă de stornare, din seria <b>VAD CJ</b>, cu aceleași produse cu minus (total −${m2(o.total)} ${esc(o.mon)}). Factura ${esc(o.serie + ' ' + o.nr)} rămâne în evidență, marcată „Stornată”.</p>` +
-    (n ? `<label class="ck"><input type="checkbox" id="fxq-back" checked> Readu în stoc bucățile facturate (${fmt(n)} buc)</label><ul>${lineList(o, '+')}</ul>` : '') +
-    (o.spv ? '<p class="who">Factura de stornare se trimite și ea în SPV, în 5 zile lucrătoare.</p>' : '') + '<p class="who">Emiterea are nevoie de internet.</p>',
-    [{l:'Stornează', cls:'danger', fn:() => { const b = $('#fxq-back'); fxIssueStorno(id, !!(b && b.checked)); }}, {l:'Înapoi'}]);
+/* v35: an invoice stornoed in part. Some of its lines, or some of the pieces of a line, go on a storno invoice; what is
+   left can be stornoed later, never more than was invoiced. On the invoice (the only field the rules let us change is
+   "stornata"): {id, serie, nr} = stornoed whole; {par:[{id, serie, nr, data}], q:{line: quantity}, r:{line: {shelf row:
+   pieces put back}}, sum:{b, t, d, e}} = in part; when nothing is left it also gets the id, serie, nr of the last one.
+   On the storno: sto.par = in part, sto.mot = the reason; its lines keep "so" (the line of the invoice) and "nb"
+   (pieces that did not go back on the shelf). The bon and the offer change only when the whole invoice goes at once. */
+const r3 = v => Math.round((+v || 0) * 1000) / 1000;
+const stoAll = d => !!(d && d.stornata && d.stornata.id);
+const stoPart = d => !!(d && d.stornata && !d.stornata.id && (d.stornata.par || []).length);
+const stoDone = (d, i) => +(((d.stornata || {}).q || {})[i]) || 0;
+const stoLeft = (d, i) => stoAll(d) ? 0 : Math.max(0, r3((+(d.linii[i] || {}).cant || 0) - stoDone(d, i)));
+const stoSig = st => !st ? '' : (st.id || '') + '|' + (st.par || []).map(p => p.id).join(',');
+const stoSum = d => Object.assign({b:0, t:0, d:0, e:0}, (d.stornata || {}).sum || {});
+const umN = l => (UM[l.um] || UM.buc)[0];
+// the shelves of a line and how many pieces can still go back on each
+const stoShelves = (d, i) => { const b = ((d.stornata || {}).r || {})[i] || {}; return lineSur(d.linii[i]).filter(x => x.rid && +x.q > 0).map(x => Object.assign({}, x, {max:Math.max(0, (+x.q || 0) - (+b[x.rid] || 0))})); };
+function stoSplit(sh, q){ const o = {}; let n = Math.floor(q); sh.forEach(x => { const k = Math.min(n, x.max); o[x.rid] = k; n -= k; }); return o; }
+// the storno invoice for the chosen lines: items [{i, q, back:{rid: pieces}}]; null when nothing is chosen
+function stoMake(o, id, items, mot, date){
+  const had = !!o.stornata, src = docCalc(o), all = o.linii || [], sum = stoSum(o);
+  const qOf = new Map(items.map(x => [x.i, x.q])), last = all.every((l, i) => !(+l.cant > 0) || stoLeft(o, i) <= r3(qOf.get(i) || 0));
+  const whole = last && !had, pick = whole ? all.map((l, i) => items.find(x => x.i === i) || {i, q:+l.cant || 0, back:{}}) : items;
+  if(!pick.length) return null;
+  const ret = [], linii = pick.map(x => {
+    const l = all[x.i], sh = stoShelves(o, x.i), put = sh.filter(s => +x.back[s.rid] > 0).map(s => ({rid:s.rid, q:+x.back[s.rid]}));
+    put.forEach(p => ret.push(Object.assign({i:x.i}, p)));
+    const n = Object.assign({}, l, {cant:-x.q, so:x.i});
+    if(sh.length){
+      // what went back on each shelf; the pieces that did not go back stay written on the shelves they were taken from
+      const m = new Map(put.map(p => [p.rid, p.q])), back = put.reduce((a, p) => a + p.q, 0);
+      let rest = Math.min(Math.floor(x.q), sh.reduce((a, s) => a + s.max, 0)) - back;
+      sh.forEach(s => { const k = Math.min(Math.max(0, rest), s.max - (m.get(s.rid) || 0)); if(k > 0){ m.set(s.rid, (m.get(s.rid) || 0) + k); rest -= k; } });
+      if(!whole || l.sur) n.sur = sh.filter(s => m.get(s.rid) > 0).map(s => { const y = Object.assign({}, s, {q:m.get(s.rid)}); delete y.max; return y; });
+      const nb = Math.min(Math.floor(x.q), sh.reduce((a, s) => a + s.max, 0)) - back; if(nb > 0) n.nb = nb;
+    }
+    return n;
+  });
+  const doc = {tip:'FC', client:o.client, cid:o.cid || '', mon:o.mon, reg:o.reg, cota:o.cota, curs:o.curs || 0, cursd:o.cursd || '', plei:o.plei || null,
+    ...(o.cv ? {cv:o.cv} : {}), data:date, scad:date, valab:'', linii, dtip:o.dtip || '%', dval:+o.dval || 0, ment:'',
+    plata:o.plata ? {mod:o.plata.mod, zile:0} : null,
+    sto:{id, serie:o.serie, nr:o.nr, data:o.data, dataRo:roDate(o.data), ...(whole ? {} : {par:true}), ...(mot ? {mot} : {})}, ...(o.lang ? {lang:o.lang} : {})};
+  // a discount written as a sum goes in proportion; the last storno takes what is left of it, so the sums meet
+  const sub = Math.abs(docCalc(Object.assign({}, doc, {dtip:'%', dval:0})).sub);
+  if(o.dtip === 'v'){
+    const k = src.sub ? sub / src.sub : 0, full = +o.dval || 0, e = +o.dve || 0;
+    doc.dval = whole ? -full : -(last ? r2(full - sum.d) : r2(full * k));
+    if(o.dve != null) doc.dve = whole ? -e : -(last ? r2(e - sum.e) : r2(e * k));
+  }
+  let c = docCalc(doc);
+  if(last && !whole){
+    // the last one: roundings of the earlier ones (a cent of discount or VAT) are made up here
+    const rd = r2(src.ddisc - sum.d); if(doc.dtip === '%' && rd !== -c.ddisc && Math.abs(rd + c.ddisc) < 0.1){ doc.dtip = 'v'; doc.dval = -rd; c = docCalc(doc); }
+    const rt = r2(src.tva - sum.t); if(r2(src.base - sum.b) === r2(-c.base) && rt !== r2(-c.tva) && Math.abs(rt + c.tva) < 0.1){ doc.tvx = -rt; c = docCalc(doc); }
+  }
+  return {doc, c, whole, last, ret};
 }
-async function fxIssueStorno(id, back){
+// what the invoice keeps about it
+function stoMark(o, M, ref){
+  if(M.whole) return {id:ref.id, serie:ref.serie, nr:ref.nr};
+  const st = o.stornata || {}, q = Object.assign({}, st.q), r = {}, s = stoSum(o);
+  Object.entries(st.r || {}).forEach(([k, v]) => { r[k] = Object.assign({}, v); });
+  M.doc.linii.forEach(l => { q[l.so] = r3((+q[l.so] || 0) - l.cant); });
+  M.ret.forEach(x => { r[x.i] = r[x.i] || {}; r[x.i][x.rid] = (+r[x.i][x.rid] || 0) + x.q; });
+  return {par:(st.par || []).concat([{id:ref.id, serie:ref.serie, nr:ref.nr, data:M.doc.data}]), q, r,
+    sum:{b:r2(s.b - M.c.base), t:r2(s.t - M.c.tva), d:r2(s.d - M.c.ddisc), e:r2(s.e - (+M.doc.dve || 0))}, ...(M.last ? {id:ref.id, serie:ref.serie, nr:ref.nr} : {})};
+}
+const stoRefs = d => (d.stornata && d.stornata.par && d.stornata.par.length ? d.stornata.par : d.stornata && d.stornata.id ? [d.stornata] : []);
+// the sentence on the storno: "Stornare parțială a facturii VAD CJ 000012 din 18.12.2026. Motivul: retur marfă."
+const dotEnd = s => /[.!?…]$/.test(s) ? s : s + '.';
+const stoText = d => `${d.sto.par ? 'Stornare parțială' : 'Stornare'} a facturii ${d.sto.serie} ${d.sto.nr} din ${d.sto.dataRo}.` + (d.sto.mot ? ' Motivul: ' + dotEnd(d.sto.mot) : '');
+const stoTextEn = d => `${d.sto.par ? 'Partial reversal' : 'Reversal'} of invoice ${d.sto.serie} ${d.sto.nr} dated ${d.sto.dataRo}.` + (d.sto.mot ? ' Reason: ' + dotEnd(d.sto.mot) : '');
+
+/* the window: the whole invoice (or all that is left), or only some lines; per line how many, and if they go back in stock */
+function fxStorno(id){
+  const o = FX.docs[id]; if(!o || o.tip !== 'FC' || o.sto || stoAll(o) || o.stare === 'anulata') return;
+  FX.sw = {id, mode:'all', mot:'', sig:stoSig(o.stornata), rows:(o.linii || []).map((l, i) => {
+    const left = stoLeft(o, i), sh = stoShelves(o, i);
+    return {i, l, left, sh, on:false, q:numStr(left), back:true, put:Object.fromEntries(Object.entries(stoSplit(sh, left)).map(([k, v]) => [k, String(v)]))};
+  }).filter(x => x.left > 0)};
+  fxAsk('Stornați factura ' + o.serie + ' ' + o.nr + '?', '', [{l:'Stornează', cls:'danger', fn:swGo}, {l:'Înapoi'}]);
+  swDraw();
+}
+const swOn = () => FX.sw.rows.filter(x => FX.sw.mode === 'all' || x.on);
+const swMax = x => x.sh.reduce((a, s) => a + s.max, 0);
+// the quantity typed for a line: NaN when it is not right
+function swQ(x){
+  if(FX.sw.mode === 'all') return x.left;
+  const v = numIn(x.q); return isNaN(v) || v <= 0 || r3(v) > x.left || (x.sh.length && v !== Math.floor(v)) ? NaN : r3(v);
+}
+function swRead(){
+  const S = FX.sw, o = FX.docs[S.id], errs = [], items = [];
+  swOn().forEach(x => {
+    const q = swQ(x), un = umN(x.l), back = {};
+    if(isNaN(q)){ errs.push(`${x.l.den}: scrieți cât stornați, cel mult ${qf(x.left)} ${un}${x.sh.length ? ' (număr întreg)' : ''}.`); return; }
+    if(x.sh.length && x.back){
+      let n = 0, bad = false;
+      if(x.sh.length === 1){ back[x.sh[0].rid] = Math.min(Math.floor(q), x.sh[0].max); }
+      else x.sh.forEach(s => {
+        const t = String(x.put[s.rid] || '').trim(), v = t === '' ? 0 : numIn(t);
+        if(isNaN(v) || v < 0 || v !== Math.floor(v) || v > s.max){ bad = true; errs.push(`${x.l.den}: pe ${s.loc || 'raft'} pot reveni cel mult ${fmt(s.max)} buc.`); return; }
+        back[s.rid] = v; n += v;
+      });
+      if(!bad && n > q) errs.push(`${x.l.den}: pe rafturi ați pus ${fmt(n)} buc, mai multe decât stornați (${qf(q)}).`);
+    }
+    items.push({i:x.i, q, back});
+  });
+  if(!errs.length && !items.length) errs.push('Bifați cel puțin o poziție.');
+  const t = todayS(), lastF = lastOf('FC'), date = lastF && lastF.data > t ? lastF.data : t;   // never before the last invoice
+  return {errs, items, M:errs.length ? null : stoMake(o, S.id, items, S.mot.trim(), date)};
+}
+function swRowHtml(x){
+  const S = FX.sw, o = FX.docs[S.id], sel = S.mode === 'sel', on = !sel || x.on, un = umN(x.l), done = stoDone(o, x.i), i = x.i;
+  const pn = docCalc({linii:[x.l], mon:o.mon}).lines[0].pn;
+  const info = `facturat ${qf(+x.l.cant)} ${un} × ${m2(pn)} ${o.mon || 'RON'}` + (done ? ` · stornat deja ${qf(done)} · rămas ${qf(x.left)}` : '');
+  const name = `<span><b>${esc(x.l.den)}</b><small>${esc(info)}</small></span>`;
+  let h = sel ? `<label class="ck"><input type="checkbox" data-sk="${i}"${x.on ? ' checked' : ''}>${name}</label>` : `<div class="sw-n">${name}</div>`;
+  if(sel && x.on) h += `<label class="sw-q"><span>${x.l.um === 'buc' || !x.l.um ? 'Câte bucăți stornați' : 'Cât stornați (' + esc(un) + ')'}<small>cel mult ${qf(x.left)}</small></span>` +
+    `<input type="text" inputmode="${x.sh.length ? 'numeric' : 'decimal'}" autocomplete="off" data-sq="${i}" value="${esc(x.q)}"></label>`;
+  if(on && x.sh.length){
+    h += `<label class="ck sw-b"><input type="checkbox" data-sb="${i}"${x.back ? ' checked' : ''}><span>Readu în stoc${x.sh.length === 1 ? ' pe ' + esc(x.sh[0].loc || 'raft') : ''}<small data-si="${i}"></small></span></label>`;
+    if(x.back && x.sh.length > 1) h += '<div class="sw-sh">' + x.sh.map(s => `<label class="sw-q"><span>${esc(s.loc || 'fără locație')}<small>luate de aici ${fmt(+s.q)}${s.max < +s.q ? ', revenite deja ' + fmt(+s.q - s.max) : ''}</small></span>` +
+      `<input type="text" inputmode="numeric" autocomplete="off" data-ss="${i}|${esc(s.rid)}" value="${esc(x.put[s.rid] || '0')}"></label>`).join('') + '</div>';
+  }
+  return `<div class="sw-r${sel && x.on ? ' on' : ''}">${h}</div>`;
+}
+function swDraw(){
+  const S = FX.sw, o = FX.docs[S.id], part = stoPart(o), stk = S.rows.filter(x => x.sh.length);
+  const seg = (v, l) => `<button type="button" class="sg${S.mode === v ? ' on' : ''}" data-sm="${v}">${l}</button>`;
+  const lk = S.mode === 'sel' && (bonsOf(S.id).length || o.bon || o.part || o.src);
+  $('#fxq-body').innerHTML =
+    `<p>Se emite o factură nouă, cu minus, din seria <b>VAD CJ</b>. Factura ${esc(o.serie + ' ' + o.nr)} rămâne în evidență.</p>` +
+    `<div class="fx-seg">${seg('all', part ? 'Tot ce a rămas' : 'Toată factura')}${seg('sel', 'Doar anumite poziții')}</div>` +
+    (S.mode === 'all' && stk.length > 1 ? `<label class="ck"><input type="checkbox" id="fxq-back"${stk.every(x => x.back) ? ' checked' : ''}> Readu în stoc toate bucățile</label>` : '') +
+    `<div class="sw-l">${S.rows.map(swRowHtml).join('')}</div>` +
+    `<label class="sw-m"><span>Motivul stornării (opțional)</span><input type="text" id="sw-mot" maxlength="200" autocomplete="off" placeholder="ex. Retur marfă" value="${esc(S.mot)}"><small>Apare pe factura de stornare doar dacă îl completați.</small></label>` +
+    '<div id="sw-tot" class="sw-tot" aria-live="polite"></div>' +
+    (lk ? '<p class="who">La stornarea parțială, bonul de comandă și oferta sau proforma facturii rămân neschimbate.</p>' : '') +
+    (o.spv ? '<p class="who">Factura de stornare se trimite și ea în SPV, în 5 zile lucrătoare.</p>' : '') + '<p class="who">Emiterea are nevoie de internet.</p>' +
+    '<p id="sw-err" class="sw-err" role="alert" hidden></p>';
+  swLive();
+}
+// what changes while typing: the pieces that go back, the total, the button
+function swLive(){
+  const S = FX.sw, o = FX.docs[S.id], R = swRead(), M = R.M, b = $('#fxq-act .btn');
+  S.rows.forEach(x => {
+    const s = document.querySelector(`#fxq [data-si="${x.i}"]`); if(!s) return;
+    const q = swQ(x); if(isNaN(q)){ s.textContent = ''; return; }
+    const n = !x.back ? 0 : x.sh.length === 1 ? Math.min(Math.floor(q), x.sh[0].max) : x.sh.reduce((a, y) => a + (Math.max(0, num0(x.put[y.rid])) || 0), 0), nb = Math.min(Math.floor(q), swMax(x)) - n;
+    s.textContent = n > q ? `${fmt(n)} buc, mai multe decât stornați (${qf(q)})` : !x.back ? 'nu revin pe raft' : `${fmt(n)} buc` + (nb > 0 ? ` · ${fmt(nb)} buc nu revin pe raft` : '');
+  });
+  const cur = ' ' + esc(o.mon || 'RON'), tot = $('#sw-tot');
+  if(M){
+    const rest = r2(docCalc(o).total - stoSum(o).b - stoSum(o).t + M.c.total);
+    tot.innerHTML = `<span>Total stornat</span><b>${m2(M.c.total)}${cur}</b><small>fără TVA ${m2(M.c.base)} · TVA ${m2(M.c.tva)}${M.c.totLei != null ? ' · ' + m2(M.c.totLei) + ' lei' : ''}</small>` +
+      (M.whole ? '' : `<small>Din factura inițială rămân ${m2(rest)}${cur}.</small>`);
+  }
+  tot.hidden = !M;
+  const n = swOn().length;
+  if(b) b.textContent = S.mode === 'all' ? (stoPart(o) ? 'Stornează tot ce a rămas' : 'Stornează toată factura') : n ? 'Stornează ' + (n === 1 ? 'o poziție' : n + (n % 100 > 19 || (n > 0 && n % 100 === 0) ? ' de' : '') + ' poziții') : 'Stornează';
+  const e = $('#sw-err'); if(e && !e.hidden && !R.errs.length) e.hidden = true;
+}
+function swGo(){
+  const S = FX.sw, o = FX.docs[S.id], R = swRead(), e = $('#sw-err');
+  if(R.errs.length){ e.innerHTML = R.errs.map(esc).join('<br>'); e.hidden = false; if(e.scrollIntoView) e.scrollIntoView({block:'nearest'}); return false; }
+  if(stoSig(o.stornata) !== S.sig){ toast('Factura a fost stornată între timp de un coleg. Deschideți din nou „Stornează factura”.', 'err'); return; }
+  fxIssueStorno(S.id, R.items, S.mot.trim());
+}
+function bindSto(){
+  const box = $('#fxq-body'), row = i => FX.sw && FX.sw.rows.find(x => x.i === +i);
+  box.addEventListener('click', e => { const m = e.target.closest('[data-sm]'); if(m && FX.sw && FX.sw.mode !== m.dataset.sm){ FX.sw.mode = m.dataset.sm; swDraw(); } });
+  box.addEventListener('change', e => {
+    const t = e.target, D = t.dataset || {}; if(!FX.sw) return;
+    if(D.sk != null){ const x = row(D.sk); x.on = t.checked; swDraw(); if(x.on){ const q = document.querySelector(`#fxq [data-sq="${x.i}"]`); if(q && !matchMedia('(pointer:coarse)').matches) q.focus(); } }
+    else if(D.sb != null){ row(D.sb).back = t.checked; swDraw(); }
+    else if(t.id === 'fxq-back' && $('#sw-tot')){ FX.sw.rows.forEach(x => { x.back = t.checked; }); swDraw(); }
+  });
+  box.addEventListener('input', e => {
+    const t = e.target, D = t.dataset || {}; if(!FX.sw) return;
+    if(D.sq != null){
+      const x = row(D.sq), v = numIn(x.q = t.value);
+      // the pieces are shared again on the shelves, in the order they were taken
+      if(!isNaN(v) && v > 0){ const s = stoSplit(x.sh, Math.min(v, x.left)); x.sh.forEach(y => { x.put[y.rid] = String(s[y.rid]); const n = [...document.querySelectorAll('#fxq [data-ss]')].find(z => z.dataset.ss === x.i + '|' + y.rid); if(n) n.value = x.put[y.rid]; }); }
+      swLive();
+    }
+    else if(D.ss != null){ const k = D.ss.indexOf('|'); row(D.ss.slice(0, k)).put[D.ss.slice(k + 1)] = t.value; swLive(); }
+    else if(t.id === 'sw-mot') FX.sw.mot = t.value;
+  });
+}
+async function fxIssueStorno(id, items, mot){
   const o = FX.docs[id]; if(!o || FX.busy) return;
   if(!navigator.onLine){ issueErr({code:'unavailable'}); return; }
-  const m = me(), now = Date.now(), last = lastOf('FC');
-  const t = last && last.data > todayS() ? last.data : todayS();   // never before the last invoice
-  const base = {tip:'FC', client:o.client, cid:o.cid || '', mon:o.mon, reg:o.reg, cota:o.cota, curs:o.curs || 0, cursd:o.cursd || '', plei:o.plei || null,
-    ...(o.cv ? {cv:o.cv} : {}), ...(o.dve != null && o.dtip === 'v' ? {dve:-(+o.dve || 0)} : {}), data:t, scad:t, valab:'',
-    linii:(o.linii || []).map(l => Object.assign({}, l, {cant:-(+l.cant || 0)})), dtip:o.dtip || '%', dval:o.dtip === 'v' ? -(+o.dval || 0) : (+o.dval || 0), ment:'',
-    plata:o.plata ? {mod:o.plata.mod, zile:0} : null, sto:{id, serie:o.serie, nr:o.nr, data:o.data, dataRo:roDate(o.data)}, ...(o.lang ? {lang:o.lang} : {})};
-  const c = docCalc(base);
+  const m = me(), now = Date.now(), last = lastOf('FC'), sig = stoSig(o.stornata);
+  const M = stoMake(o, id, items, mot, last && last.data > todayS() ? last.data : todayS()); if(!M) return;   // never before the last invoice
   FX.busy = true; fxRender();
   let made = null;
   try{
     await withTimeout(FB.issue('FC', n => {
       const nr = String(n).padStart(6, '0'), nid = 'FC-' + n;
-      const doc = Object.assign({}, base, {serie:SERIE.FC, n, nr, stare:'emisa', src:null, dest:null, stornata:null, mfix:firma().mentFC || '', mfixEn:firma().mentFCen || '',
-        spv:o.reg === 'S' ? {s:'nu'} : null, base:c.base, tva:c.tva, total:c.total, t:now, iem:m.em, inm:m.nm}, stamp());
-      const up = Object.assign({stornata:{id:nid, serie:SERIE.FC, nr}}, stamp());
-      const so = back ? stockOps(doc, 'Storno ' + SERIE.FC + ' ' + nr + ' la ' + o.serie + ' ' + o.nr) : {ops:[], local:[]};
-      const bups = bonCancelOps(id), pu = partUndo(o, id);
+      const doc = Object.assign({}, M.doc, {serie:SERIE.FC, n, nr, stare:'emisa', src:null, dest:null, stornata:null, mfix:firma().mentFC || '', mfixEn:firma().mentFCen || '',
+        spv:o.reg === 'S' ? {s:'nu'} : null, base:M.c.base, tva:M.c.tva, total:M.c.total, t:now, iem:m.em, inm:m.nm}, stamp());
+      const up = Object.assign({stornata:stoMark(o, M, {id:nid, serie:SERIE.FC, nr})}, stamp());
+      const so = M.ret.length ? stockOps({linii:M.ret.map(x => ({cant:-1, sur:[{rid:x.rid, q:x.q}]}))}, 'Storno ' + SERIE.FC + ' ' + nr + ' la ' + o.serie + ' ' + o.nr) : {ops:[], local:[]};
+      const bups = M.whole ? bonCancelOps(id) : {}, pu = M.whole ? partUndo(o, id) : null;   // in part: the bon and the offer stay
       made = {id:nid, doc, up, so, bups, pu};
       return [{col:'documente', id:nid, data:doc}, {col:'documente', id, data:up, merge:true}].concat(so.ops)
         .concat(pu ? [{col:'documente', id:pu.id, data:pu.data, merge:true}] : [])
         .concat(Object.entries(bups).map(([bid, x]) => ({col:'bonuri', id:bid, data:x, merge:true})));
-    }, {col:'documente', id, ok:x => !!x && !x.stornata}), 25000);
+    }, {col:'documente', id, ok:x => !!x && x.stare !== 'anulata' && !(x.stornata && x.stornata.id) && stoSig(x.stornata) === sig}), 25000);
   }catch(err){ FX.busy = false; fxRender(); issueErr(err); return; }
   FX.busy = false;
   if(FX.nums) FX.nums = Object.assign({}, FX.nums, {FC:Math.max(+FX.nums.FC || 0, made.doc.n)});
@@ -9035,7 +9226,7 @@ function bindFact(){
   // stock picker and the line window
   $('#fxp-q').addEventListener('input', fxPickRender);
   $('#fxp-ok').addEventListener('click', fxPickClose);
-  bindLineWin(); bindReqWin();
+  bindLineWin(); bindReqWin(); bindSto();
   $('#fxp-res').addEventListener('click', e => { const b = e.target.closest('[data-pid]'); if(b) fxAddStock(b.dataset.pid); });
   // company data
   $('#fxf-no').addEventListener('click', () => { $('#fxf').hidden = true; });
@@ -9286,7 +9477,7 @@ function lwSave(next){
 }
 // a tap in a box of quantity, price or discount selects what is written in it, so a new value replaces it at once
 (function(){
-  const SEL = '#fxl [data-w="cant"], #fxl [data-w="pret"], #fxl [data-w="disc"], #fxl [data-ws], #fxq [data-stg]';
+  const SEL = '#fxl [data-w="cant"], #fxl [data-w="pret"], #fxl [data-w="disc"], #fxl [data-ws], #fxq [data-stg], #fxq [data-sq], #fxq [data-ss]';
   const all = t => { if(t.readOnly) return; try{ if(t.type === 'number') t.select(); else t.setSelectionRange(0, t.value.length); }catch(e){ try{ t.select(); }catch(_){} } };
   // only the tap that enters the box selects; a second tap in a box already in use places the cursor (to fix one digit)
   let entering = null;

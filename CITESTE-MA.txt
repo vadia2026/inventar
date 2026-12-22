@@ -1,8 +1,8 @@
 INVENTAR RULMENȚI - stoc comun pentru echipă (Firebase)
-Versiunea 34.0
+Versiunea 35.0
 
 VERSIUNEA APLICAȚIEI
-- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 34.0”.
+- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 35.0”.
 - Fiecare actualizare primește numărul următor: 2.0, 3.0, 4.0 ...
 - Apasă butonul ca să verifici dacă pe site a apărut o versiune nouă. Dacă da, aplicația
   o instalează și repornește singură. Dacă nu, scrie „Ai ultima versiune.”
@@ -118,7 +118,8 @@ PRODUS SOLICITAT: CE CERE CLIENTUL ȘI CE ÎI DAȚI (de la versiunea 27.0)
 - Pe un document: „Descarcă PDF” (cu antetul firmei), „Fă proformă din ofertă”, „Fă factură din ...”,
   „Modifică” (doar oferte și proforme), „Anulează”, „Document nou după acesta”.
 - O factură emisă nu se mai modifică. O greșeală se corectează cu „Stornează factura”: se emite o factură
-  nouă VAD CJ cu minus, iar bucățile pot fi aduse înapoi în stoc (bifă). Cât timp factura nu a ajuns la client
+  nouă VAD CJ cu minus, iar bucățile pot fi aduse înapoi în stoc (bifă). De la versiunea 35.0 se pot storna și
+  doar anumite poziții (vezi „STORNAREA UNEI FACTURI”). Cât timp factura nu a ajuns la client
   și nici în SPV, se poate și anula (de la versiunea 19.0, vezi „ANULAREA UNEI FACTURI”).
 - e-Factura (SPV): pentru facturile cu TVA 21% (și pentru storno) apăsați „Fișier e-Factura (XML)”, urcați
   fișierul în SPV, apoi „Marchează trimisă în SPV”. Până atunci factura e „Netrimisă în SPV”, cu termenul de
@@ -254,6 +255,24 @@ PREVIZUALIZARE ȘI NUMĂRUL DOCUMENTULUI (de la versiunea 19.0)
 - Sub titlu scrie numărul pe care îl va primi documentul, de ex. „Va primi numărul VAD CJ 000007”. Se schimbă
   singur dacă un coleg emite între timp. Numărul nu e rezervat: dacă un coleg emite chiar înaintea voastră,
   documentul primește numărul următor, iar aplicația vă spune.
+
+STORNAREA UNEI FACTURI, TOATĂ SAU ÎN PARTE (de la versiunea 35.0)
+- În pagina facturii: „Stornează factura”, apoi „Toată factura” sau „Doar anumite poziții”.
+- Doar anumite poziții: bifați poziția și scrieți cât stornați, de ex. 18 din 50 de bucăți. Se pot storna și
+  transportul sau serviciile. Totalul stornat și ce rămâne din factură se văd înainte de emitere.
+- „Readu în stoc” e la fiecare poziție: debifați dacă bucățile nu revin pe raft (de ex. o piesă defectă). Dacă
+  poziția a fost luată de pe mai multe rafturi, scrieți câte bucăți revin pe fiecare.
+- „Motivul stornării” (opțional), de ex. „Retur marfă”: apare pe PDF și în fișierul e-Factura doar dacă îl completați.
+- Factura de stornare are prețurile, discountul, TVA-ul, moneda, cursul și limba PDF ale facturii inițiale și scrie
+  „Stornare parțială a facturii VAD CJ … din …” (în engleză: „Partial reversal of invoice …”). Un discount scris ca
+  sumă se stornează proporțional; ultima stornare ia și diferențele de rotunjire, ca suma stornărilor să fie egală
+  cu factura.
+- Factura inițială apare „Stornată parțial”, cu ce s-a stornat și ce a rămas la fiecare poziție. Din ce a rămas se
+  poate storna din nou („Stornează din ce a rămas”). Când nu mai rămâne nimic, apare „Stornată”.
+- După o stornare parțială factura nu se mai poate anula.
+- La stornarea parțială bonul de comandă și oferta sau proforma facturii rămân neschimbate. La „Toată factura”
+  (dintr-o dată) totul e ca înainte: bonul se anulează sau își redeschide pozițiile.
+- Se stornează cantități, nu diferențe de preț.
 
 ANULAREA UNEI FACTURI (de la versiunea 19.0)
 - „Anulează factura” apare doar cât timp factura nu e marcată „trimisă în SPV”. Bifați confirmarea că factura nu a
@@ -478,6 +497,7 @@ VERSIUNEA PC / TABLETĂ
 ACTUALIZAREA PE GITHUB
 În depozit: „Add file” → „Upload files” → selectezi toate cele 8 fișiere din această arhivă
 (le înlocuiesc pe cele vechi) → „Commit changes”. Așteaptă 1–2 minute.
+La versiunea 35.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 34.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 33.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 32.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
