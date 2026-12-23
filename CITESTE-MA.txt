@@ -1,8 +1,8 @@
 INVENTAR RULMENȚI - stoc comun pentru echipă (Firebase)
-Versiunea 36.0
+Versiunea 37.0
 
 VERSIUNEA APLICAȚIEI
-- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 36.0”.
+- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 37.0”.
 - Fiecare actualizare primește numărul următor: 2.0, 3.0, 4.0 ...
 - Apasă butonul ca să verifici dacă pe site a apărut o versiune nouă. Dacă da, aplicația
   o instalează și repornește singură. Dacă nu, scrie „Ai ultima versiune.”
@@ -75,6 +75,27 @@ MENIURI (de la versiunea 14.0)
   Documente · Istoric. Pe telefon, Exportă Excel e ultimul.
 - Versiunea PC se deschide pe „Caută în stoc”. În căsuțele de căutare de pe PC (Caută în stoc,
   Vezi stocul, Istoric), „✕” de la capăt șterge ce ai scris.
+
+CAUTĂ ÎN STOC: BRANDURI, HARTA RAFTURILOR, RÂNDURI SAU CASETE (de la versiunea 37.0)
+- Pe calculator, brandurile și rafturile sunt într-o coloană în stânga, iar căutarea și rezultatele în dreapta.
+  - Brand: primele 7 după numărul de rânduri; cele bifate urcă sus; „Caută brand” și „Arată toate cele …”
+    (în ordine alfabetică). Cifra de lângă brand = câte rânduri are în stoc.
+  - Raft: Ploiești sau Căpuș, apoi R1–R12: un buton alege tot raftul, cu toate nivelurile. La Căpuș, butoanele
+    sunt cele din zona HN R. Un buton șters = acolo nu e nimic din ce căutați.
+- „Arată toate rafturile” deschide harta deasupra rezultatelor; „Ascunde harta rafturilor” o închide.
+  - Zonele: Ploiești R, Ploiești F, Căpuș HN R, Căpuș HN C, Căpuș HV C. Locurile cu alt fel de nume sunt la
+    „Alte locuri”.
+  - Fiecare căsuță e un loc (coloana = raftul, rândul = nivelul A–G), cu numărul de rânduri de acolo; culoarea e
+    mai închisă unde sunt mai multe. Cifrele țin cont de brandul bifat și de ce ați scris în căutare: bifați SKF
+    și vedeți pe ce rafturi e SKF.
+  - Apăsați o căsuță și dedesubt apare ce e pe acel raft. Se pot alege mai multe; încă o apăsare o scoate.
+    Cifra de deasupra coloanei alege tot raftul. Zonele „C” au doar număr, fără nivel.
+  - Harta se face singură din locurile din stoc: un raft nou apare când are primul rând.
+- Pe telefon, în locul celor două rânduri de butoane sunt „Brand” și „Raft”. Fiecare deschide o pagină întreagă:
+  lista de branduri, respectiv harta. Tastatura și dictarea sunt ca înainte.
+- „Rânduri / Casete”, lângă numărul de rezultate: Rânduri = listă, un rând pentru fiecare loc; Casete = câte o
+  casetă pentru fiecare rulment, cu totalul și locurile lui. Fiecare utilizator alege cum preferă; alegerea se ține
+  minte pe fiecare aparat, separat pentru calculator și telefon. La început: Rânduri pe calculator, Casete pe telefon.
 
 OFERTARE / FACTURARE (de la versiunea 14.0)
 - „Nou” → se deschide lista: Ofertă, Proformă, Factură, Aviz, Bon de comandă (de la versiunea 21.0); dacă
@@ -510,6 +531,7 @@ VERSIUNEA PC / TABLETĂ
 ACTUALIZAREA PE GITHUB
 În depozit: „Add file” → „Upload files” → selectezi toate cele 8 fișiere din această arhivă
 (le înlocuiesc pe cele vechi) → „Commit changes”. Așteaptă 1–2 minute.
+La versiunea 37.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 36.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 35.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 34.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.

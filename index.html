@@ -249,7 +249,7 @@ h1{margin:5px 0 0;font:700 40px/.95 var(--f-display);text-wrap:balance}
   grid-template-rows:minmax(66px,auto) auto auto minmax(0,1fr) auto minmax(0,1.3fr) minmax(0,1.3fr) 52px}
 .search.nokb,.search.dict{grid-template-areas:"top" "af" "st" "res" "fl" "act";grid-template-rows:minmax(66px,auto) auto auto minmax(0,1fr) auto 52px}
 .search.nokb .kbq,.search.nokb .kbn,.search.dict .kbq,.search.dict .kbn,.search.dict .mic{display:none}
-#q-filters{grid-area:fl;display:flex;flex-direction:column;gap:6px;min-width:0;padding-top:4px;border-top:1px solid var(--line)}
+#q-filters{grid-area:fl;display:flex;gap:8px;min-width:0;padding-top:6px;border-top:1px solid var(--line)}
 /* the filters chosen, on top, each with its ✕ */
 .qa{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
 #q-active{grid-area:af;padding:0 4px}
@@ -440,12 +440,128 @@ body.is-desk{padding-left:0;padding-right:0}
 .dk-t td.chg{min-width:16em;line-height:1.45}
 .dk-t td.chg s{color:var(--muted)}
 .dk-t .sh-empty{text-align:center}
-.dk-cols{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:start}
-.dk-fl{display:flex;flex-direction:column;gap:14px;position:sticky;top:0}
-.dk-fg h4{margin:0 0 8px;font:600 13px/1 var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.dk-fg h5{margin:10px 0 6px;font:700 12px/1 var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
-.dk-fg h4 + h5{margin-top:0}
-.dk-qa{margin:0 0 4px}
+.dk-cols{display:grid;grid-template-columns:280px minmax(0,1fr);gap:18px;align-items:start}
+.dk-fl{display:flex;flex-direction:column;gap:14px;position:sticky;top:0;max-height:calc(100vh - 150px);overflow-y:auto;scrollbar-width:thin}
+.dk-fl.off{visibility:hidden}
+.dk-qmain{display:flex;flex-direction:column;gap:12px;min-width:0}
+.dk-qh{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;min-height:40px}
+.qc{flex:none;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.qc-h{display:flex;align-items:baseline;justify-content:space-between}
+.qc-h h4{margin:0;font:700 19px/1 var(--f-display);letter-spacing:.05em;text-transform:uppercase}
+.qc-h span{font-size:14px;color:var(--muted)}
+.qc-q{width:100%;height:42px;border:2px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:500 16px var(--f-body);padding:0 12px}
+.qc-q:focus{outline:none;border-color:var(--steel)}
+.qc-l{display:flex;flex-direction:column}
+.qc-l.all{max-height:44vh;overflow-y:auto}
+.qb{flex:none;display:flex;align-items:center;gap:10px;min-height:34px;padding:2px 8px;border-radius:8px;cursor:pointer;font-size:16px}
+.qb:hover{background:var(--steel-soft)}
+.qb.on{background:var(--signal-soft);font-weight:700}
+.qb input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--steel)}
+.qb span{flex:1;min-width:0;overflow-wrap:anywhere}
+.qb small{font-size:15px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+.qc-m{align-self:stretch;min-height:40px;border:0;background:transparent;color:var(--steel);font:700 16px var(--f-body);text-align:left;padding:0 8px;border-radius:9px}
+.qc-m:hover{background:var(--steel-soft)}
+.qc-m.on{background:var(--signal-soft);color:var(--ink);text-align:center;box-shadow:inset 0 0 0 2px var(--signal)}
+.qc-d{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.qc-d button,.qv button{min-height:40px;border:2px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font:700 16px var(--f-body)}
+.qc-d button.on,.qv button.on{background:var(--steel);border-color:var(--steel);color:var(--surface)}
+.qc-r{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.qc-r button{height:36px;padding:0;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink);font:600 15px var(--f-mono)}
+.qc-r button:hover{border-color:var(--steel)}
+.qc-r button.some{border:2px solid var(--signal);background:var(--signal-soft)}
+.qc-r button.on{background:var(--signal);border-color:var(--signal);color:var(--on-signal)}
+.qc-r button:disabled{opacity:.4;cursor:default}
+.qc-r .mn{grid-column:1 / -1}
+.qv{display:flex;gap:0}
+.qv button{min-height:38px;padding:0 14px;font-size:15px}
+.qv button:first-child{border-radius:9px 0 0 9px}
+.qv button:last-child{border-radius:0 9px 9px 0;margin-left:-2px}
+/* the map of the shelves */
+.qmap{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.mz{display:flex;flex-wrap:wrap;gap:8px}
+.mz button{min-height:42px;padding:0 14px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:700 16px var(--f-body);white-space:nowrap}
+.mz button small{margin-left:7px;font-weight:500;font-size:14px;color:var(--muted)}
+.mz button.on{background:var(--steel);border-color:var(--steel);color:var(--surface)}
+.mz button.on small{color:inherit}
+.mw{overflow:auto;min-width:0}
+.mg{display:grid;gap:4px;padding:2px}
+.ml,.mh{display:grid;place-items:center;font:600 15px/1 var(--f-mono);color:var(--muted)}
+.mh{border:0;border-radius:6px;background:transparent;min-height:28px;padding:0}
+.mh:hover{background:var(--steel-soft)}
+.mh.on{background:var(--signal);color:var(--on-signal)}
+.mb{height:40px;min-width:0;padding:0;border:0;border-radius:7px;font:700 16px/1 var(--f-body);font-variant-numeric:tabular-nums;color:var(--ink);display:grid;place-items:center}
+.mb.m0{background:#F3F5F7;background:color-mix(in srgb,var(--line) 22%,var(--surface))}
+.mb.m1{background:#DCE6F0;background:color-mix(in srgb,var(--steel) 16%,var(--surface))}
+.mb.m2{background:#B4CADF;background:color-mix(in srgb,var(--steel) 34%,var(--surface))}
+.mb.m3{background:#82A6C8;background:color-mix(in srgb,var(--steel) 54%,var(--surface))}
+.mb.m4{background:var(--steel);color:var(--surface)}
+.mb:disabled{cursor:default}
+button.mb:not(:disabled):hover{box-shadow:0 0 0 2px var(--ink)}
+.mb.on{background:var(--signal);color:var(--on-signal);box-shadow:inset 0 0 0 3px var(--ink)}
+.mc{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px;padding:2px}
+.mc .mb{height:58px;align-content:center;gap:5px;font-size:18px}
+.mc .mb small{font:600 14px/1 var(--f-mono);opacity:.85}
+.mo{display:flex;flex-wrap:wrap;gap:8px;padding:2px}
+.mp{min-height:42px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font:600 15px var(--f-mono)}
+.mp small{margin-left:8px;color:var(--muted);font:500 14px var(--f-body)}
+.mp.on{background:var(--signal);border-color:var(--signal);color:var(--on-signal)} .mp.on small{color:inherit}
+.mp:disabled{opacity:.45}
+.mk{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--muted)}
+.mk span{display:inline-flex;align-items:center;gap:6px}
+.mk i{width:16px;height:16px;border-radius:4px}
+.mn{margin:0;padding:8px;color:var(--muted)}
+.dk-res>.qt{grid-column:1 / -1}
+.qt tbody tr{cursor:pointer}
+.qt .dk-t{font-size:16px}
+.qt .dk-t td.b{font-size:16px}
+.qt .dk-t th:nth-child(3){text-align:right}
+/* the phone */
+.qfb{flex:1;min-width:0;min-height:46px;display:flex;align-items:center;gap:8px;padding:0 12px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:500 16px var(--f-body);text-align:left}
+.qfb span{color:var(--muted)}
+.qfb b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qfb svg{flex:none}
+.qfb.on{border-color:var(--steel);background:var(--steel-soft)}
+#q-view{grid-area:st;justify-self:end;align-self:center}
+#q-view button{min-height:38px;padding:0 11px;font-size:14px}
+.rwl{flex:none;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.rw{grid-template-columns:minmax(0,1.15fr) minmax(0,1.35fr) auto;padding:7px 10px}
+.rw:first-child{border-top:0}
+.rw-s{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere}
+.rw-s b{font:700 15px/1.2 var(--f-mono)}
+.rw-s small{font-size:13px;color:var(--steel);font-weight:600}
+.rw .rl-l{font-size:13px;overflow-wrap:anywhere}
+.qsh{position:fixed;inset:0;z-index:25;background:var(--bg);display:flex;flex-direction:column;gap:8px;
+  padding:calc(10px + env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))}
+.qs-h{display:flex;align-items:center;gap:10px;padding-left:4px}
+.qs-h h3{margin:0;font:700 28px/1 var(--f-display)}
+.qs-h span{flex:1;color:var(--muted)}
+.qs-h .iconbtn{width:46px;min-height:46px;justify-content:center;font-size:18px}
+.qsh .qc-q{height:48px;font-size:17px;background:var(--surface)}
+.qs-b{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.qs-top{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.qs-top button{min-height:56px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:700 20px/1 var(--f-display);overflow:hidden;text-overflow:ellipsis}
+.qs-top small{display:block;margin-top:4px;font:500 14px/1 var(--f-body);color:var(--muted)}
+.qs-top button.on{background:var(--steel);border-color:var(--steel);color:var(--surface)} .qs-top button.on small{color:inherit}
+.qs-l{flex:none;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.qs-l .qb{min-height:46px;padding:0 12px;border-radius:0;font-size:17px;font-weight:600}
+.qs-l .qb + .qb{border-top:1px solid var(--line)}
+.qs-l .qb input{width:22px;height:22px}
+.qsh .qmap{flex:1;min-height:0;padding:0;border:0;background:transparent;gap:8px}
+.qsh .mz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.qsh .mz button{padding:0 2px;font-size:15px;line-height:1.15;min-height:46px}
+.qsh .mz button small{display:block;margin:0;font-size:13px}
+.qsh .mw{flex:1;min-height:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px}
+.qsh .mb{height:42px}
+.qsh .mc .mb{height:60px}
+.qsh .mk{font-size:13px;gap:2px 12px;padding:0 4px}
+.qsh .mk i{width:14px;height:14px}
+.qsh .mh{min-height:42px}
+.qs-s{margin:0;padding:0 4px;min-height:22px}
+.qs-s b{font:700 20px/1.1 var(--f-display);margin-right:6px}
+.qs-a{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+.qs-a .btn{min-height:52px}
+.qs-a .btn:disabled{opacity:.5}
+.dk-qa{margin:0}
 .dk-chips{display:flex;flex-wrap:wrap;gap:6px}
 .dk-res{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;align-content:start}
 .dk-res > .eqh,.dk-res > .eqn,.dk-res > .eqs,.dk-res > .q-more{grid-column:1 / -1}
@@ -487,8 +603,13 @@ body.is-desk{padding-left:0;padding-right:0}
 @media (max-width: 1100px){
   .dk-form{grid-template-columns:repeat(3,minmax(0,1fr))}
   .dk-form .btn{grid-column:1 / -1}
+  .dk-cols{grid-template-columns:240px minmax(0,1fr);gap:14px}
+  #desk.with-panel .dk-cols{grid-template-columns:minmax(0,1fr)}
+  #desk.with-panel .dk-fl{display:none}
+}
+@media (max-width: 760px){
   .dk-cols{grid-template-columns:minmax(0,1fr)}
-  .dk-fl{position:static}
+  .dk-fl{position:static;max-height:none}
 }
 /* ---------- Inventariere: periodic count, shelf by shelf ---------- */
 .inv{display:flex;flex-direction:column;gap:10px;padding-block:12px;overflow-y:auto}
@@ -1294,6 +1415,7 @@ div.frq-h{grid-template-columns:minmax(0,1fr);cursor:default}
     </form>
     <div class="qa" id="q-active" hidden></div>
     <p class="q-status" id="q-status"></p>
+    <div class="qv" id="q-view" role="group" aria-label="Cum se văd rezultatele" hidden></div>
     <div class="q-res" id="q-res"></div>
     <div class="qf" id="q-filters"></div>
     <div class="kbq" id="kb-q2"></div>
@@ -1398,15 +1520,24 @@ div.frq-h{grid-template-columns:minmax(0,1fr);cursor:default}
         </div>
       </section>
       <section class="dk-view" id="dk-caut" hidden>
-        <form class="dk-sbar" id="dk-qform" autocomplete="off" novalidate role="search">
-          <span class="clr-w"><input class="dk-in" id="dk-q" type="text" spellcheck="false" placeholder="Caută: 6208, 6208-2RS SKF, R2A" aria-label="Caută în stoc"><button type="button" class="clr" data-clr="dk-q" aria-label="Șterge textul" hidden>✕</button></span>
-          <button type="submit" class="btn primary">Caută</button>
-        </form>
-        <div class="qa dk-qa" id="dk-qactive" hidden></div>
-        <p class="q-status" id="dk-qst"></p>
         <div class="dk-cols">
-          <aside class="dk-fl" id="dk-qf"></aside>
-          <div class="dk-res" id="dk-qres"></div>
+          <aside class="dk-fl" id="dk-qf" aria-label="Filtre">
+            <section class="qc"><div class="qc-h"><h4>Brand</h4><span id="dk-bn"></span></div>
+              <input class="qc-q" id="dk-bq" type="text" autocomplete="off" spellcheck="false" placeholder="Caută brand" aria-label="Caută brand">
+              <div class="qc-l" id="dk-bl"></div><button type="button" class="qc-m" id="dk-bm" hidden></button></section>
+            <section class="qc"><div class="qc-h"><h4>Raft</h4><span id="dk-rn"></span></div>
+              <div class="qc-d" id="dk-dep"></div><div class="qc-r" id="dk-rk"></div><button type="button" class="qc-m" id="dk-mapb"></button></section>
+          </aside>
+          <div class="dk-qmain">
+            <form class="dk-sbar" id="dk-qform" autocomplete="off" novalidate role="search">
+              <span class="clr-w"><input class="dk-in" id="dk-q" type="text" spellcheck="false" placeholder="Caută: 6208, 6208-2RS SKF, R2A" aria-label="Caută în stoc"><button type="button" class="clr" data-clr="dk-q" aria-label="Șterge textul" hidden>✕</button></span>
+              <button type="submit" class="btn primary">Caută</button>
+            </form>
+            <div class="qmap" id="dk-map" hidden></div>
+            <div class="qa dk-qa" id="dk-qactive" hidden></div>
+            <div class="dk-qh"><p class="q-status" id="dk-qst"></p><div class="qv" id="dk-qview" role="group" aria-label="Cum se văd rezultatele" hidden></div></div>
+            <div class="dk-res" id="dk-qres"></div>
+          </div>
         </div>
       </section>
       <section class="dk-view" id="dk-inv" hidden>
@@ -1661,6 +1792,13 @@ div.frq-h{grid-template-columns:minmax(0,1fr);cursor:default}
     <div id="fxr-body" class="fxl-body"></div>
     <div class="fxd-act fxl-act" id="fxr-act"></div>
   </div>
+</div>
+<div id="qsh" class="qsh" role="dialog" aria-modal="true" aria-labelledby="qs-t" hidden>
+  <div class="qs-h"><h3 id="qs-t"></h3><span id="qs-n"></span><button type="button" class="iconbtn" id="qs-c" aria-label="Închide">✕</button></div>
+  <input class="qc-q" id="qs-q" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Caută brand" aria-label="Caută brand">
+  <div class="qs-b" id="qs-b"></div>
+  <p class="qs-s" id="qs-s"></p>
+  <div class="qs-a"><button type="button" class="btn" id="qs-x">Șterge</button><button type="button" class="btn primary" id="qs-ok"></button></div>
 </div>
 <div id="fxq" class="dlg" role="dialog" aria-modal="true" aria-labelledby="fxq-t" hidden>
   <div class="dlg-box">
@@ -3019,13 +3157,15 @@ function searchIndex(){
   if(qIndex && qIndex.rows === rows) return qIndex;
   const items = rows.map(r => ({r, k:qKeys(r)}));
   const bc = new Map(), spell = new Map();
+  const lc = new Map();
   rows.forEach(r => {
     const b = normSame(r.brand), l = sameKey(r.loc);
     if(b) bc.set(b, (bc.get(b) || 0) + 1);
+    if(l) lc.set(l, (lc.get(l) || 0) + 1);
     if(l){ const v = normSame(r.loc), m = spell.get(l) || new Map(); m.set(v, (m.get(v) || 0) + 1); spell.set(l, m); }
   });
   const locLab = new Map([...spell].map(([k, m]) => [k, [...m].sort((a, b) => b[1] - a[1])[0][0]]));
-  qIndex = {rows, items, locLab,
+  qIndex = {rows, items, locLab, bc, lc,
     brands:[...bc.keys()].sort((a, b) => bc.get(b) - bc.get(a) || coll.compare(a, b)),
     locs:[...locLab.keys()].sort((a, b) => locCmp(locLab.get(a), locLab.get(b)))};
   return qIndex;
@@ -3040,20 +3180,16 @@ function locCmp(a, b){
 const locLabel = k => searchIndex().locLab.get(k) || k;
 // the filters chosen, shown on top: brand names and full shelf names, each one removes itself
 function activeFiltersHtml(){
-  const b = [...S.q.brands].map(v => ({f:'b', v, l:v})), l = [...S.q.locs].map(v => ({f:'l', v, l:locLabel(v)}));
+  const b = [...S.q.brands].map(v => ({f:'b', v, l:v})), l = [], done = new Set();
+  S.q.locs.forEach(k => {
+    if(done.has(k)) return;
+    const p = qzParse(k), ks = p ? qRack(p.z, p.n) : [];
+    if(ks.length > 1 && ks.every(x => S.q.locs.has(x))){ ks.forEach(x => done.add(x)); const z = QZ.find(x => x[0] === p.z); l.push({f:'r', v:p.z + '|' + p.n, l:z[1].replace(/ [A-Z]$/, '') + ' ' + z[3] + p.n + ' · tot raftul'}); }
+    else { done.add(k); l.push({f:'l', v:k, l:locLabel(k)}); }
+  });
   const all = b.concat(l);
   return all.map(x => `<button type="button" class="sg on" data-f="${x.f}" data-v="${esc(x.v)}" aria-label="Scoate filtrul ${esc(x.l)}">${esc(x.l)} ✕</button>`).join('') +
     (all.length > 1 ? '<button type="button" class="btn ghost qa-clear" data-clear="1">Șterge filtrele</button>' : '');
-}
-// shelf chips with the depot written before each group
-function locChipsHtml(list, set, chip){
-  let dep = null, html = '';
-  list.forEach(k => {
-    const lab = locLabel(k), d = locDepot(lab);
-    if(d !== dep){ dep = d; html += `<span class="qf-dep">${esc(d || 'fără loc')}</span>`; }
-    html += chip('l', k, set.has(k), locShort(lab));
-  });
-  return html;
 }
 function parseQuery(raw){ return normalize(FIELDS[0], raw).split(/\s+/).map(compact).filter(Boolean); }
 // how one word matches one row: 2 exact, 1 partial, 0 not at all
@@ -3097,9 +3233,168 @@ function groupRows(hits){
   out.forEach(g => g.rows.sort((a, b) => coll.compare(a.loc || '', b.loc || '')));
   return out.sort((a, b) => b.score - a.score || coll.compare(a.seria || '', b.seria || '') || coll.compare(a.brand || '', b.brand || ''));
 }
+/* v37: the filters of the search. The shelves have five zones, each with its map (racks across, levels down); the figure in
+   a box is how many rows found by the search are there (the brands ticked and the words written count, the shelves chosen
+   do not). A place that fits no zone is listed under "Alte locuri". A new shelf shows by itself. */
+const QZ = [['PR', 'Ploiești R', 'PLOIESTIR', 'R'], ['PF', 'Ploiești F', 'PLOIESTIF', 'F'], ['HR', 'Căpuș HN R', 'CAPUSHNR', 'R'], ['HC', 'Căpuș HN C', 'CAPUSHNC', 'C'], ['VC', 'Căpuș HV C', 'CAPUSHVC', 'C']];
+const QZX = 'X';   // the other places
+function qzParse(k){
+  for(const [id, , pre] of QZ) if(k.startsWith(pre)){ const m = /^(\d+)([A-Z]?)$/.exec(k.slice(pre.length)); if(m) return {z:id, n:+m[1], l:m[2]}; }
+  return null;
+}
+// the shelves by zone: racks, levels, the key of each box; other: the places without a zone
+function qZones(){
+  const idx = searchIndex(); if(idx.zones) return idx.zones;
+  const Z = {other:[]}; QZ.forEach(([id]) => { Z[id] = {racks:[], levels:[], at:new Map()}; });
+  idx.locs.forEach(k => {
+    const p = qzParse(k); if(!p){ Z.other.push(k); return; }
+    const z = Z[p.z]; z.at.set(p.n + '|' + p.l, k);
+    if(!z.racks.includes(p.n)) z.racks.push(p.n); if(!z.levels.includes(p.l)) z.levels.push(p.l);
+  });
+  QZ.forEach(([id]) => { const z = Z[id]; z.racks.sort((a, b) => a - b); z.levels.sort(); });
+  return idx.zones = Z;
+}
+const qRack = (z, n) => { const Z = qZones()[z]; return Z ? Z.levels.map(l => Z.at.get(n + '|' + l)).filter(Boolean) : []; };
+const qFacets = () => { const idx = searchIndex(); return S.q.facets && S.q.facets.bc ? S.q.facets : {brands:idx.brands, locs:idx.locs, bc:idx.bc, lc:idx.lc}; };
+const deN = (n, one, many) => fmt(n) + (n === 1 ? ' ' + one : (n % 100 > 19 || (n > 0 && n % 100 === 0) ? ' de ' : ' ') + many);
+const qLocN = k => qFacets().lc.get(k) || 0;
+// a filter put on or taken off: b = brand, l = shelf, r = a whole rack ("PR|2")
+function qToggle(f, v){
+  if(f === 'r'){
+    const [z, n] = v.split('|'), ks = qRack(z, +n), all = ks.length && ks.every(k => S.q.locs.has(k));
+    ks.forEach(k => { if(all) S.q.locs.delete(k); else S.q.locs.add(k); });
+  } else { const set = f === 'b' ? S.q.brands : S.q.locs; if(set.has(v)) set.delete(v); else set.add(v); }
+  S.q.eq = '';
+}
+// the zone shown on the map: the one chosen, else where the shelves chosen are, else the first with something found
+function qZone(){
+  const Z = qZones(), ids = QZ.map(z => z[0]).concat(Z.other.length ? [QZX] : []);
+  if(ids.includes(S.q.zone)) return S.q.zone;
+  const l = [...S.q.locs].map(qzParse).find(Boolean); if(l) return l.z;
+  return ids.find(id => qZoneN(id) > 0) || ids[0];
+}
+const qZoneN = id => { const Z = qZones(); return (id === QZX ? Z.other : [...Z[id].at.values()]).reduce((a, k) => a + qLocN(k), 0); };
+const qShade = n => n <= 0 ? 'm0' : n <= 5 ? 'm1' : n <= 15 ? 'm2' : n <= 25 ? 'm3' : 'm4';
+function qBox(k, lab, txt){
+  if(!k) return '<span class="mb m0"></span>';
+  const n = qLocN(k), on = S.q.locs.has(k);
+  return `<button type="button" class="mb ${qShade(n)}${on ? ' on' : ''}" data-f="l" data-v="${esc(k)}"${!n && !on ? ' disabled' : ''} aria-pressed="${on}" aria-label="${esc(locLabel(k))}: ${deN(n, 'rând', 'rânduri')}" title="${esc(locLabel(k))}">${txt ? `<small>${esc(lab)}</small>` : ''}${n || (on ? '0' : '')}</button>`;
+}
+// the map of a zone; tall = on the phone, with the racks one under the other
+function qMapHtml(tall){
+  const id = qZone(), Z = qZones(), tabs = QZ.map(z => [z[0], z[1]]).concat(Z.other.length ? [[QZX, 'Alte locuri']] : []);
+  let h = `<div class="mz">${tabs.map(([k, l]) => `<button type="button" class="${k === id ? 'on' : ''}" data-mz="${k}">${esc(l)}<small>${fmt(qZoneN(k))}</small></button>`).join('')}</div><div class="mw">`;
+  if(id === QZX) h += `<div class="mo">${Z.other.map(k => { const n = qLocN(k), on = S.q.locs.has(k); return `<button type="button" class="mp${on ? ' on' : ''}" data-f="l" data-v="${esc(k)}"${!n && !on ? ' disabled' : ''}>${esc(locLabel(k))}<small>${fmt(n)}</small></button>`; }).join('')}</div>`;
+  else {
+    const z = Z[id], ab = QZ.find(x => x[0] === id)[3], lv = z.levels.filter(Boolean);
+    const L = lv.length ? 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.slice(0, lv[lv.length - 1].charCodeAt(0) - 64).split('') : [];
+    const RS = z.racks, hd = n => { const ks = qRack(id, n), on = ks.length > 0 && ks.every(k => S.q.locs.has(k)); return `<button type="button" class="mh${on ? ' on' : ''}" data-f="r" data-v="${id}|${n}" title="Tot raftul ${ab}${n}">${n}</button>`; };
+    if(!RS.length) h += '<p class="mn">Nu e nimic în stoc în această zonă.</p>';
+    else if(!L.length) h += `<div class="mc">${RS.map(n => qBox(z.at.get(n + '|'), ab + n, true)).join('')}</div>`;   // only numbers: C1, C2 ...
+    else {
+      const rows = (z.levels.includes('') ? [''] : []).concat(L);
+      h += tall ? `<div class="mg tall" style="grid-template-columns:34px repeat(${rows.length},minmax(0,1fr))"><span></span>${rows.map(l => `<span class="ml">${l || '–'}</span>`).join('')}${RS.map(n => hd(n) + rows.map(l => qBox(z.at.get(n + '|' + l))).join('')).join('')}</div>`
+        : `<div class="mg" style="grid-template-columns:24px repeat(${RS.length},minmax(32px,1fr))"><span></span>${RS.map(hd).join('')}${rows.map(l => `<span class="ml">${l || '–'}</span>` + RS.map(n => qBox(z.at.get(n + '|' + l))).join('')).join('')}</div>`;
+    }
+  }
+  const one = S.q.brands.size === 1 ? ' ' + [...S.q.brands][0] : '';
+  return h + `</div><div class="mk"><span>Cifra = câte rânduri${esc(one)} sunt pe raft</span>${[['m1', '1–5'], ['m2', '6–15'], ['m3', '16–25'], ['m4', 'peste 25']].map(([c, t]) => `<span><i class="mb ${c}"></i>${t}</span>`).join('')}</div>`;
+}
+// the brands for a list: those ticked first, then by how many rows (or by the alphabet when all are shown)
+function qBrandList(q, all){
+  const fc = qFacets(), t = compact(q || ''), on = [...S.q.brands];
+  let rest = fc.brands.filter(b => !S.q.brands.has(b));
+  if(t) rest = rest.filter(b => compact(b).includes(t)).sort((a, b) => compact(b).startsWith(t) - compact(a).startsWith(t) || (fc.bc.get(b) || 0) - (fc.bc.get(a) || 0));
+  else if(all) rest = rest.slice().sort(coll.compare);
+  return {on:t ? on.filter(b => compact(b).includes(t)) : on, rest, n:fc.brands.length + on.filter(b => !fc.brands.includes(b)).length, bc:fc.bc};
+}
+const qBrandRow = (b, n, on) => `<label class="qb${on ? ' on' : ''}"><input type="checkbox" data-bv="${esc(b)}"${on ? ' checked' : ''}><span>${esc(b)}</span><small>${fmt(n)}</small></label>`;
+
+/* rows or cards: each user chooses, on each device; at first rows on the PC and cards on the phone */
+const LS_QV = 'q_view';
+const qvKey = () => D.on ? 'pc' : 'tel';
+const qView = () => { const u = (lsGet(LS_QV) || {})[me().em || '-'] || {}; return u[qvKey()] || (D.on ? 'r' : 'c'); };
+function qViewSet(v){ const a = lsGet(LS_QV) || {}, u = me().em || '-'; a[u] = Object.assign({}, a[u], {[qvKey()]:v}); lsSet(LS_QV, a); renderSearch(); }
+const qViewHtml = () => ['r', 'c'].map(v => `<button type="button" class="${qView() === v ? 'on' : ''}" data-qv="${v}" aria-pressed="${qView() === v}">${v === 'r' ? 'Rânduri' : 'Casete'}</button>`).join('');
+function qRowsHtml(res){
+  const L = res.flatMap(g => g.rows), MAX = 500, more = L.length > MAX ? `<p class="q-more">… și încă ${deN(L.length - MAX, 'rând', 'rânduri')}. Scrie mai mult ca să restrângi căutarea.</p>` : '';
+  if(!D.on) return '<div class="rwl">' + L.slice(0, MAX).map(r => `<button type="button" class="rl rw" data-id="${esc(r.id)}"><span class="rw-s"><b>${esc(r.seria)}</b><small>${esc(r.brand || 'fără brand')}</small></span>` +
+    `<span class="rl-l${r.loc ? '' : ' none'}">${esc(r.loc || 'fără locație')}</span><span class="rl-q">${r.buc ? esc(r.buc) + ' buc' : '–'}${rezTag(r.id)}</span></button>`).join('') + '</div>' + more;
+  return '<div class="dk-tw auto qt"><table class="dk-t"><thead><tr><th>Seria</th><th>Brand</th><th>Buc.</th><th>Localizare</th><th>Observații</th></tr></thead><tbody>' +
+    L.slice(0, MAX).map(r => `<tr data-id="${esc(r.id)}"${r.id === D.sel ? ' class="sel"' : ''} tabindex="0"><td class="b">${esc(r.seria)}</td><td>${esc(r.brand)}</td><td class="num">${esc(r.buc)}${rezTag(r.id)}</td><td class="mono">${esc(r.loc)}</td><td class="obs">${esc(r.obs)}</td></tr>`).join('') + '</tbody></table></div>' + more;
+}
+
+/* the phone: "Brand" and "Raft" open a page over the search */
+const QS = {on:'', q:''};
+function qsOpen(k){ qinp.blur(); QS.on = k; QS.q = ''; S.q.zone = ''; $('#qsh').hidden = false; qsDraw(); $('#qs-b').scrollTop = 0; }
+function qsClose(show){ QS.on = ''; $('#qsh').hidden = true; if(show) setQKb(false); renderSearch(); }
+function qsDraw(){
+  if(!QS.on) return;
+  renderSearch();
+  const br = QS.on === 'b', fc = qFacets(), sel = br ? S.q.brands : S.q.locs;
+  $('#qs-t').textContent = br ? 'Brand' : 'Raft'; $('#qs-n').textContent = fmt(br ? fc.brands.length : searchIndex().locs.length);
+  $('#qs-q').hidden = !br;
+  if(br) qsList();
+  else $('#qs-b').innerHTML = `<div class="qmap">${qMapHtml(true)}</div>`;
+  const res = runSearch(), r = res ? res.reduce((a, g) => a + g.rows.length, 0) : 0, p = res ? res.reduce((a, g) => a + g.pcs, 0) : 0;
+  const nm = br ? [...sel].join(', ') : sel.size === 1 ? locLabel([...sel][0]) : sel.size ? deN(sel.size, 'loc', 'locuri') : '';
+  $('#qs-s').innerHTML = sel.size ? `<b>${esc(nm)}</b> ${deN(r, 'rând', 'rânduri')} · ${fmt(p)} buc` : br ? 'Bifează unul sau mai multe branduri.' : 'Apasă pe o căsuță; cifra din stânga alege tot raftul.';
+  $('#qs-x').disabled = !sel.size; $('#qs-ok').textContent = br ? 'Arată rezultatele' : 'Arată ce e pe raft'; $('#qs-ok').disabled = res === null;
+}
+function qsList(){
+  const b = qBrandList(QS.q, true), top = QS.q ? [] : qFacets().brands.slice(0, 9);
+  $('#qs-b').innerHTML = (top.length ? `<div class="qs-top">${top.map(x => `<button type="button" class="${S.q.brands.has(x) ? 'on' : ''}" data-f="b" data-v="${esc(x)}">${esc(x)}<small>${fmt(b.bc.get(x) || 0)}</small></button>`).join('')}</div>` : '') +
+    `<div class="qs-l">${b.on.map(x => qBrandRow(x, b.bc.get(x) || 0, true)).join('') + b.rest.map(x => qBrandRow(x, b.bc.get(x) || 0, false)).join('') || '<p class="mn">Niciun brand găsit.</p>'}</div>`;
+}
+function bindQs(){
+  $('#q-filters').addEventListener('click', e => { const b = e.target.closest('[data-qs]'); if(b) qsOpen(b.dataset.qs); });
+  $('#qs-c').addEventListener('click', () => qsClose(false));
+  $('#qs-ok').addEventListener('click', () => qsClose(true));
+  $('#qs-x').addEventListener('click', () => { (QS.on === 'b' ? S.q.brands : S.q.locs).clear(); S.q.eq = ''; qsDraw(); });
+  $('#qs-q').addEventListener('input', () => { QS.q = $('#qs-q').value; qsList(); });
+  $('#qs-b').addEventListener('click', e => {
+    const z = e.target.closest('[data-mz]'), f = e.target.closest('[data-f]');
+    if(z){ S.q.zone = z.dataset.mz; qsDraw(); $('#qs-b').scrollTop = 0; }
+    else if(f){ qsKeep(() => { qToggle(f.dataset.f, f.dataset.v); qsDraw(); }); }
+  });
+  $('#qs-b').addEventListener('change', e => { const v = e.target.dataset.bv; if(v != null) qsKeep(() => { qToggle('b', v); qsDraw(); }); });
+  $('#q-view').addEventListener('click', e => { const b = e.target.closest('[data-qv]'); if(b) qViewSet(b.dataset.qv); });
+}
+function qsKeep(fn){ const b = $('#qs-b'), w = b.querySelector('.mw'), y = b.scrollTop, y2 = w ? w.scrollTop : 0; fn(); b.scrollTop = y; const w2 = b.querySelector('.mw'); if(w2) w2.scrollTop = y2; }
+
+/* the PC: the column on the left, the map above the results */
+function dkFiltersDraw(){
+  const all = !!S.q.allB, q = $('#dk-bq').value, b = qBrandList(q, all), lim = all || q ? 400 : Math.max(0, 7 - b.on.length);
+  $('#dk-bn').textContent = fmt(b.n);
+  const l = $('#dk-bl'), y = l.scrollTop;
+  l.innerHTML = b.on.map(x => qBrandRow(x, b.bc.get(x) || 0, true)).join('') + b.rest.slice(0, lim).map(x => qBrandRow(x, b.bc.get(x) || 0, false)).join('') || '<p class="mn">Niciun brand găsit.</p>';
+  l.classList.toggle('all', all || !!q); l.scrollTop = y;
+  const m = $('#dk-bm'); m.hidden = !!q || (!all && b.rest.length <= lim); m.textContent = all ? 'Arată doar primele 7' : 'Arată toate cele ' + fmt(b.n);
+  const Z = qZones(), dep = S.q.dep === 'C' ? 'HR' : 'PR';
+  $('#dk-rn').textContent = fmt(searchIndex().locs.length);
+  $('#dk-dep').innerHTML = [['P', 'Ploiești'], ['C', 'Căpuș']].map(([k, t]) => `<button type="button" class="${(S.q.dep === 'C') === (k === 'C') ? 'on' : ''}" data-dep="${k}">${t}</button>`).join('');
+  $('#dk-rk').innerHTML = Z[dep].racks.slice(0, 12).map(n => {
+    const ks = qRack(dep, n), hit = ks.some(k => qLocN(k) > 0), c = ks.filter(k => S.q.locs.has(k)).length;
+    return `<button type="button" class="${c === ks.length ? 'on' : c ? 'some' : ''}" data-f="r" data-v="${dep}|${n}"${!hit && !c ? ' disabled' : ''}>R${n}</button>`;
+  }).join('') || '<p class="mn">Niciun raft R aici; vezi harta.</p>';
+  const mb = $('#dk-mapb'); mb.textContent = S.q.map ? 'Ascunde harta rafturilor' : 'Arată toate rafturile'; mb.classList.toggle('on', !!S.q.map); mb.setAttribute('aria-expanded', String(!!S.q.map));
+  const mp = $('#dk-map'); mp.hidden = !S.q.map || !!S.q.eq;
+  if(!mp.hidden){ const w = mp.querySelector('.mw'), x = w ? w.scrollLeft : 0; mp.innerHTML = qMapHtml(false); const w2 = mp.querySelector('.mw'); if(w2) w2.scrollLeft = x; }
+}
+function bindDkQ(){
+  $('#dk-bq').addEventListener('input', dkFiltersDraw);
+  $('#dk-bl').addEventListener('change', e => { const v = e.target.dataset.bv; if(v != null){ qToggle('b', v); renderSearch(); const i = [...document.querySelectorAll('#dk-bl [data-bv]')].find(x => x.dataset.bv === v); if(i) i.focus({preventScroll:true}); } });
+  $('#dk-bm').addEventListener('click', () => { S.q.allB = !S.q.allB; dkFiltersDraw(); });
+  $('#dk-dep').addEventListener('click', e => { const b = e.target.closest('[data-dep]'); if(b){ S.q.dep = b.dataset.dep; dkFiltersDraw(); } });
+  $('#dk-mapb').addEventListener('click', () => { S.q.map = !S.q.map; S.q.zone = ''; dkFiltersDraw(); });
+  const f = e => { const z = e.target.closest('[data-mz]'), b = e.target.closest('[data-f]'); if(z){ S.q.zone = z.dataset.mz; dkFiltersDraw(); } else if(b){ S.q.zone = S.q.map ? qZone() : ''; qToggle(b.dataset.f, b.dataset.v); renderSearch(); } };
+  $('#dk-rk').addEventListener('click', f); $('#dk-map').addEventListener('click', f);
+  $('#dk-qview').addEventListener('click', e => { const b = e.target.closest('[data-qv]'); if(b) qViewSet(b.dataset.qv); });
+  $('#dk-qres').addEventListener('keydown', e => { const t = e.target.closest && e.target.closest('tr[data-id]'); if(t && e.key === 'Enter') dkOpenPanel(t.dataset.id); });
+}
 function runSearch(){
   const toks = parseQuery(qinp.value), fb = S.q.brands, fl = S.q.locs, idx = searchIndex();
-  if(!toks.length && !fb.size && !fl.size){ S.q.facets = {brands:idx.brands, locs:idx.locs}; return null; }
+  if(!toks.length && !fb.size && !fl.size){ S.q.facets = {brands:idx.brands, locs:idx.locs, bc:idx.bc, lc:idx.lc}; return null; }
   const hits = [];
   for(const {r, k} of idx.items){
     const score = rowScore(toks, k);
@@ -3113,7 +3408,7 @@ function runSearch(){
     if(b && inL(h)) bc.set(b, (bc.get(b) || 0) + 1);
     if(l && inB(h)) lc.set(l, (lc.get(l) || 0) + 1);
   });
-  S.q.facets = {brands:[...bc.keys()].sort((a, b) => bc.get(b) - bc.get(a) || coll.compare(a, b)), locs:[...lc.keys()].sort((a, b) => locCmp(locLabel(a), locLabel(b)))};
+  S.q.facets = {bc, lc, brands:[...bc.keys()].sort((a, b) => bc.get(b) - bc.get(a) || coll.compare(a, b)), locs:[...lc.keys()].sort((a, b) => locCmp(locLabel(a), locLabel(b)))};
   return groupRows(hits.filter(h => inB(h) && inL(h)));
 }
 
@@ -3198,19 +3493,17 @@ function groupHtml(g){
 function renderFilters(){
   const box = $('#q-filters'), act = $('#q-active');
   if(S.q.eq){ box.hidden = true; act.hidden = true; return; }
-  const idx = searchIndex(), fc = S.q.facets || {brands:idx.brands, locs:idx.locs};
-  const chip = (f, v, on, lab) => `<button type="button" class="sg${on ? ' on' : ''}" data-f="${f}" data-v="${esc(v)}">${esc(lab || v)}</button>`;
-  const brands = fc.brands.concat([...S.q.brands].filter(v => fc.brands.indexOf(v) < 0));
-  const locs = fc.locs.concat([...S.q.locs].filter(v => fc.locs.indexOf(v) < 0));
-  const row = (label, inner) => inner ? `<div class="qf-row"><span class="qf-l">${label}</span><div class="qf-chips">${inner}</div></div>` : '';
-  const html = row('Brand', brands.map(v => chip('b', v, S.q.brands.has(v))).join('')) + row('Raft', locChipsHtml(locs, S.q.locs, chip));
-  box.innerHTML = html; box.hidden = !html;
+  const v = (set, lab) => !set.size ? 'toate' : set.size === 1 ? lab([...set][0]) : set.size + ' alese';
+  const b = (k, l, set, lab) => `<button type="button" class="qfb${set.size ? ' on' : ''}" data-qs="${k}"><span>${l}</span><b>${esc(v(set, lab))}</b><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>`;
+  const html = sortedRows().length ? b('b', 'Brand', S.q.brands, x => x) + b('l', 'Raft', S.q.locs, x => locShort(locLabel(x))) : '';
+  if(box.innerHTML !== html) box.innerHTML = html; box.hidden = !html;
   const ah = activeFiltersHtml();
   act.innerHTML = ah; act.hidden = !ah;
 }
 function renderSearch(){ if(D.on){ dkRenderSearch(); return; } renderResults(); renderFilters(); }
 function renderResults(box, st){
   box = box || $('#q-res'); st = st || $('#q-status');
+  const vw = D.on ? $('#dk-qview') : $('#q-view'); vw.hidden = true;
   if(S.q.eq){
     const e = findEquivalents(S.q.eq);
     if(e.groups){
@@ -3231,7 +3524,7 @@ function renderResults(box, st){
   const res = runSearch();
   if(res === null){
     st.className = 'q-status';
-    st.textContent = sortedRows().length ? 'Scrie sau dictează seria (de exemplu 6208) ori alege un brand sau un loc.' : 'Stocul e gol.';
+    st.textContent = sortedRows().length ? 'Scrie sau dictează seria (de exemplu 6208) ori alege un brand sau un raft.' : 'Stocul e gol.';
     box.innerHTML = '';
     return;
   }
@@ -3242,8 +3535,13 @@ function renderResults(box, st){
     return;
   }
   const pcs = res.reduce((a, g) => a + g.pcs, 0), locs = res.reduce((a, g) => a + g.rows.length, 0), n = res.length;
-  st.className = 'q-status';
-  st.textContent = `${n} ${n === 1 ? 'rulment' : 'rulmenți'} · ${locs} ${locs === 1 ? 'loc' : 'locuri'} · ${fmt(pcs)} buc`;
+  st.className = 'q-status'; vw.hidden = false; vw.innerHTML = qViewHtml();
+  if(qView() === 'r'){
+    st.textContent = `${deN(locs, 'rând', 'rânduri')} · ${fmt(pcs)} buc`;
+    box.innerHTML = qRowsHtml(res);
+    return;
+  }
+  st.textContent = `${deN(n, 'rulment', 'rulmenți')} · ${deN(locs, 'loc', 'locuri')} · ${fmt(pcs)} buc`;
   const MAX = 150;
   box.innerHTML = res.slice(0, MAX).map(groupHtml).join('') +
     (n > MAX ? `<p class="q-more">… și încă ${fmt(n - MAX)}. Scrie mai mult ca să restrângi căutarea.</p>` : '');
@@ -3264,7 +3562,7 @@ function pressSearch(k){
   onSearchInput();
 }
 function openSearch(){
-  qinp.value = ''; S.q.brands.clear(); S.q.locs.clear(); S.q.eq = '';
+  qinp.value = ''; S.q.brands.clear(); S.q.locs.clear(); S.q.eq = ''; S.q.zone = '';
   setQKb(true); setQDict(false);
   go('search');
 }
@@ -3521,11 +3819,9 @@ function bind(){
   const onFilter = e => {
     if(e.target.closest('[data-clear]')){ S.q.brands.clear(); S.q.locs.clear(); S.q.eq = ''; renderSearch(); return; }
     const b = e.target.closest('.sg[data-f]'); if(!b) return;
-    const set = b.dataset.f === 'b' ? S.q.brands : S.q.locs, v = b.dataset.v;
-    if(set.has(v)) set.delete(v); else set.add(v);
-    S.q.eq = ''; renderFilters(); renderSearch();
+    qToggle(b.dataset.f, b.dataset.v); renderSearch();
   };
-  $('#q-filters').addEventListener('click', onFilter);
+  bindQs();
   $('#q-active').addEventListener('click', onFilter);
   $('#q-res').addEventListener('click', e => {
     if(e.target.closest('.eq-x')){ S.q.eq = ''; renderSearch(); return; }
@@ -3758,7 +4054,7 @@ async function acOut(){
 
 /* ---------- app version: shown in the account window; a tap checks the site for a newer one and restarts into it ---------- */
 // keep the same number in sw.js (const VERSION); every update goes up by one: 1.0, 2.0, 3.0 ...
-const APP_VER = '36.0', LS_VER = 'app_ver_from';
+const APP_VER = '37.0', LS_VER = 'app_ver_from';
 let verBusy = false;
 const verNum = v => parseFloat(v) || 0;
 function verMsg(msg){ const e = $('#ac-vmsg'); e.hidden = !msg; e.textContent = msg || ''; }
@@ -4220,23 +4516,9 @@ function dkRenderTable(){
 // search: same rules as on the phone; filters on the left, results in columns
 function dkRenderSearch(){
   renderResults($('#dk-qres'), $('#dk-qst'));
-  const box = $('#dk-qf');
-  if(S.q.eq){ box.innerHTML = ''; return; }
-  const idx = searchIndex(), fc = S.q.facets || {brands:idx.brands, locs:idx.locs};
-  const chip = (f, v, on, lab) => `<button type="button" class="sg${on ? ' on' : ''}" data-f="${f}" data-v="${esc(v)}">${esc(lab || v)}</button>`;
-  const brands = fc.brands.concat([...S.q.brands].filter(v => fc.brands.indexOf(v) < 0));
-  const locs = fc.locs.concat([...S.q.locs].filter(v => fc.locs.indexOf(v) < 0));
-  // shelves: one group per depot, in natural order
-  let lh = '', dep = null;
-  locs.forEach(k => {
-    const lab = locLabel(k), d = locDepot(lab);
-    if(d !== dep){ lh += (dep === null ? '' : '</div>') + `<h5>${esc(d || 'fără loc')}</h5><div class="dk-chips">`; dep = d; }
-    lh += chip('l', k, S.q.locs.has(k), locShort(lab));
-  });
-  if(dep !== null) lh += '</div>';
-  box.innerHTML = (brands.length ? `<div class="dk-fg"><h4>Brand</h4><div class="dk-chips">${brands.map(v => chip('b', v, S.q.brands.has(v))).join('')}</div></div>` : '') +
-    (locs.length ? `<div class="dk-fg"><h4>Raft</h4>${lh}</div>` : '');
-  const ah = activeFiltersHtml(), act = $('#dk-qactive');
+  $('#dk-qf').classList.toggle('off', !!S.q.eq);
+  dkFiltersDraw();
+  const ah = S.q.eq ? '' : activeFiltersHtml(), act = $('#dk-qactive');
   act.innerHTML = ah; act.hidden = !ah;
 }
 
@@ -4400,15 +4682,13 @@ function bindDesk(){
   const dkFilter = e => {
     if(e.target.closest('[data-clear]')){ S.q.brands.clear(); S.q.locs.clear(); S.q.eq = ''; renderSearch(); return; }
     const b = e.target.closest('.sg[data-f]'); if(!b) return;
-    const set = b.dataset.f === 'b' ? S.q.brands : S.q.locs, v = b.dataset.v;
-    if(set.has(v)) set.delete(v); else set.add(v);
-    S.q.eq = ''; renderSearch();
+    qToggle(b.dataset.f, b.dataset.v); renderSearch();
   };
-  $('#dk-qf').addEventListener('click', dkFilter);
+  bindDkQ();
   $('#dk-qactive').addEventListener('click', dkFilter);
   $('#dk-qres').addEventListener('click', e => {
     if(e.target.closest('.eq-x')){ S.q.eq = ''; renderSearch(); return; }
-    const b = e.target.closest('.rl[data-id]'); if(b) dkOpenPanel(b.dataset.id);
+    const b = e.target.closest('.rl[data-id], tr[data-id]'); if(b) dkOpenPanel(b.dataset.id);
   });
   // inventory
   $('#dk-form').addEventListener('submit', e => { e.preventDefault(); dkSubmitInv(); });
@@ -4849,7 +5129,7 @@ function applyRights(){
   if(!fct){
     if(S.screen === 'fc') go('home');
     if(D.on && D.view === 'fc') dkShow('caut');
-    ['#fxp', '#fxq', '#fxf', '#fxl', '#fxr'].forEach(x => { const e = $(x); if(e) e.hidden = true; });
+    QS.on = ''; ['#qsh', '#fxp', '#fxq', '#fxf', '#fxl', '#fxr'].forEach(x => { const e = $(x); if(e) e.hidden = true; });
   } else if(S.screen === 'fc' || (D.on && D.view === 'fc')) fxRender();
   fxHome(); fxBadge();
   if(!inv){
@@ -9605,7 +9885,7 @@ function navBackBtn(){
   return b && !b.disabled && b.offsetParent !== null ? b : null;
 }
 const navWinOpen = () => !!document.querySelector('[role="dialog"]:not([hidden])');
-function navBack(){ if(navWinOpen()) return false; const b = navBackBtn(); if(!b) return false; b.click(); return true; }
+function navBack(){ if(QS.on){ qsClose(false); return true; } if(navWinOpen()) return false; const b = navBackBtn(); if(!b) return false; b.click(); return true; }
 const navIn = () => !D.on && S.screen && S.screen !== 'home' && S.screen !== 'login';
 function navGuard(){
   if(D.on || !window.history || !history.pushState) return;
