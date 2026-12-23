@@ -462,16 +462,10 @@ body.is-desk{padding-left:0;padding-right:0}
 .qc-m{align-self:stretch;min-height:40px;border:0;background:transparent;color:var(--steel);font:700 16px var(--f-body);text-align:left;padding:0 8px;border-radius:9px}
 .qc-m:hover{background:var(--steel-soft)}
 .qc-m.on{background:var(--signal-soft);color:var(--ink);text-align:center;box-shadow:inset 0 0 0 2px var(--signal)}
-.qc-d{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.qc-d button,.qv button{min-height:40px;border:2px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font:700 16px var(--f-body)}
-.qc-d button.on,.qv button.on{background:var(--steel);border-color:var(--steel);color:var(--surface)}
-.qc-r{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
-.qc-r button{height:36px;padding:0;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink);font:600 15px var(--f-mono)}
-.qc-r button:hover{border-color:var(--steel)}
-.qc-r button.some{border:2px solid var(--signal);background:var(--signal-soft)}
-.qc-r button.on{background:var(--signal);border-color:var(--signal);color:var(--on-signal)}
-.qc-r button:disabled{opacity:.4;cursor:default}
-.qc-r .mn{grid-column:1 / -1}
+.qc-m.map{text-align:center;box-shadow:inset 0 0 0 2px var(--line)}
+.qc-m.map.on{box-shadow:inset 0 0 0 2px var(--signal)}
+.qv button{min-height:40px;border:2px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font:700 16px var(--f-body)}
+.qv button.on{background:var(--steel);border-color:var(--steel);color:var(--surface)}
 .qv{display:flex;gap:0}
 .qv button{min-height:38px;padding:0 14px;font-size:15px}
 .qv button:first-child{border-radius:9px 0 0 9px}
@@ -588,6 +582,14 @@ button.mb:not(:disabled):hover{box-shadow:0 0 0 2px var(--ink)}
 .dp-qty{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;background:var(--signal-soft)}
 .dp-qty .lbl{font:600 12px/1 var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .dp-qty b{font:700 36px/1 var(--f-display);font-variant-numeric:tabular-nums}
+.dp-cr{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.obk{flex:none;display:flex;align-items:center;gap:9px;min-height:36px;font:600 16px/1.2 var(--f-body);cursor:pointer}
+.obk input{width:21px;height:21px;margin:0;flex:none;accent-color:var(--steel)}
+.oba{flex:none;width:100%;min-height:68px;resize:vertical;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:500 16px/1.35 var(--f-body);padding:9px 12px}
+.oba:focus{outline:none;border-color:var(--steel);box-shadow:0 0 0 3px var(--steel-soft)}
+.oba::placeholder{color:var(--muted)}
+.qy-amt .obk{min-height:40px;padding:0 4px;align-self:flex-start}
+@media (max-height: 700px){ .qty.obs .qy-now{display:none} .qy-amt{gap:7px} }
 .dp-qrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
 .dp-qrow input{background:var(--surface)}
 .qbtn.sm{gap:6px;padding:0 12px;border-radius:10px;font-size:17px;height:48px}
@@ -1388,6 +1390,8 @@ div.frq-h{grid-template-columns:minmax(0,1fr);cursor:default}
         </button>
       </form>
       <p class="qy-calc" id="qy-calc"></p>
+      <label class="obk"><input type="checkbox" id="qy-ob"> Adaugă observații</label>
+      <textarea class="oba" id="qy-obt" rows="2" maxlength="300" enterkeyhint="done" placeholder="Observații pentru această operațiune" aria-label="Observații pentru această operațiune" hidden></textarea>
       <div class="qy-pad" id="kb-qy"></div>
     </div>
     <div class="qy-act">
@@ -1526,7 +1530,7 @@ div.frq-h{grid-template-columns:minmax(0,1fr);cursor:default}
               <input class="qc-q" id="dk-bq" type="text" autocomplete="off" spellcheck="false" placeholder="Caută brand" aria-label="Caută brand">
               <div class="qc-l" id="dk-bl"></div><button type="button" class="qc-m" id="dk-bm" hidden></button></section>
             <section class="qc"><div class="qc-h"><h4>Raft</h4><span id="dk-rn"></span></div>
-              <div class="qc-d" id="dk-dep"></div><div class="qc-r" id="dk-rk"></div><button type="button" class="qc-m" id="dk-mapb"></button></section>
+              <button type="button" class="qc-m map" id="dk-mapb"></button></section>
           </aside>
           <div class="dk-qmain">
             <form class="dk-sbar" id="dk-qform" autocomplete="off" novalidate role="search">
@@ -1623,7 +1627,8 @@ div.frq-h{grid-template-columns:minmax(0,1fr);cursor:default}
       </form>
       <div class="dp-qty">
         <span class="lbl">Bucăți în stoc</span>
-        <b id="dp-cur">0</b>
+        <div class="dp-cr"><b id="dp-cur">0</b><label class="obk"><input type="checkbox" id="dp-ob"> Adaugă observații</label></div>
+        <textarea class="oba" id="dp-obt" rows="2" maxlength="300" enterkeyhint="done" placeholder="Observații pentru această operațiune" aria-label="Observații pentru această operațiune" hidden></textarea>
         <div class="dp-qrow">
           <input id="dp-n" inputmode="decimal" spellcheck="false" placeholder="câte bucăți" aria-label="Câte bucăți adaugi sau scazi">
           <button type="button" class="qbtn add sm" id="dp-add"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adaugă</button>
@@ -3059,6 +3064,18 @@ function renderReview(){
 }
 
 /* ---------- quantity: add / subtract pieces ---------- */
+// the remarks of one operation: a tick opens the box; what is written goes to the history of that operation only
+function obReset(p){ $('#' + p + '-ob').checked = false; $('#' + p + '-obt').value = ''; obShow(p); }
+function obShow(p){ const on = $('#' + p + '-ob').checked; $('#' + p + '-obt').hidden = !on; if(p === 'qy') $('#scr-qty').classList.toggle('obs', on); }
+const obText = p => $('#' + p + '-ob').checked ? $('#' + p + '-obt').value.replace(/\s+/g, ' ').trim() : '';
+const obMissing = p => $('#' + p + '-ob').checked && !obText(p);
+const OB_MISS = 'Scrie observațiile sau scoate bifa „Adaugă observații”.';
+function bindOb(p, clear){
+  const c = $('#' + p + '-ob'), t = $('#' + p + '-obt');
+  c.addEventListener('change', () => { obShow(p); clear(); if(c.checked) t.focus(); });
+  t.addEventListener('input', clear);
+  t.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); t.blur(); } });
+}
 const qyInp = $('#qy-input');
 S.qy = {id:'', mode:'', cur:0, step:'pick', err:''};
 function openQty(){
@@ -3079,7 +3096,7 @@ function qyShow(step){
   scr.classList.toggle('sub', amt && S.qy.mode === 'sub');
   if(amt){
     $('#qy-q').textContent = S.qy.mode === 'add' ? 'Câte bucăți adaugi?' : 'Câte bucăți scazi?';
-    qyInp.value = '';
+    qyInp.value = ''; obReset('qy');
     qyCalc();
   }
 }
@@ -3118,10 +3135,10 @@ function qyOK(){
   const row = getRow(S.qy.id); if(!row) return;
   const before = parseInt(row.buc, 10) || 0, add = S.qy.mode === 'add', next = add ? before + n : before - n;
   if(next < 0){ qyErr(`Nu poți scădea ${fmt(n)} buc: în stoc sunt ${fmt(before)}.`); return; }
-  const prev = Object.assign({}, row); delete prev.id;
-  addPieces(row.id, add ? n : -n);
+  if(obMissing('qy')){ S.qy.err = OB_MISS; qyCalc(); $('#qy-obt').focus(); return; }
+  addPieces(row.id, add ? n : -n, {note:obText('qy')});
   if(!add && next < rezQ(row.id)) setTimeout(() => toast('Atenție: ' + rezNote(row.id), 'err'), 1600);
-  qyInp.blur();
+  qyInp.blur(); $('#qy-obt').blur();
   S.draft = getRow(row.id);
   showReview();
   toast(`${add ? 'Am adăugat' : 'Am scăzut'} ${fmt(n)} buc. Acum: ${fmt(next)} buc.`, '', {label:'Anulează', fn:() => {
@@ -3233,10 +3250,10 @@ function groupRows(hits){
   out.forEach(g => g.rows.sort((a, b) => coll.compare(a.loc || '', b.loc || '')));
   return out.sort((a, b) => b.score - a.score || coll.compare(a.seria || '', b.seria || '') || coll.compare(a.brand || '', b.brand || ''));
 }
-/* v37: the filters of the search. The shelves have five zones, each with its map (racks across, levels down); the figure in
+/* the filters of the search. The shelves have six zones, each with its map (racks across, levels down); the figure in
    a box is how many rows found by the search are there (the brands ticked and the words written count, the shelves chosen
    do not). A place that fits no zone is listed under "Alte locuri". A new shelf shows by itself. */
-const QZ = [['PR', 'Ploiești R', 'PLOIESTIR', 'R'], ['PF', 'Ploiești F', 'PLOIESTIF', 'F'], ['HR', 'Căpuș HN R', 'CAPUSHNR', 'R'], ['HC', 'Căpuș HN C', 'CAPUSHNC', 'C'], ['VC', 'Căpuș HV C', 'CAPUSHVC', 'C']];
+const QZ = [['PR', 'Ploiești R', 'PLOIESTIR', 'R'], ['PF', 'Ploiești F', 'PLOIESTIF', 'F'], ['PM', 'Ploiești M', 'PLOIESTIM', 'M'], ['HR', 'Căpuș HN R', 'CAPUSHNR', 'R'], ['HC', 'Căpuș HN C', 'CAPUSHNC', 'C'], ['VC', 'Căpuș HV C', 'CAPUSHVC', 'C']];
 const QZX = 'X';   // the other places
 function qzParse(k){
   for(const [id, , pre] of QZ) if(k.startsWith(pre)){ const m = /^(\d+)([A-Z]?)$/.exec(k.slice(pre.length)); if(m) return {z:id, n:+m[1], l:m[2]}; }
@@ -3294,7 +3311,7 @@ function qMapHtml(tall){
     else {
       const rows = (z.levels.includes('') ? [''] : []).concat(L);
       h += tall ? `<div class="mg tall" style="grid-template-columns:34px repeat(${rows.length},minmax(0,1fr))"><span></span>${rows.map(l => `<span class="ml">${l || '–'}</span>`).join('')}${RS.map(n => hd(n) + rows.map(l => qBox(z.at.get(n + '|' + l))).join('')).join('')}</div>`
-        : `<div class="mg" style="grid-template-columns:24px repeat(${RS.length},minmax(32px,1fr))"><span></span>${RS.map(hd).join('')}${rows.map(l => `<span class="ml">${l || '–'}</span>` + RS.map(n => qBox(z.at.get(n + '|' + l))).join('')).join('')}</div>`;
+        : `<div class="mg" style="grid-template-columns:24px repeat(${RS.length},minmax(32px,84px))"><span></span>${RS.map(hd).join('')}${rows.map(l => `<span class="ml">${l || '–'}</span>` + RS.map(n => qBox(z.at.get(n + '|' + l))).join('')).join('')}</div>`;
     }
   }
   const one = S.q.brands.size === 1 ? ' ' + [...S.q.brands][0] : '';
@@ -3370,13 +3387,7 @@ function dkFiltersDraw(){
   l.innerHTML = b.on.map(x => qBrandRow(x, b.bc.get(x) || 0, true)).join('') + b.rest.slice(0, lim).map(x => qBrandRow(x, b.bc.get(x) || 0, false)).join('') || '<p class="mn">Niciun brand găsit.</p>';
   l.classList.toggle('all', all || !!q); l.scrollTop = y;
   const m = $('#dk-bm'); m.hidden = !!q || (!all && b.rest.length <= lim); m.textContent = all ? 'Arată doar primele 7' : 'Arată toate cele ' + fmt(b.n);
-  const Z = qZones(), dep = S.q.dep === 'C' ? 'HR' : 'PR';
   $('#dk-rn').textContent = fmt(searchIndex().locs.length);
-  $('#dk-dep').innerHTML = [['P', 'Ploiești'], ['C', 'Căpuș']].map(([k, t]) => `<button type="button" class="${(S.q.dep === 'C') === (k === 'C') ? 'on' : ''}" data-dep="${k}">${t}</button>`).join('');
-  $('#dk-rk').innerHTML = Z[dep].racks.slice(0, 12).map(n => {
-    const ks = qRack(dep, n), hit = ks.some(k => qLocN(k) > 0), c = ks.filter(k => S.q.locs.has(k)).length;
-    return `<button type="button" class="${c === ks.length ? 'on' : c ? 'some' : ''}" data-f="r" data-v="${dep}|${n}"${!hit && !c ? ' disabled' : ''}>R${n}</button>`;
-  }).join('') || '<p class="mn">Niciun raft R aici; vezi harta.</p>';
   const mb = $('#dk-mapb'); mb.textContent = S.q.map ? 'Ascunde harta rafturilor' : 'Arată toate rafturile'; mb.classList.toggle('on', !!S.q.map); mb.setAttribute('aria-expanded', String(!!S.q.map));
   const mp = $('#dk-map'); mp.hidden = !S.q.map || !!S.q.eq;
   if(!mp.hidden){ const w = mp.querySelector('.mw'), x = w ? w.scrollLeft : 0; mp.innerHTML = qMapHtml(false); const w2 = mp.querySelector('.mw'); if(w2) w2.scrollLeft = x; }
@@ -3385,10 +3396,9 @@ function bindDkQ(){
   $('#dk-bq').addEventListener('input', dkFiltersDraw);
   $('#dk-bl').addEventListener('change', e => { const v = e.target.dataset.bv; if(v != null){ qToggle('b', v); renderSearch(); const i = [...document.querySelectorAll('#dk-bl [data-bv]')].find(x => x.dataset.bv === v); if(i) i.focus({preventScroll:true}); } });
   $('#dk-bm').addEventListener('click', () => { S.q.allB = !S.q.allB; dkFiltersDraw(); });
-  $('#dk-dep').addEventListener('click', e => { const b = e.target.closest('[data-dep]'); if(b){ S.q.dep = b.dataset.dep; dkFiltersDraw(); } });
   $('#dk-mapb').addEventListener('click', () => { S.q.map = !S.q.map; S.q.zone = ''; dkFiltersDraw(); });
   const f = e => { const z = e.target.closest('[data-mz]'), b = e.target.closest('[data-f]'); if(z){ S.q.zone = z.dataset.mz; dkFiltersDraw(); } else if(b){ S.q.zone = S.q.map ? qZone() : ''; qToggle(b.dataset.f, b.dataset.v); renderSearch(); } };
-  $('#dk-rk').addEventListener('click', f); $('#dk-map').addEventListener('click', f);
+  $('#dk-map').addEventListener('click', f);
   $('#dk-qview').addEventListener('click', e => { const b = e.target.closest('[data-qv]'); if(b) qViewSet(b.dataset.qv); });
   $('#dk-qres').addEventListener('keydown', e => { const t = e.target.closest && e.target.closest('tr[data-id]'); if(t && e.key === 'Enter') dkOpenPanel(t.dataset.id); });
 }
@@ -3789,8 +3799,11 @@ function bind(){
   $('#qy-form').addEventListener('submit', e => { e.preventDefault(); qyOK(); });
   $('#kb-qy').addEventListener('click', e => { const k = e.target.closest('[data-k]'); if(k) pressQty(k.dataset.k); });
   qyInp.addEventListener('input', () => { S.qy.err = ''; qyCalc(); });
-  qyInp.addEventListener('focus', () => $('#scr-qty').classList.add('dict'));
-  qyInp.addEventListener('blur', () => setTimeout(() => { if(document.activeElement !== qyInp) $('#scr-qty').classList.remove('dict'); }, 150));
+  bindOb('qy', () => { S.qy.err = ''; qyCalc(); });
+  [qyInp, $('#qy-obt')].forEach(x => {   // the phone's own keyboard is open: ours steps aside
+    x.addEventListener('focus', () => $('#scr-qty').classList.add('dict'));
+    x.addEventListener('blur', () => setTimeout(() => { if(![qyInp, $('#qy-obt')].includes(document.activeElement)) $('#scr-qty').classList.remove('dict'); }, 150));
+  });
   $('#qy-mic').addEventListener('click', () => qyInp.focus());
   $('#qy-clear').addEventListener('click', () => { qyInp.value = ''; S.qy.err = ''; qyCalc(); });
   $('#scr-qty').addEventListener('mousedown', e => { if($('#scr-qty').classList.contains('dict') && e.target.closest('#qy-clear')) e.preventDefault(); });
@@ -4054,7 +4067,7 @@ async function acOut(){
 
 /* ---------- app version: shown in the account window; a tap checks the site for a newer one and restarts into it ---------- */
 // keep the same number in sw.js (const VERSION); every update goes up by one: 1.0, 2.0, 3.0 ...
-const APP_VER = '37.0', LS_VER = 'app_ver_from';
+const APP_VER = '38.0', LS_VER = 'app_ver_from';
 let verBusy = false;
 const verNum = v => parseFloat(v) || 0;
 function verMsg(msg){ const e = $('#ac-vmsg'); e.hidden = !msg; e.textContent = msg || ''; }
@@ -4619,7 +4632,7 @@ function dkRenderHist(){
 function dkQmsg(msg, err){ const m = $('#dp-qmsg'); m.hidden = !msg; m.textContent = msg || ''; m.className = 'dp-qmsg' + (err ? ' err' : ''); }
 function dkOpenPanel(id){
   if(!getRow(id)) return;
-  D.sel = id; D.dirty = false; D.delArm = false; $('#dp-n').value = ''; dkQmsg('');
+  D.sel = id; D.dirty = false; D.delArm = false; $('#dp-n').value = ''; obReset('dp'); dkQmsg('');
   dkRender();
 }
 function dkClosePanel(){ D.sel = ''; D.dirty = false; dkRender(); }
@@ -4651,8 +4664,9 @@ function dkPieces(sign){
   if(!(n > 0)){ dkQmsg('Scrie câte bucăți, apoi apasă Adaugă sau Scade.', true); $('#dp-n').focus(); return; }
   const before = parseInt(r.buc, 10) || 0;
   if(sign < 0 && n > before){ dkQmsg(`Nu poți scădea ${fmt(n)} buc: în stoc sunt ${fmt(before)}.`, true); return; }
-  addPieces(r.id, sign * n);
-  $('#dp-n').value = ''; dkQmsg('');
+  if(obMissing('dp')){ dkQmsg(OB_MISS, true); $('#dp-obt').focus(); return; }
+  addPieces(r.id, sign * n, {note:obText('dp')});
+  $('#dp-n').value = ''; obReset('dp'); dkQmsg('');
   toast(`${sign > 0 ? 'Am adăugat' : 'Am scăzut'} ${fmt(n)} buc. Acum: ${fmt(before + sign * n)} buc.`, '', {label:'Anulează', fn:() => addPieces(r.id, -sign * n, {note:'anulare'})});
 }
 
@@ -4745,6 +4759,7 @@ function bindDesk(){
   $('#dp-add').addEventListener('click', () => dkPieces(1));
   $('#dp-sub').addEventListener('click', () => dkPieces(-1));
   $('#dp-n').addEventListener('input', () => dkQmsg(''));
+  bindOb('dp', () => dkQmsg(''));
   $('#dp-dup').addEventListener('click', e => {
     const b = e.target.closest('#dp-merge'); if(!b) return;
     const cur = getRow(D.sel), t = b.dataset.t; if(!cur || !getRow(t)) return;
