@@ -685,10 +685,6 @@ button.mb:not(:disabled):hover{box-shadow:0 0 0 2px var(--ink)}
 .fx-head .ttl h2{overflow-wrap:anywhere}
 .fx-err{margin:0;padding:10px 12px;border-radius:10px;background:var(--err-soft);color:var(--err);font-size:15px;line-height:1.4;font-weight:600}
 .fx-note{margin:0;padding:10px 12px;border-radius:10px;background:var(--steel-soft);color:var(--steel);font-size:15px;line-height:1.4}
-.fx-alert{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:10px 12px;border-radius:12px;background:var(--warn-soft);color:var(--warn);font-size:15px;line-height:1.35;font-weight:600}
-.fx-alert.err{background:var(--err-soft);color:var(--err)}
-.fx-alert .btn{min-height:40px;font-size:15px;border-color:currentColor;color:inherit;background:transparent;margin-left:auto}
-.fx-tabs .sg b{font-weight:700;margin-left:4px}
 .clr-w{position:relative;display:flex;flex:1;min-width:0}
 .clr-w > input{flex:1;min-width:0;padding-right:46px}
 .clr-w > input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}
@@ -700,19 +696,6 @@ button.mb:not(:disabled):hover{box-shadow:0 0 0 2px var(--ink)}
 .fx-sbar{display:flex;gap:8px}
 .fx-sbar input{height:46px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:500 16px var(--f-body);padding:0 12px}
 .fx-sbar input:focus{outline:none;border-color:var(--steel);box-shadow:0 0 0 3px var(--steel-soft)}
-.fx-cards{display:flex;flex-direction:column;gap:8px;padding-bottom:16px}
-.fxc{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;padding:11px 12px;border-radius:12px;border:1px solid var(--line);border-left:5px solid var(--steel);background:var(--surface);color:var(--ink)}
-.fxc:active{background:var(--steel-soft)}
-.fxc.k-PF{border-left-color:var(--signal)}
-.fxc.k-FC{border-left-color:var(--ok)}
-.fxc.off{opacity:.62}
-.fxc-h{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
-.fxc-t{font:700 16px/1 var(--f-display);letter-spacing:.06em;text-transform:uppercase}
-.fxc-nr{font:600 14px/1.1 var(--f-mono);color:var(--muted)}
-.fxc-d{margin-left:auto;font:500 14px/1 var(--f-mono);color:var(--muted)}
-.fxc-cl{font-weight:700;font-size:17px;line-height:1.25;overflow-wrap:anywhere}
-.fxc-m{display:flex;align-items:baseline;gap:10px;font-size:14px;color:var(--muted)}
-.fxc-m b{margin-left:auto;font:700 20px/1 var(--f-display);color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .fxc-st{display:flex;flex-wrap:wrap;gap:6px}
 .fst{display:inline-flex;align-items:center;min-height:24px;padding:3px 8px;border-radius:6px;font:700 12px/1.1 var(--f-display);letter-spacing:.06em;text-transform:uppercase;background:var(--steel-soft);color:var(--steel)}
 .fst.ok{background:var(--ok-soft);color:var(--ok)}
@@ -850,8 +833,6 @@ button.mb:not(:disabled):hover{box-shadow:0 0 0 2px var(--ink)}
 body.is-desk .fx-home{display:none}
 #dk-fc{padding-bottom:0}
 #dk-fc .fx{max-width:1500px}
-#dk-fc .fx-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px;align-content:start}
-#dk-fc .fx-cards > .fx-empty,#dk-fc .fx-cards > .fx-more{grid-column:1 / -1}
 #dk-fc .fx-ed-grid{display:grid;grid-template-columns:minmax(340px,5fr) minmax(0,7fr);gap:14px;align-items:start}
 #dk-fc .fx-docgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,420px);gap:14px;align-items:start}
 #dk-fc .fx-head h2{font-size:30px}
@@ -859,8 +840,6 @@ body.is-desk .fx-home{display:none}
 @media (max-width: 460px){ .fl-g{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (max-width: 340px){ .fx-fg,.fxf-g{grid-template-columns:minmax(0,1fr)} }
 .fx-docgrid{display:flex;flex-direction:column;gap:10px}
-/* phone: the dates and the buttons first, the content under them */
-#scr-fc .fx-docgrid > .fx-col:last-child{order:-1}
 /* v15: avizate, sections that open, alerts on two lines */
 .rz.av,.fst.av{background:var(--steel-soft);color:var(--steel)}
 .fl-g.np{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1149,6 +1128,241 @@ div.frq-h{grid-template-columns:minmax(0,1fr);cursor:default}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
 .shake{animation:shake .32s ease}
 @media (prefers-reduced-motion: reduce){.shake{animation:none}.btn:active,.big:active{transform:none}}
+/* v40: the documents as a register */
+.dr-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.dr-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px}
+.dr-top h2{margin:0;font:700 28px/1 var(--f-display)}
+.dr-top .fx-sbar{grid-column:1 / -1;grid-row:2}
+#fx .dr-top .fx-sbar input{height:50px;padding-left:46px;font-size:17px;background:var(--surface)}
+.dr-top .iconbtn{min-width:46px;justify-content:center}
+.dr-lup{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.dr-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dr-tile{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;min-height:52px;padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);text-align:left}
+.dr-tile span{min-width:0}
+.dr-tile b{display:block;font:600 15.5px/1.15 var(--f-body);overflow-wrap:anywhere}
+.dr-tile strong{font:700 21px/1 var(--f-display);font-variant-numeric:tabular-nums}
+.dr-tile small{display:block;margin-top:4px;font:500 13px/1 var(--f-mono);color:var(--muted)}
+.dr-tile.zero{background:transparent;color:var(--muted)}
+.dr-tile.on{border-color:var(--dr-b);background:var(--dr-b);color:var(--dr-on)}
+.dr-tile.on small{color:inherit;opacity:.85}
+:root{--dr-b:#2B5B86;--dr-on:#FFFFFF}
+.dr-body,.dr-left{display:contents}
+.dr-todo{order:1}.dr-mbar{order:2}.dr-mons{order:3}.dr-main{order:4}#fx-firma{order:5}.dr-tot{order:6}
+.dr-todo h3{display:none}
+.dr-tds{display:flex;flex-wrap:wrap;gap:8px}
+.dr-td{flex:1 1 calc(50% - 4px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:42px;padding:4px 12px;border:2px solid transparent;border-radius:22px;background:var(--steel-soft);color:var(--steel);font:600 15px/1.15 var(--f-body);text-align:center}
+.dr-td small{font:500 12.5px/1.2 var(--f-body)}
+.dr-td.warn{background:var(--warn-soft);color:var(--warn)}
+.dr-td.err{background:var(--err-soft);color:var(--err)}
+.dr-td.on{border-color:currentColor}
+.dr-none{margin:0;color:var(--muted);font-size:14px}
+.dr-mbar{display:flex;gap:8px}
+.dr-st{flex:none;width:52px;min-height:50px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:700 26px/1 var(--f-display)}
+.dr-st:disabled{background:transparent;color:var(--muted);opacity:.6}
+.dr-mon{flex:1;min-width:0;display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:2px 8px;min-height:50px;padding:10px;border:2px solid var(--signal);border-radius:10px;background:var(--signal-soft);color:var(--ink)}
+.dr-mon b{font:700 21px/1.1 var(--f-display)}
+.dr-mon span{font-size:15px;color:var(--muted)}
+.dr-mon i{font-style:normal;color:var(--muted)}
+.dr-mon.td{border-color:var(--steel);background:var(--steel-soft)}
+.dr-mons{display:flex;flex-direction:column;gap:2px;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.dr-y{display:flex;align-items:center;justify-content:space-between;min-height:34px;padding:0 10px}
+.dr-y b{font:700 20px/1 var(--f-display)}
+.dr-yb{width:40px;height:34px;border:0;border-radius:8px;background:transparent;color:var(--steel);font:700 24px/1 var(--f-display)}
+.dr-yb:disabled{color:var(--line)}
+.dr-yb:not(:disabled):hover{background:var(--steel-soft)}
+.dr-m{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:50px;padding:6px 10px;border:2px solid transparent;border-radius:9px;background:transparent;color:var(--ink);text-align:left}
+.dr-m b{display:block;font:600 16px/1.2 var(--f-body)}
+.dr-m small{display:block;margin-top:1px;font-size:13px;line-height:1.25;color:var(--muted);font-variant-numeric:tabular-nums}
+.dr-m strong{font:700 20px/1 var(--f-display);font-variant-numeric:tabular-nums}
+.dr-m.zero{color:var(--muted)}
+.dr-m.on{border-color:var(--signal);background:var(--signal-soft);color:var(--ink)}
+.dr-oth{margin:6px 10px;font-size:14px;color:var(--muted)}
+.dr-oth button{padding:4px 2px;border:0;background:none;color:var(--steel);text-decoration:underline}
+.drd{flex:none;display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--steel)}
+.drd.ok{background:var(--ok)}.drd.warn{background:var(--warn)}.drd.err{background:var(--err)}.drd.off{background:var(--muted);opacity:.55}
+/* phone: the rows */
+.dr-main{display:flex;flex-direction:column;gap:10px;min-width:0}
+.dr-l{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.dr-r{position:relative;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto 10px;align-items:center;gap:1px 9px;width:100%;min-height:54px;padding:8px 10px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);text-align:left}
+.dr-r:first-child{border-top:0}
+.dr-r .dr-nr{font:500 15px/1 var(--f-mono);min-width:3ch}
+.dr-r .dr-dt{min-width:37px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.dr-r .dr-c{min-width:0;line-height:1.2}
+.dr-r .dr-c b{display:block;font:600 16px/1.2 var(--f-body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dr-r .dr-c em{display:block;font:500 13px/1.2 var(--f-body);color:var(--muted)}
+.dr-r .dr-v{font:700 18px/1 var(--f-display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dr-r .dr-v small{margin-left:3px;font:600 12px/1 var(--f-body);color:var(--muted)}
+.dr-r .dr-w{grid-column:3 / -1;font-size:13px;line-height:1.25;color:var(--muted)}
+.dr-w.warn{color:var(--warn);font-weight:600}.dr-w.err{color:var(--err);font-weight:600}
+.dr-r.off .dr-c b,.dr-r.off .dr-v,.dr-r.off .dr-nr{color:var(--muted)}
+.dr-r.off .dr-v{text-decoration:line-through}
+.dr-r.last{background:var(--steel-soft);box-shadow:inset 5px 0 0 var(--dr-b)}
+.dr-empty{padding:6px 12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.dr-goto{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0}
+.dr-goto .btn{min-height:44px;font-size:16px}
+.dr-tot{position:sticky;bottom:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding:12px 10px 14px;border-top:1px solid var(--line);background:var(--bg)}
+.dr-tot span{color:var(--muted);font-size:15px}
+.dr-tot small{font-size:13px}
+.dr-tot b{text-align:right;font:700 23px/1.1 var(--f-display);font-variant-numeric:tabular-nums}
+.dr-tot i{display:block;font-style:normal;white-space:nowrap}
+#scr-fc #fx-list,#scr-fc #fx-doc{flex:1}
+@media (max-width: 380px){ .dr-tile{padding:6px 8px} .dr-tile b{font-size:14px} .dr-tile strong{font-size:19px} .dr-r{gap:1px 7px;padding:8px} .dr-r .dr-c b{font-size:15px} .dr-r .dr-v{font-size:17px} .dr-td{padding:5px 8px;font-size:14px} }
+@media (max-width: 350px){ .dr-tiles{gap:6px} .dr-tile{gap:3px;padding:6px} .dr-tile b{font-size:13px} .dr-tile strong{font-size:17px} .dv-s{padding:0 8px;font-size:14.5px} .dv-cs{gap:4px} .dr-r .dr-dt{min-width:34px;font-size:13px} }
+/* PC: the register */
+#dk-fc .fx[data-p="list"]{flex:1 1 0;min-height:0}
+#dk-fc #fx-list{flex:1;min-height:0;gap:12px;padding-bottom:16px}
+#dk-fc .dr-top{grid-template-columns:auto minmax(0,1fr) auto;gap:16px}
+#dk-fc .dr-top h2{font-size:34px}
+#dk-fc .dr-top .fx-sbar{grid-column:2;grid-row:1}
+#dk-fc .dr-top .iconbtn{height:50px;padding:0 18px;font-size:18px}
+#dk-fc .dr-tiles{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+#dk-fc .dr-tile{min-height:66px;padding:8px 14px}
+#dk-fc .dr-tile b{font-size:16.5px}
+#dk-fc .dr-tile strong{font-size:27px}
+#dk-fc .dr-tile:not(.on):hover,#dk-fc .dr-m:not(.on):hover{border-color:var(--steel)}
+#dk-fc .dr-body{flex:1 1 0;min-height:360px;display:grid;grid-template-columns:232px minmax(0,1fr);gap:14px}
+#dk-fc .dr-left{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto}
+#dk-fc .dr-mons,#dk-fc .dr-todo{flex:none;order:0;border-radius:12px}
+#dk-fc .dr-todo{padding:12px;border:1px solid var(--line);background:var(--surface)}
+#dk-fc .dr-todo h3{display:block;margin:0 0 9px;font:700 18px/1 var(--f-display)}
+#dk-fc .dr-tds{flex-direction:column}
+#dk-fc .dr-td{flex:none;align-items:flex-start;text-align:left;padding:8px 14px}
+#dk-fc #fx-firma{order:0;align-self:flex-start;text-align:left}
+#dk-fc .dr-main{gap:0;min-height:0;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+#dk-fc .dr-main .fx-more{margin:12px auto}
+#dk-fc .dr-empty{border:0;padding:24px 16px}
+.dr-tb{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 14px;border-bottom:1px solid var(--line);background:var(--steel-soft)}
+.dr-tb b{font:700 18px/1 var(--f-display)}
+.dr-tb .btn{min-height:38px;padding:0 12px;font-size:15px;background:var(--surface)}
+.dr-t{width:100%;border-collapse:separate;border-spacing:0;font-size:16px;font-variant-numeric:tabular-nums}
+.dr-t th{position:sticky;top:0;z-index:1;padding:11px 10px;border-bottom:1px solid var(--line);background:var(--dr-h);color:var(--muted);font:600 14px/1 var(--f-display);letter-spacing:.06em;text-transform:uppercase;text-align:left;white-space:nowrap}
+.dr-t td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.dr-t th:first-child,.dr-t td:first-child{padding-left:16px}
+.dr-t .num{text-align:right;white-space:nowrap}
+.dr-t tbody tr{cursor:pointer}
+.dr-t tbody tr:hover td{background:var(--steel-soft)}
+.dr-t tbody tr:focus-visible{outline:3px solid var(--steel);outline-offset:-3px}
+.dr-t .dr-nr{font:500 15px/1.2 var(--f-mono);white-space:nowrap}
+.dr-t .dr-dt{white-space:nowrap}
+.dr-t .dr-c b{font-weight:600;overflow-wrap:anywhere}
+.dr-t .dr-c span,.dr-t .dr-from{color:var(--muted)}
+.dr-t .tt{font-weight:600}
+.dr-t .dr-s{padding-left:18px;line-height:1.25}
+.dr-t th:last-child{padding-left:18px}
+.dr-t .drd{margin-right:8px;vertical-align:0}
+.dr-t .dr-s.warn{color:var(--warn);font-weight:600}
+.dr-t .dr-s.err{color:var(--err);font-weight:600}
+.dr-t .dr-s.off{color:var(--muted)}
+.dr-t tr.off td{color:var(--muted)}
+.dr-t tr.off .num{text-decoration:line-through}
+.dr-t tr.last td{background:var(--steel-soft)}
+.dr-t tr.last td:first-child{box-shadow:inset 5px 0 0 var(--dr-b)}
+.dr-t tfoot{position:sticky;bottom:0;z-index:1}
+.dr-t tfoot td{border-bottom:0;background:var(--dr-h);font-weight:600}
+.dr-t tfoot tr:first-child td{box-shadow:0 -1px 0 var(--line)}
+.dr-t tfoot small{font-size:14px;font-weight:500;color:var(--muted)}
+.dr-t .dr-tl{font:700 20px/1 var(--f-display)}
+:root{--dr-h:#F2F4F6}
+@media (max-width: 1240px){ #dk-fc .dr-body{grid-template-columns:200px minmax(0,1fr)} .dr-t{font-size:15px} .dr-t td,.dr-t th{padding-inline:7px} #dk-fc .dr-tile{padding:8px 10px} #dk-fc .dr-tile b{font-size:15px} #dk-fc .dr-tile strong{font-size:23px} }
+@media (max-width: 1080px){ .dr-t .p2{display:none} }
+/* PC: the documents found beside the one opened */
+#dk-fc .fx[data-p="doc"],#dk-fc .fx[data-p="bon"]{display:grid;grid-template-columns:minmax(280px,31%) minmax(0,1fr);gap:16px;align-items:start}
+#dk-fc .fx[data-p="bon"]{grid-template-columns:minmax(260px,24%) minmax(0,1fr)}
+#dk-fc .fx-side{position:sticky;top:0;display:flex;flex-direction:column;gap:10px;max-height:calc(var(--fxh, 100vh) - 34px);min-width:0}
+.fs-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.fs-h .iconbtn{height:48px}
+.fs-h b{font:700 18px/1.1 var(--f-display);text-align:right}
+.fs-c{display:flex;flex-wrap:wrap;gap:6px}
+.fs-c span{padding:7px 12px;border-radius:18px;background:var(--dr-b);color:var(--dr-on);font:600 14px/1.15 var(--f-body);overflow-wrap:anywhere}
+.fs-l{min-height:0;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.fsi{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:5px 10px;width:100%;padding:11px 12px 11px 16px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);text-align:left}
+.fsi:first-child{border-top:0}
+.fsi:hover{background:var(--bg)}
+.fsi.on{background:var(--steel-soft);box-shadow:inset 5px 0 0 var(--dr-b)}
+.fsi b{font:600 16px/1.2 var(--f-body);overflow-wrap:anywhere}
+.fsi strong,.fsi em{justify-self:end}
+.fsi strong{font:700 17px/1.1 var(--f-display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fsi span{font-size:14px;line-height:1.25;color:var(--muted)}
+.fsi u{text-decoration:none;font:500 13.5px/1 var(--f-mono)}
+.fsi em{max-width:24ch;font:500 14px/1.25 var(--f-body);text-align:right}
+.fsi em .drd{margin-right:6px}
+.fsi em.warn{color:var(--warn);font-weight:600}.fsi em.err{color:var(--err);font-weight:600}.fsi em.off{color:var(--muted)}
+.fsi.off b,.fsi.off strong{color:var(--muted)}
+.fsi.off strong{text-decoration:line-through}
+.fs-l .fx-more{display:block;margin:10px auto}
+#dk-fc .fx[data-p="bon"] .fsi{grid-template-columns:minmax(0,1fr)}
+#dk-fc .fx[data-p="bon"] .fsi strong{display:none}
+#dk-fc .fx[data-p="bon"] .fsi em{max-width:none;justify-self:start;text-align:left}
+#dk-fc #fx-doc{padding-bottom:20px}
+/* one document: phone, each part in its own box; PC, one sheet */
+.dv{display:flex;flex-direction:column;gap:10px;min-width:0}
+.dv-h,.dv-p{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);min-width:0}
+.dv-t{display:flex;flex-direction:column;gap:8px}
+.dv-h{display:flex;flex-direction:column;gap:6px}
+.dv-w b{font:700 22px/1.15 var(--f-display);overflow-wrap:anywhere}
+.dv-d{margin:0;color:var(--muted);font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.dv-n{flex:none;color:var(--muted);font-size:15px}
+#scr-fc .dv-h{display:grid}
+#scr-fc .dv-t{display:contents}
+#scr-fc .dv-h .fxc-st{order:2}
+#scr-fc .dv-d{order:1}
+#scr-fc .dv-c{order:1}#scr-fc .dv-p{order:2}#scr-fc .dv-a{order:3}
+.dv-c{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;min-width:0}
+.dv-cl{color:var(--muted);font-size:15px}
+.dv-cs{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.dv-cs i{font:700 19px/1 var(--f-display);color:var(--muted)}
+.dv-s{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font:600 15.5px/1.1 var(--f-body);white-space:nowrap}
+.dv-s:hover{border-color:var(--steel)}
+.dv-s.on{border:2px solid var(--dr-b2);background:var(--steel-soft)}
+.dv-s.off{color:var(--muted);text-decoration:line-through}
+:root{--dr-b2:var(--steel)}
+#scr-fc .dv-cl{display:none}
+#scr-fc .dv-a{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#scr-fc .dv-a > .btn:first-child{grid-column:1 / -1}
+#scr-fc .dv-a > .btn:nth-child(4):not(:has(+ .btn)){grid-column:1 / -1}
+#scr-fc .dv-a .btn{min-height:52px;padding:6px 10px;font-size:16.5px;line-height:1.1}
+#scr-fc .dv-more{grid-column:1 / -1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dv-more{display:contents}
+.dv-mb{order:1}
+.dv-nav{position:sticky;bottom:0;z-index:3;display:grid;grid-template-columns:1fr .8fr 1fr;gap:8px;margin-top:auto;padding:10px 0 12px;border-top:1px solid var(--line);background:var(--bg)}
+.dv-nav .btn{min-height:48px;padding:0 6px;font-size:16.5px}
+.dv-nav .btn:disabled{opacity:.45}
+.bn-nav{position:static;margin-top:16px}
+.bn-nav:empty,#bn-chain:empty{display:none}
+#dk-fc .dv{gap:0;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+#dk-fc .dv-h{padding:20px 20px 0;border:0;border-radius:0;background:none}
+#dk-fc .dv-t{flex-direction:row;align-items:flex-start;justify-content:space-between;gap:14px}
+#dk-fc .dv-t h2{font-size:32px;line-height:1.05;overflow-wrap:anywhere}
+#dk-fc .dv-t .fxc-st{justify-content:flex-end;max-width:46%}
+#dk-fc .dv-d{font-size:17px;color:var(--ink)}
+#dk-fc .dv-a{padding:14px 20px 18px;gap:10px}
+#dk-fc .dv-a .btn{flex:0 1 auto;min-height:48px;padding:0 18px;font-size:17.5px}
+.dv-a > .btn.danger{border-color:var(--line);color:var(--ink)}
+.dv-a .btn.ghost{background:var(--surface)}
+.dv .fst{min-height:30px;padding:5px 12px;border-radius:16px;font:600 14.5px/1.2 var(--f-body);letter-spacing:0;text-transform:none}
+#dk-fc .dv-c{padding:12px 20px;border-top:1px solid var(--line);background:var(--dr-h)}
+#dk-fc #bn-chain .dv-c{border:1px solid var(--line);border-radius:12px}
+#dk-fc .dv-p{padding:0 0 16px;border:0;border-top:1px solid var(--line);border-radius:0;background:none}
+#dk-fc .dv-p .fx-ln{grid-template-columns:24px minmax(0,1fr) 110px 110px 130px;align-items:baseline;gap:2px 12px;padding:12px 20px;font-size:16px}
+#dk-fc .dv-p .fx-ln.dv-lh{padding:9px 20px;border-top:0;background:var(--dr-h);color:var(--muted);font:600 14px/1 var(--f-display);letter-spacing:.06em;text-transform:uppercase}
+#dk-fc .dv-lh span{font:inherit;color:inherit}
+.fx-ln .lq,.fx-ln .lp{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#dk-fc .dv-p .fx-ln .q{grid-column:2 / -1}
+#dk-fc .dv-p .fx-ln .q:empty{display:none}
+#dk-fc .dv-p .fx-lnr{margin:0;padding:10px 20px 2px}
+#dk-fc .dv-p .fx-tot{grid-template-columns:auto auto;justify-content:end;gap:6px 28px;margin-top:4px;padding:16px 20px 0;border-top:1px solid var(--line);font-size:16px}
+#dk-fc .dv-p .fx-tot span{text-align:right}
+#dk-fc .dv-p .fx-tot .pl{max-width:560px;justify-self:end}
+#scr-fc .dv-p .fx-tot{margin:6px -12px -12px;padding:12px;border-top:1px solid var(--line);border-radius:0 0 12px 12px;background:var(--dr-h)}
+#dk-fc .fx[data-p="doc"] .fx-docgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width: 1180px){ #dk-fc .fx[data-p="doc"] .fx-docgrid{grid-template-columns:minmax(0,1fr)} #dk-fc .fx[data-p="doc"]{grid-template-columns:270px minmax(0,1fr)} #dk-fc .dv-p .fx-ln{grid-template-columns:22px minmax(0,1fr) 84px 84px 100px;gap:2px 8px} }
+/* PC: the bon beside the list; under 1240 px the data of the bon goes under "Opțiuni", like on a narrow screen */
+#dk-fc .fx[data-p="bon"] #bn-back{display:none}
+#dk-fc .fx[data-p="bon"] .fx-docgrid{grid-template-columns:minmax(0,1fr) 300px}
+@media (max-width: 1439px){ #dk-fc .fx[data-p="bon"]{grid-template-columns:240px minmax(0,1fr)} #dk-fc .fx[data-p="bon"] .fx-docgrid{grid-template-columns:minmax(0,1fr) 270px} #dk-fc .fx[data-p="bon"] .fs-h{flex-wrap:wrap} }
+@media (max-width: 1239px){ #dk-fc .fx[data-p="bon"] .fx-docgrid{grid-template-columns:minmax(0,1fr)} #dk-fc .fx[data-p="bon"] #bn-opt{display:flex} #dk-fc #fx-bon #bn-side{position:static;max-height:none;overflow:visible} }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--dr-b:#2F6596;--dr-on:#FFFFFF;--dr-h:#1C252D} }
+:root[data-theme="dark"]{--dr-b:#2F6596;--dr-on:#FFFFFF;--dr-h:#1C252D}
 </style>
 </head>
 <body>
@@ -1472,18 +1686,26 @@ div.frq-h{grid-template-columns:minmax(0,1fr);cursor:default}
   <section id="scr-fc" class="screen fxs" hidden>
     <div id="fx" class="fx">
       <div id="fx-list" class="fx-page">
-        <div class="sh-head fx-head">
-          <button type="button" class="iconbtn fx-home" id="fx-back" aria-label="Înapoi la pagina principală"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Înapoi</button>
-          <div class="ttl"><h2>Documente</h2><p class="sh-sum" id="fx-sum"></p></div>
+        <div class="dr-top">
+          <button type="button" class="iconbtn fx-home" id="fx-back" aria-label="Înapoi la pagina principală"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <h2>Documente</h2>
+          <div class="fx-sbar"><span class="clr-w"><svg class="dr-lup" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input id="fx-q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Client, număr, serie" aria-label="Caută documente: client, număr sau serie de rulment"><button type="button" class="clr" data-clr="fx-q" aria-label="Șterge textul" hidden>✕</button></span></div>
           <button type="button" class="iconbtn primary" id="fx-new"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nou</button>
         </div>
         <p class="fx-err" id="fx-err" hidden></p>
-        <div class="fx-alert" id="fx-alert" hidden></div>
-        <div class="iv-tabs fx-tabs" id="fx-tabs"></div>
-        <div class="fx-sbar"><span class="clr-w"><input id="fx-q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Caută: client, număr sau serie rulment" aria-label="Caută documente"><button type="button" class="clr" data-clr="fx-q" aria-label="Șterge textul" hidden>✕</button></span></div>
-        <div class="fx-cards" id="fx-cards"></div>
-        <button type="button" class="link" id="fx-firma" hidden>Date firmă: antet, conturi, termene</button>
+        <div class="dr-tiles" id="fx-tabs" hidden></div>
+        <div class="dr-body">
+          <div class="dr-left">
+            <div class="dr-mons" id="fx-mons" hidden></div>
+            <div class="dr-todo" id="fx-todo" hidden></div>
+            <button type="button" class="link" id="fx-firma" hidden>Date firmă: antet, conturi, termene</button>
+          </div>
+          <div class="dr-mbar" id="fx-mbar" hidden></div>
+          <div class="dr-main" id="fx-cards"></div>
+        </div>
+        <div class="dr-tot" id="fx-tot" hidden></div>
       </div>
+      <div id="fx-side" class="fx-side" hidden></div>
       <div id="fx-doc" class="fx-page" hidden></div>
       <div id="fx-ed" class="fx-page" hidden></div>
       <div id="fx-bon" class="fx-page" hidden></div>
@@ -4076,7 +4298,7 @@ async function acOut(){
 
 /* ---------- app version: shown in the account window; a tap checks the site for a newer one and restarts into it ---------- */
 // keep the same number in sw.js (const VERSION); every update goes up by one: 1.0, 2.0, 3.0 ...
-const APP_VER = '39.0', LS_VER = 'app_ver_from';
+const APP_VER = '40.0', LS_VER = 'app_ver_from';
 let verBusy = false;
 const verNum = v => parseFloat(v) || 0;
 function verMsg(msg){ const e = $('#ac-vmsg'); e.hidden = !msg; e.textContent = msg || ''; }
@@ -4488,7 +4710,7 @@ function dkShow(v){
   document.querySelectorAll('.dk-nav [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   if(v === 'ist'){ HS.range = 'azi'; HS.seria = ''; HS.users.clear(); $('#dk-hser').value = ''; HS.items = []; loadHist(false); }
   dkRender();
-  setTimeout(() => { const f = {caut:'#dk-q', inv:'#dk-f-seria', stoc:'#dk-tq'}[v]; if(f) $(f).focus(); }, 0);
+  setTimeout(() => { const f = {caut:'#dk-q', inv:'#dk-f-seria', stoc:'#dk-tq', fc:FX.page === 'list' ? '#fx-q' : ''}[v]; if(f) $(f).focus(); }, 0);
 }
 function dkRender(){
   if(!D.on) return;
@@ -4686,7 +4908,7 @@ function bindDesk(){
     if(!lsGet(LS_VIEW) && C.user && C.user.displayName && S.screen !== 'login' && wantDesk() !== D.on) enterApp();
   });
   window.addEventListener('resize', () => { if(!D.on && S.screen === 'home') $('#hm-view').hidden = window.innerWidth < 600; });
-  document.querySelector('.dk-nav').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if(b) dkShow(b.dataset.v); });
+  document.querySelector('.dk-nav').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if(b){ if(b.dataset.v === 'fc') openFact(); else dkShow(b.dataset.v); } });
   $('#dk-exp').addEventListener('click', exportXlsx);
   $('#dk-imp').addEventListener('click', () => { if(!can('import')){ noRight('import'); return; } $('#imp-file').click(); });
   $('#dk-acct').addEventListener('click', openAcct);
@@ -6068,7 +6290,7 @@ const COUNTRIES = {RO:'România', AT:'Austria', BE:'Belgia', BG:'Bulgaria', CY:'
 const CLI_F = ['den', 'cui', 'rc', 'tvai', 'adr', 'loc', 'jud', 'cp', 'tara', 'tel', 'email'];
 const LS_WMD = 'fb_wm_documente', LS_WMC = 'fb_wm_clienti', LS_WMB = 'fb_wm_bonuri', LS_FXED = 'fx_draft';
 const FX = {docs:{}, clients:{}, bons:{}, firma:null, err:'', berr:'', ready:false, bready:false, un:[], cliOn:false, firmaOn:false, gen:0, nums:null, numsOn:false, bnr:'',
-  page:'list', filter:'all', q:'', show:60, sel:'', bsel:'', bfrom:'', ed:null, edBuilt:false, busy:false, lw:null, pick:'', bdirty:false};
+  page:'list', ser:'', yr:'', mon:'', todo:'', monq:null, mo:false, more:'', anc:'', anci:-1, q:'', show:100, sel:'', bsel:'', bfrom:'', ed:null, edBuilt:false, busy:false, lw:null, pick:'', bdirty:false};
 
 /* dates: working days in Romania (weekends and legal holidays), for the 5 working days to send an invoice to SPV */
 const pd2 = n => String(n).padStart(2, '0');
@@ -6305,7 +6527,7 @@ const fxAny = () => can('fact') || can('bon');
 function openFact(){
   if(!fxAny()){ noRight('fact'); return; }
   fxEnsure();
-  if(FX.page !== 'ed'){ FX.page = 'list'; FX.sel = ''; FX.bsel = ''; FX.filter = fxCan() ? 'all' : 'BC'; FX.q = ''; FX.show = 60; $('#fx-q').value = ''; }
+  if(FX.page !== 'ed'){ FX.page = 'list'; FX.sel = ''; FX.bsel = ''; regReset(); }
   if(D.on) dkShow('fc'); else go('fc');
 }
 function fxMount(){
@@ -6316,12 +6538,16 @@ function fxRender(){
   fxMount();
   if(!fxCan() && (FX.page === 'doc' || (FX.page === 'ed' && FX.ed && FX.ed.tip !== 'BC'))){ FX.page = 'list'; FX.ed = null; }
   ['list', 'doc', 'ed', 'bon'].forEach(p => { $('#fx-' + p).hidden = FX.page !== p; });
+  $('#fx').dataset.p = FX.page; fxHgt();
   if(FX.page === 'list') fxRenderList();
   else if(FX.page === 'doc') fxRenderDoc();
   else if(FX.page === 'bon') fxRenderBon();
   else if(FX.page === 'ed'){ if(!FX.edBuilt) fxEdBuild(); else fxEdStock(); }
+  fxRenderSide();
   clrSync();
 }
+// PC: the list beside a document is as high as the window
+function fxHgt(){ const h = D.on ? $('#dk-fc') : null; if(h) $('#fx').style.setProperty('--fxh', h.clientHeight + 'px'); }
 function fxOnData(){
   if(FX.page === 'ed' && FX.edBuilt){ fxEdStock(); if(FX.lw && !$('#fxl').hidden) lwUpd(); return; }
   // a colleague ticked something while a mention is being written here: redraw when the field is left
@@ -6332,10 +6558,15 @@ function fxPage(p){
   FX.page = p; if(p !== 'ed') FX.edBuilt = false;
   fxRender();
   const host = D.on ? $('#dk-fc') : $('#scr-fc'); if(host) host.scrollTop = 0;
+  // back in the list: the document opened last is in sight
+  if(p === 'list'){
+    const box = D.on ? $('#fx-cards') : host, m = $('#fx-cards .last');
+    if(box) box.scrollTop = 0;
+    if(box && m){ const a = m.getBoundingClientRect(), b = box.getBoundingClientRect(); if(a.bottom > b.bottom - 90) box.scrollTop = a.top - b.top - b.height / 2; }
+  }
 }
 
-/* list of documents */
-const FXF = [['all', 'Toate'], ['OF', 'Oferte'], ['PF', 'Proforme'], ['FC', 'Facturi'], ['AV', 'Avize'], ['BC', 'Bonuri de comandă'], ['spv', 'De trimis în SPV'], ['avf', 'Avize de facturat']];
+/* the documents */
 function fxAll(){
   return Object.entries(FX.docs).map(([id, d]) => Object.assign({id}, d))
     .sort((a, b) => (b.t || 0) - (a.t || 0) || (b.n || 0) - (a.n || 0));
@@ -6394,59 +6625,319 @@ function fxMatch(d, q){
     (d.linii || []).some(l => compact(l.den).includes(q) || (l.seria && compact(l.seria).startsWith(q)) || lineSur(l).some(s => s.seria && compact(s.seria).startsWith(q)));
 }
 const partyName = d => d.tip === 'AV' && d.motiv === 'T' ? 'Transfer spre ' + (d.tloc || '') : ((d.client && d.client.den) || '–');
-function fxCard(d){
-  const n = (d.linii || []).length, priced = !(d.tip === 'AV' && !d.cp);
-  return `<button type="button" class="fxc k-${d.tip}${isOff(d) ? ' off' : ''}" data-doc="${esc(d.id)}">` +
-    `<span class="fxc-h"><span class="fxc-t">${d.sto ? 'Factură storno' : d.tip === 'AV' ? 'Aviz · ' + esc(MOTIV[d.motiv] ? MOTIV[d.motiv].l : '') : TIPN[d.tip].t}</span>` +
-    `<span class="fxc-nr">${esc(d.serie + ' ' + d.nr)}${d.tip === 'OF' ? ' · nr. intern' : ''}</span><span class="fxc-d">${roDate(d.data)}</span></span>` +
-    `<span class="fxc-cl">${esc(partyName(d))}</span>` +
-    `<span class="fxc-m"><span>${n} ${n === 1 ? 'poziție' : 'poziții'}</span><b>${priced ? m2(d.total) + ' ' + esc(d.mon || 'RON') : fmt(pcs(d)) + ' buc'}</b></span>` +
-    `<span class="fxc-st">${chipsHtml(d)}</span></button>`;
+/* ---------- the register (v40): the documents by series and month, in the order of their numbers ---------- */
+// [series, name, short name (phone), one, many]
+const FSER = [['FC', 'Facturi România', 'România', 'factură', 'facturi'], ['EX', 'Facturi export', 'Export', 'factură', 'facturi'], ['PF', 'Proforme', 'Proforme', 'proformă', 'proforme'],
+  ['OF', 'Oferte', 'Oferte', 'ofertă', 'oferte'], ['AV', 'Avize', 'Avize', 'aviz', 'avize'], ['BC', 'Bonuri', 'Bonuri', 'bon', 'bonuri']];
+const fser = k => FSER.find(x => x[0] === k) || FSER[0];
+const isBonIt = it => it.k === 'BC';
+// what is left to do: [filter, one, many, which documents]
+const FTODO = {
+  spv:['de trimis în SPV', 'de trimis în SPV', it => it.d.tip === 'FC' && it.d.spv && it.d.spv.s !== 'da' && it.d.stare !== 'anulata'],
+  avf:['aviz de facturat', 'avize de facturat', it => !isBonIt(it) && avOpen(it.d)],
+  bon:['bon în lucru', 'bonuri în lucru', it => isBonIt(it) && it.d.stare === 'deschis']};
+const FTODON = {spv:'De trimis în SPV', avf:'Avize de facturat', bon:'Bonuri în lucru'};
+function regReset(){
+  const t = todayS();
+  Object.assign(FX, {ser:fxCan() ? 'FC' : 'BC', yr:t.slice(0, 4), mon:t.slice(0, 7), todo:'', q:'', monq:null, show:100, anc:'', mo:false, more:''});
+  const q = $('#fx-q'); if(q) q.value = '';
 }
-function alertHtml(sp, ap){
-  const parts = [];
-  if(sp.n) parts.push(`${sp.n} ${sp.n === 1 ? 'factură netrimisă' : 'facturi netrimise'} în SPV · ${esc(dueText(sp.first))}` + (FX.filter !== 'spv' ? ' <button type="button" class="btn" data-f="spv">Vezi</button>' : ''));
-  if(ap.n) parts.push(`${ap.n} ${ap.n === 1 ? 'aviz nefacturat' : 'avize nefacturate'} · ${esc(avDueText(ap.first))}` + (FX.filter !== 'avf' ? ' <button type="button" class="btn" data-f="avf">Vezi</button>' : ''));
-  return parts.map(x => `<span class="fx-al1">${x}</span>`).join('');
+function regItems(){
+  const a = [];
+  if(fxCan()) Object.entries(FX.docs).forEach(([id, d]) => { if(d && d.tip) a.push({id, k:docK(d), d:Object.assign({id}, d)}); });
+  Object.entries(FX.bons).forEach(([id, b]) => { if(b) a.push({id, k:'BC', d:Object.assign({id}, b)}); });
+  return a;
+}
+const regOff = it => it.d.stare === 'anulata' || it.d.stare === 'anulat';
+const qBuc = d => (d.linii || []).reduce((a, l) => a + (l.srv ? 0 : +l.cant || 0), 0);
+const hasPrice = it => !isBonIt(it) && !(it.d.tip === 'AV' && !it.d.cp);
+// the sums of a document: without VAT, VAT, total (an aviz carries no VAT)
+function regMoney(it){
+  if(!hasPrice(it)) return null;
+  const d = it.d, c = d.base != null && d.total != null ? d : docCalc(d);
+  return {mon:d.mon || 'RON', b:+c.base || 0, t:d.tip === 'AV' ? 0 : +c.tva || 0, s:d.tip === 'AV' ? +c.base || 0 : +c.total || 0};
+}
+// lei and euro apart; what is cancelled stays in the list but is not added; a storno is subtracted (its sums are negative)
+function regSum(list){
+  const r = {n:list.length, off:0, cur:{}, poz:0, buc:0};
+  list.forEach(it => {
+    if(regOff(it)){ r.off++; return; }
+    r.poz += (it.d.linii || []).length; r.buc += qBuc(it.d);
+    const m = regMoney(it); if(!m) return;
+    const x = r.cur[m.mon] || (r.cur[m.mon] = {b:0, t:0, s:0});
+    x.b = r2(x.b + m.b); x.t = r2(x.t + m.t); x.s = r2(x.s + m.s);
+  });
+  r.curs = Object.keys(r.cur).sort((a, b) => a === 'RON' ? -1 : b === 'RON' ? 1 : a < b ? -1 : 1);
+  return r;
+}
+const sumText = (k, s) => k === 'BC' ? deN(s.poz, 'poziție', 'poziții') : s.curs.length ? s.curs.map(c => m2(s.cur[c].s) + ' ' + c).join(' · ') : k === 'AV' ? deN(s.buc, 'bucată', 'bucăți') : '';
+// what the page shows now: the counts of the series, the months, the documents found
+function regView(){
+  if(!FX.ser) regReset();
+  if(!fxCan()){ FX.ser = 'BC'; if(FX.todo && FX.todo !== 'bon') FX.todo = ''; }
+  const all = regItems(), q = compact(FX.q), hits = q ? all.filter(it => fxMatch(it.d, q)) : all, now = todayS();
+  const yOf = it => (it.d.data || '').slice(0, 4), mOf = it => (it.d.data || '').slice(0, 7);
+  const cnt = {}, oth = {}, months = new Map(), mall = new Set();
+  hits.forEach(it => {
+    const y = yOf(it), m = mOf(it);
+    if(y === FX.yr) cnt[it.k] = (cnt[it.k] || 0) + 1;
+    if(it.k !== FX.ser) return;
+    if(m) mall.add(m);
+    if(y === FX.yr){ if(!months.has(m)) months.set(m, []); months.get(m).push(it); } else if(y) oth[y] = (oth[y] || 0) + 1;
+  });
+  const years = [...new Set(all.map(yOf).filter(Boolean).concat(now.slice(0, 4)))].sort().reverse();
+  if(!q) mall.add(now.slice(0, 7));
+  if(!q && FX.yr === now.slice(0, 4) && !months.has(now.slice(0, 7))) months.set(now.slice(0, 7), []);
+  if(FX.mon && !months.has(FX.mon) && FX.mon.slice(0, 4) === FX.yr) months.set(FX.mon, []);
+  const year = [...months.values()].flat();
+  let list = FX.todo ? all.filter(FTODO[FX.todo][2]) : FX.mon ? months.get(FX.mon) || [] : year;
+  list = list.slice().sort(FX.todo ? (a, b) => (a.d.data < b.d.data ? 1 : a.d.data > b.d.data ? -1 : 0) || (b.d.n || 0) - (a.d.n || 0) : (a, b) => (b.d.n || 0) - (a.d.n || 0) || (b.d.t || 0) - (a.d.t || 0));
+  return {all, q, cnt, oth, years, year, list, months:[...months.entries()].sort((a, b) => a[0] < b[0] ? 1 : -1), seq:[...mall].sort()};
+}
+const monLab = (ym, y) => cap1(MONTHS[+ym.slice(5, 7) - 1]) + (y || ym.slice(0, 4) !== todayS().slice(0, 4) ? ' ' + ym.slice(0, 4) : '');
+const yrLab = () => 'Tot anul' + (FX.yr !== todayS().slice(0, 4) ? ' ' + FX.yr : '');
+const dm = s => s ? s.slice(8, 10) + '.' + s.slice(5, 7) : '';
+// where a document stands: [kind of dot, short words, words beside the list]; orange and red only where something has to be done
+function regSt(it){
+  const d = it.d;
+  if(isBonIt(it)){
+    // also what waits: products still to order or on the way, rows changed in the document after they were ticked
+    const z = bonSt(d), open = d.stare === 'deschis', cmd = open ? z.p.cmd.filter(r => !r.ok && !r.dl).length : 0, ch = open ? z.p.changed || 0 : 0;
+    const t = bonStateText(d) + (cmd ? ' · ' + cmd + ' de comandat' : '') + (ch ? ' · ' + (ch === 1 ? 'un rând modificat' : ch + ' rânduri modificate') : '');
+    return [ch ? 'warn' : z.k === 'off' || z.k === 'liv' ? 'off' : z.k === 'pick' ? '' : 'ok', t, t];
+  }
+  if(regOff(it)){ const t = d.tip === 'AV' ? 'Anulat' : 'Anulată'; return ['off', t, t]; }
+  if(d.tip === 'FC'){
+    const s = spvInfo(d);
+    if(!s) return ['off', d.reg === 'IC' ? 'Livrare UE' : d.reg === 'EX' ? 'Export' : 'Emisă', (d.reg === 'IC' ? 'Livrare UE' : d.reg === 'EX' ? 'Export' : 'Emisă') + ' · fără SPV'];
+    if(s.sent) return ['ok', 'Trimisă', 'Trimisă în SPV'];
+    return s.left < 0 ? [s.lvl, 'Termen depășit', 'SPV: termen depășit'] : s.left === 0 ? [s.lvl, 'Azi, ultima zi', 'SPV: azi, ultima zi'] : [s.lvl, 'Până la ' + dm(s.due), 'SPV: până la ' + dm(s.due)];
+  }
+  const c = fxChips(d), one = (k, t) => [k, t, t];
+  if(d.tip === 'AV'){
+    if(avOpen(d)){ const s = avInfo(d); return one(s.lvl, s.left < 0 ? 'De facturat · termen depășit' : s.left === 0 ? 'De facturat · azi, ultima zi' : 'De facturat până la ' + dm(s.due)); }
+    return one(d.stare === 'activa' && d.motiv === 'P' ? '' : 'off', c[0][1]);
+  }
+  if(d.stare === 'transf') return one('off', c.map(x => x[1]).join(' · ') || 'Transformată');
+  const lv = c.find(x => x[1].startsWith('Livrat parțial'));
+  return lv ? one('', lv[1]) : one(c[0][0] === 'warn' ? 'off' : '', c[0][1]);
+}
+const regDot = (k, t) => `<i class="drd${k ? ' ' + k : ''}" title="${esc(t)}"></i>`;
+// a word after the client: what kind of document it is, when it is not the usual one
+function regNote(it){
+  const d = it.d;
+  if(isBonIt(it)) return d.etapa ? 'etapa ' + d.etapa : '';
+  if(d.sto) return d.sto.par ? 'storno parțial' : 'storno';
+  if(d.tip === 'FC' && stoRefs(d).length) return stoAll(d) ? 'stornată' : 'stornată parțial';
+  return '';
+}
+const regWho = it => isBonIt(it) ? (it.d.client && it.d.client.den) || 'Fără client' : partyName(it.d);
+const shortNr = d => String(+d.n || d.nr || '').padStart(3, '0');
+const itAttr = it => isBonIt(it) ? `data-bcard="${esc(it.id)}"` : `data-doc="${esc(it.id)}"`;
+const itOff = it => regOff(it);
+function regTiles(v){
+  if(!fxCan()) return '';
+  return FSER.map(([k, l, s]) => { const n = v.cnt[k] || 0, on = !FX.todo && FX.ser === k;
+    return `<button type="button" class="dr-tile${on ? ' on' : ''}${v.q && !n ? ' zero' : ''}" data-f="${k}" aria-pressed="${on}"><span><b>${D.on ? l : s}</b>${D.on ? `<small>${SERIE[k]}</small>` : ''}</span><strong>${fmt(n)}</strong></button>`; }).join('');
+}
+function regMonths(v){
+  const row = (ym, l, list) => { const s = regSum(list), on = !FX.todo && FX.mon === ym, t = sumText(FX.ser, s);
+    return `<button type="button" class="dr-m${on ? ' on' : ''}${list.length ? '' : ' zero'}" data-ym="${ym}" aria-pressed="${on}"><span><b>${l}</b>${t && list.length ? (FX.ser !== 'BC' && s.curs.length > 1 ? s.curs.map(c => `<small>${m2(s.cur[c].s)} ${esc(c)}</small>`).join('') : `<small>${esc(t)}</small>`) : ''}</span><strong>${fmt(list.length)}</strong></button>`; };
+  const i = v.years.indexOf(FX.yr), old = v.years[i + 1], nw = v.years[i - 1], yb = (y, s, l) => `<button type="button" class="dr-yb" data-yr="${y || ''}"${y ? '' : ' disabled'} aria-label="${l}${y ? ' (' + y + ')' : ''}">${s}</button>`;
+  const oth = v.q ? Object.keys(v.oth).sort().reverse() : [];
+  return `<div class="dr-y"><b>${esc(FX.yr)}</b>${v.years.length > 1 ? `<span>${yb(old, '‹', 'Anul dinainte')}${yb(nw, '›', 'Anul următor')}</span>` : ''}</div>` +
+    row('', 'Tot anul', v.year) + v.months.map(([ym, l]) => row(ym, cap1(MONTHS[+ym.slice(5, 7) - 1]), l)).join('') +
+    (oth.length ? '<p class="dr-oth">Găsite și în ' + oth.map(y => `<button type="button" data-yr="${y}">${y} (${v.oth[y]})</button>`).join(', ') + '</p>' : '');
+}
+function regTodo(v){
+  const F = fxCan(), sp = F ? spvPending() : {n:0}, ap = F ? avPending() : {n:0}, bo = v.all.filter(FTODO.bon[2]).length;
+  const one = (k, n, lvl, sm) => n ? `<button type="button" class="dr-td ${lvl}${FX.todo === k ? ' on' : ''}" data-todo="${k}" aria-pressed="${FX.todo === k}"><span><b>${fmt(n)}</b> ${n === 1 ? FTODO[k][0] : FTODO[k][1]}</span>${sm ? `<small>${esc(sm)}</small>` : ''}</button>` : '';
+  // on the phone the deadline is short, to leave room for the documents
+  const due = s => !s ? '' : s.left < 0 ? 'termen depășit' : s.left === 0 ? 'azi, ultima zi' : 'până la ' + dm(s.due);
+  const h = one('spv', sp.n, sp.lvl, D.on ? dueText(sp.first) : due(sp.first)) + one('avf', ap.n, ap.lvl, D.on ? avDueText(ap.first) : due(ap.first)) + one('bon', bo, '', bonCount().replace(/^bonuri de comandă: /, ''));
+  return h ? `<h3>De făcut</h3><div class="dr-tds">${h}</div>` : D.on ? '<h3>De făcut</h3><p class="dr-none">Nimic rămas de făcut.</p>' : '';
+}
+const regLab = n => FX.todo === 'spv' ? deN(n, 'factură', 'facturi') : FX.todo === 'avf' ? deN(n, 'aviz', 'avize') : FX.todo === 'bon' ? deN(n, 'bon', 'bonuri') : deN(n, fser(FX.ser)[3], fser(FX.ser)[4]);
+function regMbar(v){
+  if(FX.todo) return `<button type="button" class="dr-mon td" data-todo="${FX.todo}"><b>${FTODON[FX.todo]}</b><span>${regLab(v.list.length)}</span><i aria-hidden="true">✕</i></button>`;
+  const i = FX.mon ? v.seq.indexOf(FX.mon) : -1, inY = v.seq.filter(m => m.slice(0, 4) === FX.yr);
+  const old = FX.mon ? v.seq.filter(m => m < FX.mon).pop() : inY[inY.length - 1] || v.seq.filter(m => m < FX.yr).pop(), nw = FX.mon ? v.seq.find(m => m > FX.mon) : v.seq.find(m => m.slice(0, 4) > FX.yr);
+  const b = (m, s, l) => `<button type="button" class="dr-st" data-ym="${m || ''}"${m ? '' : ' disabled'} aria-label="${l}${m ? ': ' + monLab(m, true) : ''}">${s}</button>`;
+  return b(old, '‹', 'Luna dinainte') + `<button type="button" class="dr-mon" data-mo="1" aria-expanded="${!!FX.mo}"><b>${FX.mon ? monLab(FX.mon) : yrLab()}</b><span>${regLab(v.list.length)}</span><i aria-hidden="true">${FX.mo ? '▴' : '▾'}</i></button>` + b(nw, '›', 'Luna următoare');
+}
+function regEmpty(v, ready){
+  if(!ready) return '<p class="fx-empty">Se încarcă…</p>';
+  const go = (a, l) => `<button type="button" class="btn" ${a}>${l}</button>`, bs = [];
+  let t;
+  if(FX.todo) t = FX.todo === 'spv' ? 'Toate facturile sunt trimise în SPV.' : FX.todo === 'avf' ? 'Toate avizele de vânzare sunt facturate.' : 'Niciun bon în lucru.';
+  else if(v.q){
+    t = 'Nimic găsit pentru „' + esc(FX.q.trim()) + '” la ' + (fxCan() ? fser(FX.ser)[1] : 'bonuri') + ', ' + (FX.mon ? monLab(FX.mon, true).toLowerCase() : FX.yr) + '.';
+    if(FX.mon && v.year.length) bs.push(go('data-ym=""', yrLab() + ' (' + v.year.length + ')'));
+    if(fxCan()) FSER.forEach(([k, l]) => { if(k !== FX.ser && v.cnt[k]) bs.push(go(`data-f="${k}"`, l + ' (' + v.cnt[k] + ')')); });
+    Object.keys(v.oth).sort().reverse().forEach(y => bs.push(go(`data-yr="${y}"`, 'Anul ' + y + ' (' + v.oth[y] + ')')));
+  } else {
+    const s = fser(FX.ser), no = {FC:'Nicio factură', EX:'Nicio factură de export', PF:'Nicio proformă', OF:'Nicio ofertă', AV:'Niciun aviz', BC:'Niciun bon de comandă'}[s[0]];
+    t = no + ' în ' + (FX.mon ? monLab(FX.mon, true).toLowerCase() : FX.yr) + '.';
+    const lastM = v.months.find(x => x[1].length), old = lastM ? '' : Object.keys(v.oth).sort().pop();
+    if(FX.mon && lastM) bs.push(go(`data-ym="${lastM[0]}"`, monLab(lastM[0]) + ' (' + lastM[1].length + ')'), go('data-ym=""', yrLab() + ' (' + v.year.length + ')'));
+    else if(old) bs.push(go(`data-yr="${old}"`, 'Anul ' + old + ' (' + v.oth[old] + ')'));
+  }
+  return `<div class="dr-empty"><p class="fx-empty">${t}</p>${bs.length ? `<p class="dr-goto">${bs.join('')}</p>` : ''}</div>`;
+}
+const offNote = s => s.off ? `<small> · ${s.off === 1 ? '1 anulat' + (FX.ser === 'AV' || FX.ser === 'BC' ? '' : 'ă') : s.off + ' anulate'}, neadunat${s.off === 1 ? (FX.ser === 'AV' || FX.ser === 'BC' ? '' : 'ă') : 'e'}</small>` : '';
+// PC: the table
+function regTable(v){
+  const rows = v.list.slice(0, FX.show), s = regSum(v.list), k = FX.todo === 'avf' ? 'AV' : FX.todo === 'bon' ? 'BC' : FX.todo ? 'FC' : FX.ser;
+  const cur = c => s.curs.length > 1 || (s.curs[0] && s.curs[0] !== 'RON') || c !== 'RON' ? ' ' + esc(c) : '';
+  const nr = it => esc(FX.todo ? it.d.serie + ' ' + it.d.nr : it.d.nr), st = it => { const x = regSt(it); return `<td class="dr-s ${x[0]}">${regDot(x[0], x[1])}${esc(x[1])}</td>`; };
+  const cl = it => { const n = regNote(it); return `<td class="dr-c"><b>${esc(regWho(it))}</b>${n ? ` <span>· ${esc(n)}</span>` : ''}</td>`; };
+  const money = it => { const m = regMoney(it); return m ? `<td class="num p2">${m2(m.b)}${cur(m.mon)}</td><td class="num p2">${m2(m.t)}${cur(m.mon)}</td><td class="num tt">${m2(m.s)}${cur(m.mon)}</td>` : '<td></td><td></td><td></td>'; };
+  const H = {BC:'<th>Din</th><th class="num">Poziții</th><th class="num">Bucăți</th><th>Stare</th>', AV:'<th class="num">Bucăți</th><th class="num">Fără TVA</th><th>Stare</th>'}[k] ||
+    `<th class="num p2">Fără TVA</th><th class="num p2">TVA</th><th class="num">Total</th><th>${k === 'FC' ? 'SPV' : 'Stare'}</th>`;
+  const cells = it => {
+    if(k === 'BC') return `<td class="dr-from">${it.d.ord ? esc(cap1(docRef(it.d.ord))) : '–'}</td><td class="num">${(it.d.linii || []).length}</td><td class="num">${qf(qBuc(it.d))}</td>`;
+    if(k === 'AV'){ const m = regMoney(it); return `<td class="num">${qf(qBuc(it.d))}</td><td class="num tt">${m ? m2(m.b) + cur(m.mon) : '–'}</td>`; }
+    return money(it);
+  };
+  const lab = regLab(s.n) + offNote(s);
+  let foot;
+  if(k === 'BC') foot = `<tr><td colspan="2" class="dr-tl">Total</td><td colspan="2">${lab}</td><td class="num">${fmt(s.poz)}</td><td class="num">${qf(s.buc)}</td><td></td></tr>`;
+  else if(k === 'AV') foot = (s.curs.length ? s.curs : ['']).map((c, i) => `<tr><td colspan="2" class="dr-tl">${i ? '' : 'Total'}</td><td>${i ? '' : lab}</td><td class="num">${i ? '' : qf(s.buc)}</td><td class="num">${c ? m2(s.cur[c].b) + cur(c) : '–'}</td><td></td></tr>`).join('');
+  else foot = (s.curs.length ? s.curs : ['']).map((c, i) => `<tr><td colspan="2" class="dr-tl">${i ? '' : 'Total'}</td><td>${i ? '' : lab}</td>${c ? `<td class="num p2">${m2(s.cur[c].b)}${cur(c)}</td><td class="num p2">${m2(s.cur[c].t)}${cur(c)}</td><td class="num">${m2(s.cur[c].s)}${cur(c)}</td>` : '<td class="p2"></td><td class="p2"></td><td></td>'}<td></td></tr>`).join('');
+  return (FX.todo ? `<div class="dr-tb"><b>${FTODON[FX.todo]}</b><button type="button" class="btn ghost" data-todo="${FX.todo}">Arată toate documentele ✕</button></div>` : '') +
+    `<table class="dr-t"><thead><tr><th>Număr</th><th>Data</th><th>Client</th>${H}</tr></thead><tbody>` +
+    rows.map(it => `<tr ${itAttr(it)} tabindex="0" class="${itOff(it) ? 'off' : ''}${FX.anc === it.id ? ' last' : ''}"><td class="dr-nr">${nr(it)}</td><td class="dr-dt">${roDate(it.d.data)}</td>${cl(it)}${cells(it)}${st(it)}</tr>`).join('') +
+    `</tbody><tfoot>${foot}</tfoot></table>` + moreBtn(v);
+}
+const moreBtn = v => v.list.length > FX.show ? `<button type="button" class="btn ghost fx-more" data-a="more">Arată mai multe (${fmt(v.list.length - FX.show)})</button>` : '';
+// phone: a row with the number, the day, the client, the sum and the dot; the words of the state only where they say something new
+function regRows(v){
+  return '<div class="dr-l">' + v.list.slice(0, FX.show).map(it => {
+    const m = regMoney(it), x = regSt(it), n = regNote(it), say = !(it.d.tip === 'FC' && (x[0] === 'ok' || x[0] === 'off') && !regOff(it));
+    const ex = FX.todo === 'spv' && it.k === 'EX' ? 'EX ' : '', y = (it.d.data || '').slice(0, 4) !== FX.yr ? '.' + it.d.data.slice(2, 4) : '';
+    return `<button type="button" class="dr-r${itOff(it) ? ' off' : ''}${FX.anc === it.id ? ' last' : ''}" ${itAttr(it)}><span class="dr-nr">${ex}${esc(shortNr(it.d))}</span><span class="dr-dt">${dm(it.d.data)}${y}</span>` +
+      `<span class="dr-c"><b>${esc(regWho(it))}</b>${n ? `<em>${esc(n)}</em>` : ''}</span>` +
+      `<span class="dr-v">${m ? m2(m.s) + (m.mon !== 'RON' ? `<small>${esc(m.mon)}</small>` : '') : isBonIt(it) ? `${(it.d.linii || []).length}<small>poz.</small>` : `${qf(qBuc(it.d))}<small>buc</small>`}</span>` +
+      `${regDot(x[0], x[1])}${say ? `<span class="dr-w ${x[0]}">${esc(x[1])}</span>` : `<span class="dr-vh">${esc(x[2])}</span>`}</button>`;
+  }).join('') + '</div>' + moreBtn(v);
+}
+function regTot(v){
+  if(!v.list.length) return '';
+  const s = regSum(v.list), k = FX.todo === 'avf' ? 'AV' : FX.todo === 'bon' ? 'BC' : FX.todo ? 'FC' : FX.ser;
+  if(k === 'BC') return `<span>Total${offNote(s)}</span><b>${deN(s.poz, 'poziție', 'poziții')}</b>`;
+  if(!s.curs.length) return `<span>Total${offNote(s)}</span><b>${deN(s.buc, 'bucată', 'bucăți')}</b>`;
+  return `<span>${k === 'AV' ? 'Total fără TVA' : 'Total cu TVA'}${offNote(s)}</span><b>${s.curs.map(c => `<i>${m2(s.cur[c].s)} ${esc(c)}</i>`).join('')}</b>`;
 }
 function fxRenderList(){
-  const all = fxAll(), t = todayS(), F = fxCan(), bons = bnAll();
-  if(!F) FX.filter = 'BC';
-  const pend = all.filter(d => d.tip === 'FC' && d.spv && d.spv.s !== 'da' && d.stare !== 'anulata'), avf = all.filter(avOpen);
+  const v = regView(), F = fxCan();
   const er = $('#fx-err'), rules = F ? FX.err || (FX.berr === 'rules' ? 'rules' : '') : FX.berr;
   er.textContent = rules === 'rules'
-    ? (RT.admin ? 'Regulile din Firebase nu sunt încă actualizate pentru Documente și bonurile de comandă. Copiați în Firebase → Firestore Database → Rules textul din fișierul REGULI-FIREBASE-v19 și apăsați Publish.'
+    ? (RT.admin ? 'Regulile din Firebase nu sunt încă actualizate pentru Documente și bonurile de comandă. Copiați în Firebase → Firestore Database → Rules textul din fișierul REGULI-FIREBASE-v39 și apăsați Publish.'
       : 'Documentele sau bonurile de comandă nu sunt încă pornite în baza de date. Cereți unui administrator să actualizeze regulile din Firebase.')
     : rules === 'net' ? 'Nu pot citi documentele. Verificați internetul.' : '';
   er.hidden = !rules;
-  const of = all.filter(d => d.tip === 'OF' && reserves(d, t)).length, pf = all.filter(d => d.tip === 'PF' && reserves(d, t)).length;
-  const bo = bons.filter(b => b.stare === 'deschis').length;
-  const bTxt = bonCount();
-  $('#fx-sum').textContent = !FX.ready && F ? 'Se încarcă…' : F
-    ? `${of} ${of === 1 ? 'ofertă activă' : 'oferte active'} · ${pf} ${pf === 1 ? 'proformă activă' : 'proforme active'} · ${all.filter(d => d.tip === 'FC').length} facturi · ${all.filter(d => d.tip === 'AV').length} avize${bTxt ? ' · ' + bTxt : ''}`
-    : bTxt ? cap1(bTxt) : 'Niciun bon de comandă de pregătit';
-  const al = $('#fx-alert'), sp = F ? spvPending() : {n:0}, ap = F ? avPending() : {n:0};
-  if(sp.n || ap.n){
-    al.className = 'fx-alert' + ((sp.n && sp.lvl === 'err') || (ap.n && ap.lvl === 'err') ? ' err' : '');
-    al.innerHTML = alertHtml(sp, ap);
-    al.hidden = false;
-  } else al.hidden = true;
-  const cnt = {spv:pend.length, avf:avf.length, BC:bo};
-  $('#fx-tabs').innerHTML = F ? FXF.map(([k, l]) => `<button type="button" class="sg${FX.filter === k ? ' on' : ''}" data-f="${k}">${l}${cnt[k] ? `<b>${cnt[k]}</b>` : ''}</button>`).join('') : '';
-  $('#fx-tabs').hidden = !F;
-  const q = compact(FX.q);
-  let list = FX.filter === 'BC' ? bons.map(b => Object.assign({_b:true}, b))
-    : all.filter(d => FX.filter === 'all' || (FX.filter === 'spv' ? pend.includes(d) : FX.filter === 'avf' ? avf.includes(d) : d.tip === FX.filter));
-  if(FX.filter === 'all') list = list.concat(bons.map(b => Object.assign({_b:true}, b))).sort((a, b) => (b.t || 0) - (a.t || 0));
-  if(q) list = list.filter(d => fxMatch(d, q));
-  const ready = F ? FX.ready : FX.bready;
-  $('#fx-cards').innerHTML = list.length
-    ? list.slice(0, FX.show).map(d => d._b ? bonCard(d) : fxCard(d)).join('') + (list.length > FX.show ? `<button type="button" class="btn ghost fx-more" data-a="more">Arată mai multe (${fmt(list.length - FX.show)})</button>` : '')
-    : `<p class="fx-empty">${!ready ? 'Se încarcă…' : q ? 'Niciun document găsit.' : FX.filter === 'spv' ? 'Toate facturile sunt trimise în SPV.' : FX.filter === 'avf' ? 'Toate avizele de vânzare sunt facturate.'
-      : FX.filter === 'BC' ? 'Niciun bon de comandă încă. Apasă „Nou” și alege „Bon de comandă”' + (F ? ', sau fă-l dintr-o ofertă, proformă, factură sau aviz.' : '.') : 'Niciun document încă. Apasă „Nou”.'}</p>`;
+  const put = (sel, h) => { const e = $(sel); if(e.innerHTML !== h) e.innerHTML = h; e.hidden = !h; };
+  put('#fx-tabs', regTiles(v));
+  put('#fx-todo', regTodo(v));
+  put('#fx-mbar', D.on ? '' : regMbar(v));
+  put('#fx-mons', D.on || (FX.mo && !FX.todo) ? regMonths(v) : '');
+  $('#fx-cards').innerHTML = v.list.length ? (D.on ? regTable(v) : regRows(v)) : (FX.todo && D.on ? `<div class="dr-tb"><b>${FTODON[FX.todo]}</b><button type="button" class="btn ghost" data-todo="${FX.todo}">Arată toate documentele ✕</button></div>` : '') + regEmpty(v, F ? FX.ready : FX.bready);
+  put('#fx-tot', D.on ? '' : regTot(v));
+  $('#fx-new').lastChild.textContent = D.on ? 'Document nou' : 'Nou';
+  $('#fx-q').placeholder = D.on ? 'Client, număr, serie de rulment' : 'Client, număr, serie';
   $('#fx-firma').hidden = !(RT.admin && RT.mode === 'on');
 }
-
+// typing looks in the whole year, whatever month was chosen; with the box empty again, the month from before comes back
+function regSearch(val){
+  const had = !!compact(FX.q), has = !!compact(val);
+  FX.q = val; FX.show = 100;
+  if(has){ if(!had) FX.monq = FX.todo ? null : FX.mon; FX.mon = ''; FX.todo = ''; FX.mo = false; }
+  else if(had && FX.monq != null && !FX.mon){ if(!FX.monq || FX.monq.slice(0, 4) === FX.yr) FX.mon = FX.monq; FX.monq = null; }
+  fxRenderList();
+}
+function regPick(o){
+  Object.assign(FX, o, {show:100});
+  if('mon' in o || 'yr' in o) FX.monq = null;
+  if(o.mon) FX.yr = o.mon.slice(0, 4);
+  if(!('todo' in o)) FX.todo = '';
+  fxRenderList();
+  const h = D.on ? $('#fx-cards') : null; if(h) h.scrollTop = 0;
+}
+/* the document opened from the list: the documents found beside it (PC), one after the other (phone) */
+const regIx = (v, id) => v.list.findIndex(it => it.id === id);
+// a document that is not among those found (just issued): the list goes to its series and month
+function fxAim(id){
+  const d = FX.docs[id] || FX.bons[id]; if(!d) return;
+  if(!FX.ser) regReset();
+  if(regIx(regView(), id) < 0){ Object.assign(FX, {ser:FX.docs[id] ? docK(d) : 'BC', yr:(d.data || todayS()).slice(0, 4), mon:(d.data || todayS()).slice(0, 7), todo:'', q:'', monq:null, show:100}); $('#fx-q').value = ''; clrSync(); }
+  FX.anc = id;
+}
+function regChips(){
+  return (FX.todo ? [FTODON[FX.todo]] : [fxCan() ? fser(FX.ser)[1] : 'Bonuri', FX.mon ? monLab(FX.mon) : yrLab()].concat(compact(FX.q) ? ['„' + FX.q.trim() + '”'] : [])).map(t => `<span>${esc(t)}</span>`).join('');
+}
+const kindLab = it => isBonIt(it) ? 'Bon' : it.d.sto ? 'Storno' : it.d.tip === 'AV' ? 'Aviz' : {OF:'Ofertă', PF:'Proformă', FC:'Factură'}[it.d.tip];
+function fxRenderSide(){
+  const el = $('#fx-side'), on = D.on && (FX.page === 'doc' || FX.page === 'bon');
+  el.hidden = !on; if(!on){ el.innerHTML = ''; el.dataset.a = ''; return; }
+  const v = regView(), cur = FX.page === 'doc' ? FX.sel : FX.bsel; if(regIx(v, cur) >= 0) FX.anc = cur;
+  const i = regIx(v, FX.anc), n = Math.max(FX.show, i + 20), old = el.querySelector('.fs-l'), y = old ? old.scrollTop : 0;
+  el.innerHTML = '<div class="fs-h"><button type="button" class="iconbtn" data-a="to-list"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Înapoi la listă</button>' +
+    `<b>${regLab(v.list.length)}</b></div><div class="fs-c">${regChips()}</div>` +
+    (v.list.length ? '<div class="fs-l">' + v.list.slice(0, n).map(it => {
+      const m = regMoney(it), x = regSt(it), on2 = it.id === FX.anc, yy = (it.d.data || '').slice(0, 4) !== FX.yr ? '.' + it.d.data.slice(0, 4) : '';
+      return `<button type="button" class="fsi${on2 ? ' on' : ''}${itOff(it) ? ' off' : ''}" ${itAttr(it)}${on2 ? ' aria-current="true"' : ''}><b>${esc(regWho(it))}</b><strong>${m ? m2(m.s) + ' ' + esc(m.mon) : isBonIt(it) ? deN((it.d.linii || []).length, 'poziție', 'poziții') : qf(qBuc(it.d)) + ' buc'}</strong>` +
+        `<span>${kindLab(it)}${it.k === 'EX' && FX.todo ? ' EX' : ''} <u>${esc(it.d.nr)}</u> · ${dm(it.d.data)}${yy}</span><em class="${x[0]}">${regDot(x[0], x[2])}${esc(x[2])}</em></button>`;
+    }).join('') + (v.list.length > n ? `<button type="button" class="btn ghost fx-more" data-a="more">Arată mai multe (${fmt(v.list.length - n)})</button>` : '') + '</div>' : '');
+  const l = el.querySelector('.fs-l');
+  if(l){
+    l.scrollTop = y;
+    if(el.dataset.a !== FX.anc){ const c = l.querySelector('.fsi.on'); if(c){ const a = c.offsetTop - l.offsetTop, z = a + c.offsetHeight; if(a < l.scrollTop || z > l.scrollTop + l.clientHeight) l.scrollTop = a - l.clientHeight / 2 + c.offsetHeight / 2; } el.dataset.a = FX.anc; }
+  }
+}
+// phone: "Mai nou", "Lista", "Mai vechi"
+function regNav(v){
+  const [a, b] = regNear(v);
+  return `<button type="button" class="btn" data-nav="-1"${a ? '' : ' disabled'}>‹ Mai nou</button><button type="button" class="btn" data-a="to-list">Lista</button><button type="button" class="btn" data-nav="1"${b ? '' : ' disabled'}>Mai vechi ›</button>`;
+}
+// the documents before and after the one opened; when it has just left the list (sent to SPV meanwhile), from the place it had
+function regNear(v){ const i = regIx(v, FX.anc); if(i >= 0){ FX.anci = i; return [v.list[i - 1], v.list[i + 1]]; } return FX.anci >= 0 ? [v.list[FX.anci - 1], v.list[FX.anci]] : [null, null]; }
+function regGo(dir){ const it = regNear(regView())[dir < 0 ? 0 : 1]; if(it) regOpen(it.id); }
+function regOpen(id){ FX.anc = id; if(FX.docs[id]){ FX.sel = id; fxPage('doc'); } else bonOpen(id, ''); }
+/* "Aceeași comandă": the offer, the proforma, the bonuri, the avize, the invoice and its storno, tied to one another */
+function orderChain(id){
+  const up = i => { const d = FX.docs[i], b = FX.bons[i], r = [];
+    if(d) [d.src, d.part, d.bon, d.sto].concat(d.avize || []).forEach(x => { if(x && x.id) r.push(x.id); });
+    if(b && b.ord) r.push(b.ord.id);
+    return r; };
+  const dn = new Map(), put = (a, b) => { if(!dn.has(a)) dn.set(a, new Set()); dn.get(a).add(b); };
+  Object.keys(FX.docs).concat(Object.keys(FX.bons)).forEach(i => up(i).forEach(u => put(u, i)));
+  const has = i => !!(FX.docs[i] || FX.bons[i]), seen = new Set([id]), q = [id];
+  while(q.length) up(q.shift()).forEach(i => { if(has(i) && !seen.has(i)){ seen.add(i); q.push(i); } });
+  q.push(...seen);
+  while(q.length) (dn.get(q.shift()) || []).forEach(i => { if(has(i) && !seen.has(i)){ seen.add(i); q.push(i); } });
+  const rank = it => isBonIt(it) ? 2 : it.d.sto ? 5 : {OF:0, PF:1, AV:3, FC:4}[it.d.tip];
+  return [...seen].map(i => FX.docs[i] ? {id:i, k:docK(FX.docs[i]), d:Object.assign({id:i}, FX.docs[i])} : {id:i, k:'BC', d:Object.assign({id:i}, FX.bons[i])})
+    .map(it => Object.assign(it, {r:rank(it)})).sort((a, b) => a.r - b.r || (a.d.t || 0) - (b.d.t || 0) || (a.d.n || 0) - (b.d.n || 0));
+}
+function chainHtml(id){
+  if(!fxCan()) return '';
+  const c = orderChain(id); if(c.length < 2) return '';
+  const sh = !D.on && c.length > 2, nm = it => (sh ? {OF:'Of.', PF:'Pf.', BC:'Bon', AV:'Av.', FC:it.d.sto ? 'Storno' : 'F.', EX:it.d.sto ? 'Storno EX' : 'F. EX'}[it.k] : kindLab(it) + (it.k === 'EX' ? ' EX' : '')) + ' ' + (+it.d.n || esc(it.d.nr));
+  return '<div class="dv-c"><span class="dv-cl">Aceeași comandă</span><span class="dv-cs">' + c.map((it, i) => {
+    const on = it.id === id, off = regOff(it), t = `${kindLab(it)} ${it.d.serie} ${it.d.nr}${off ? ' (' + regSt(it)[1].toLowerCase() + ')' : ''}`;
+    return (i ? `<i aria-hidden="true">${it.r !== c[i - 1].r ? '›' : '+'}</i>` : '') + `<button type="button" class="dv-s${on ? ' on' : ''}${off ? ' off' : ''}" ${isBonIt(it) ? 'data-bon' : 'data-go'}="${esc(it.id)}" title="${esc(t)}"${on ? ' aria-current="true"' : ''}>${nm(it)}</button>`;
+  }).join('') + '</span></div>';
+}
+// the title of a document's page: with its number (the number of an offer is only for the team, but here the team reads it)
+const dvTitle = d => (d.sto ? 'Factură storno' : TIPN[d.tip].t) + ' ' + d.serie + ' ' + d.nr;
+// the buttons used most stay in sight, the others are under "Mai multe"
+const DVPRI = ['pdf', 'xml', 'spv-da', 'extend', 'av-fc', 'av-back', 'av-gone', 'to-PF', 'to-FC', 'storno', 'bon', 'dup'];
+function dvActs(id, acts){
+  const main = DVPRI.map(k => acts.find(x => x.a === k)).filter(Boolean).slice(0, 3); let rest = acts.filter(x => !main.includes(x));
+  if(rest.length === 1){ main.push(rest[0]); rest = []; }
+  const op = FX.more === id;
+  return `<div class="fx-acts dv-a">${main.map(x => x.h).join('')}${rest.length ? `<button type="button" class="btn dv-mb" data-more="1" aria-expanded="${op}">${op ? 'Mai puține' : 'Mai multe'}</button><span class="dv-more"${op ? '' : ' hidden'}>${rest.map(x => x.h).join('')}</span>` : ''}</div>`;
+}
 /* one document */
 function fxTitle(d){ return d.tip === 'OF' ? 'Ofertă' : (d.sto ? 'Factură storno' : TIPN[d.tip].t) + ' ' + d.serie + ' ' + d.nr; }
 function partyHtml(c){
@@ -6514,7 +7005,7 @@ function expLines(x){
 function fxRenderDoc(){
   const id = FX.sel, d = FX.docs[id]; if(!d){ FX.page = 'list'; fxRender(); return; }
   const c = docCalc(d), t = todayS(), s = spvInfo(d), av = d.tip === 'AV';
-  const A = (a, l, cls) => `<button type="button" class="btn${cls ? ' ' + cls : ''}" data-a="${a}">${l}</button>`;
+  const A = (a, l, cls) => ({a, h:`<button type="button" class="btn${cls ? ' ' + cls : ''}" data-a="${a}">${l}</button>`});
   const lg = pdfLang(d), acts = [A('pdf', 'Descarcă PDF' + (lg === 'en' ? ' (English)' : lg === 'bi' ? ' (bilingv)' : ''), 'primary')];
   if(!(av && d.motiv === 'T')) acts.push(A('pdf-lang', 'PDF în altă limbă', 'ghost'));
   const active = d.stare === 'activa';
@@ -6577,25 +7068,29 @@ function fxRenderDoc(){
   if(d.tip === 'OF') meta.push('Numărul ' + esc(d.serie + ' ' + d.nr) + ' e doar pentru evidența internă: nu apare pe oferta trimisă clientului.');
   const who = av ? (MOTIV[d.motiv] || {}).who || 'Destinatar' : 'Client';
   const priced = !(av && !d.cp);
+  const V = regView(), ix = regIx(V, id); if(ix >= 0){ FX.anc = id; FX.anci = ix; }
+  const wh = `<b>${esc(partyName(d))}</b>`, due = d.tip === 'FC' && !d.sto && d.stare !== 'anulata' ? (ss ? ss.due : d.scad) : '';
+  const when = [roDate(d.data), due ? 'scadența ' + roDate(due) : ''].filter(Boolean).join(' · ');
   $('#fx-doc').innerHTML =
-    `<div class="sh-head fx-head"><button type="button" class="iconbtn" data-a="to-list"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Documente</button>` +
-    `<div class="ttl"><h2>${esc(fxTitle(d))}</h2><p class="sh-sum">${esc(partyName(d))}</p></div></div>` +
-    `<div class="fxc-st">${chipsHtml(Object.assign({id:FX.sel}, d))}</div>` +
+    (D.on ? '' : `<div class="sh-head fx-head"><button type="button" class="iconbtn" data-a="to-list" aria-label="Înapoi la listă"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>` +
+      `<div class="ttl"><h2>${kindLab({k:docK(d), d})} ${esc(d.nr)}</h2></div>${ix >= 0 ? `<span class="dv-n">${ix + 1} din ${fmt(V.list.length)}</span>` : ''}</div>`) +
+    '<div class="dv">' +
+    `<div class="dv-h"><div class="dv-t">${D.on ? `<h2>${esc(dvTitle(d))}</h2>` : `<div class="dv-w">${wh}</div>`}<div class="fxc-st">${chipsHtml(Object.assign({id}, d))}</div></div>` +
+    `<p class="dv-d">${D.on ? wh + ' · ' + when : esc(d.serie + ' ' + d.nr) + ' · ' + roDate(d.data)}</p></div>` +
+    dvActs(id, acts) + chainHtml(id) +
+    `<div class="dv-p">${D.on ? `<div class="fx-ln dv-lh"><span class="n"></span><span class="d">Produs${av ? '' : ' sau serviciu'}</span><span class="lq">Cantitate</span><span class="lp">${priced ? 'Preț' : ''}</span><span class="v">${priced ? 'Valoare' : ''}</span></div>` : ''}${crRows(d, c.lines, (l, i) => `<div class="fx-ln"><span class="n">${i + 1}.</span><span class="d">${esc(l.den)}${l.det ? `<small class="fx-lnd">${esc(l.det)}</small>` : ''}</span>${D.on ? `<span class="lq">${qf(l.cant)} ${esc((UM[l.um] || UM.buc)[0])}</span><span class="lp">${priced ? m2(l.pn) : ''}</span>` : ''}<span class="v">${priced ? m2(l.val) : D.on ? '' : qf(l.cant) + ' ' + esc((UM[l.um] || UM.buc)[0])}</span>` +
+      `<span class="q">${priced ? (D.on ? '' : qf(l.cant) + ' ' + esc((UM[l.um] || UM.buc)[0]) + ' × ' + m2(l.pn) + ' ' + esc(d.mon)) + (l.disc ? ' (preț listă ' + m2(l.pret) + ', discount ' + qf(l.disc) + '%)' : '') + (d.cv && l.pe != null ? ' (' + m2(l.pe) + ' EUR)' : '') : ''}${av && d.motiv === 'T' && lineSur(l).length ? ' · din ' + esc(surLocs(l)) : ''}${l.av ? ' · din avizul ' + esc((FX.docs[l.av] || {}).nr || '') : ''}${d.tip === 'FC' && d.stornata && d.stornata.par && stoDone(d, i) ? ' · stornat ' + qf(stoDone(d, i)) + ', rămas ' + qf(r3(l.cant - stoDone(d, i))) : ''}${d.sto && l.nb ? ' · ' + fmt(+l.nb) + ' buc nu au revenit în stoc' : ''}</span></div>`)}${totHtml(c, d)}</div></div>` +
+    bonsSec(id) +
     '<div class="fx-docgrid"><div class="fx-col">' +
     (av && d.motiv === 'T' ? `<section class="fx-sec"><h3>Transfer</h3><div class="fx-party"><b>Spre ${esc(d.tloc || '')}</b><span>Bucățile au fost mutate din raftul de plecare pe acest raft.</span></div></section>`
       : `<section class="fx-sec"><h3>${esc(who)}</h3>${partyHtml(d.client || {})}</section>`) +
-    `<section class="fx-sec"><h3>Produse${av ? '' : ' și servicii'}</h3>${crRows(d, c.lines, (l, i) => `<div class="fx-ln"><span class="n">${i + 1}.</span><span class="d">${esc(l.den)}${l.det ? `<small class="fx-lnd">${esc(l.det)}</small>` : ''}</span><span class="v">${priced ? m2(l.val) : qf(l.cant) + ' ' + esc((UM[l.um] || UM.buc)[0])}</span>` +
-      `<span class="q">${priced ? qf(l.cant) + ' ' + esc((UM[l.um] || UM.buc)[0]) + ' × ' + m2(l.pn) + ' ' + esc(d.mon) + (l.disc ? ' (preț listă ' + m2(l.pret) + ', discount ' + qf(l.disc) + '%)' : '') + (d.cv && l.pe != null ? ' (' + m2(l.pe) + ' EUR)' : '') : ''}${av && d.motiv === 'T' && lineSur(l).length ? ' · din ' + esc(surLocs(l)) : ''}${l.av ? ' · din avizul ' + esc((FX.docs[l.av] || {}).nr || '') : ''}${d.tip === 'FC' && d.stornata && d.stornata.par && stoDone(d, i) ? ' · stornat ' + qf(stoDone(d, i)) + ', rămas ' + qf(r3(l.cant - stoDone(d, i))) : ''}${d.sto && l.nb ? ' · ' + fmt(+l.nb) + ' buc nu au revenit în stoc' : ''}</span></div>`)}</section>` +
-    bonsSec(id) +
-    `<section class="fx-sec">${totHtml(c, d)}</section>` +
     ((d.ment || ((d.tip === 'FC' || d.tip === 'AV') && d.mfix)) ? `<section class="fx-sec"><h3>Mențiuni</h3><p style="margin:0;white-space:pre-wrap">${esc([d.ment, d.tip === 'FC' || d.tip === 'AV' ? d.mfix : ''].filter(Boolean).join('\n'))}</p></section>` : '') +
     (refs.length || exps.length ? `<section class="fx-sec"><h3>Expediție și referințe</h3><dl class="fx-kv">${refs.concat(exps).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></section>` : '') +
     (d.nint ? `<section class="fx-sec"><h3>Notă internă (nu apare pe document)</h3><p style="margin:0;white-space:pre-wrap">${esc(d.nint)}</p></section>` : '') +
     '</div><div class="fx-col">' +
-    `<section class="fx-sec"><dl class="fx-kv">${kv.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></section>` +
-    `<section class="fx-sec"><div class="fx-acts">${acts.join('')}</div></section>` +
+    `<section class="fx-sec"><h3>Detalii</h3><dl class="fx-kv">${kv.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></section>` +
     `<p class="fx-meta">${meta.join(' ')}</p>` +
-    '</div></div>';
+    '</div></div>' + (D.on ? '' : `<div class="dv-nav">${regNav(V)}</div>`);
 }
 
 // shelves of a line, as the transfer aviz shows them: "CAPUS_R1 (8), PLOIESTI_R2 (2)"
@@ -7965,7 +8460,7 @@ async function fxIssue(d0, exp, opt){
   lsSet(LS_FXED, null); FX.ed = null; FX.sel = made.id;
   const doc = FX.docs[made.id];
   toast(kind === 'OF' ? 'Oferta a fost emisă (nr. intern ' + doc.serie + ' ' + doc.nr + ').' : made.lab + (kind === 'AV' ? ' a fost emis.' : ' a fost emisă.'));
-  fxPage('doc'); onData();
+  fxAim(made.id); fxPage('doc'); onData();
   nrMoved(exp, doc.serie + ' ' + doc.nr, TIPN[kind].a);
 }
 function fxSaveEdit(){
@@ -8289,7 +8784,7 @@ async function fxIssueStorno(id, items, mot){
   applyLocal(made.so); rzReset();
   FX.sel = made.id;
   toast('Factura de stornare ' + made.doc.serie + ' ' + made.doc.nr + ' a fost emisă.');
-  fxPage('doc'); onData();
+  fxAim(made.id); fxPage('doc'); onData();
 }
 
 /* an invoice cancelled before it reaches the client and SPV (art. 330 alin. (1) lit. a) Cod fiscal): it stays in the
@@ -8813,30 +9308,6 @@ function bonCount(){
   const t = [c.pick && c.pick + ' de pregătit', c.done && c.done + (c.done === 1 ? ' pregătit' : ' pregătite'), c.col && c.col + ' gata de livrare'].filter(Boolean);
   return t.length ? 'bonuri de comandă: ' + t.join(' · ') : '';
 }
-function bonCard(b){
-  const z = bonSt(b), p = z.p, n = (b.linii || []).length, q = (b.linii || []).reduce((a, l) => a + (+l.cant || 0), 0), chips = [];
-  const cmdLeft = p.cmd.filter(r => !r.ok && !r.dl).length;   // still to order or on the way
-  if(z.k === 'off') chips.push(['off', p.nDl ? 'Livrat parțial · restul anulat' : 'Anulat']);
-  else if(z.k === 'liv') chips.push(['ok', 'Livrat']);
-  else {
-    if(z.part) chips.push(['warn', 'Livrat parțial']);
-    if(z.k === 'fin') chips.push(['ok', 'Finalizat' + (b.fin && b.fin.t ? ' · ' + whenStr(b.fin.t) : '')]);
-    else chips.push([z.k === 'pick' ? (z.ok ? 'warn' : '') : 'ok', z.t]);
-    if(z.col && (z.k === 'pick' || z.k === 'fin')) chips.push(['rz', z.col + ' în colet']);
-  }
-  if(b.etapa) chips.push(['', 'Etapa ' + b.etapa]);
-  if(b.stare === 'deschis' && cmdLeft) chips.push(['rz', cmdLeft + ' de comandat']);
-  if(b.stare === 'deschis' && p.changed) chips.push(['warn', p.changed === 1 ? 'Un rând modificat' : p.changed + ' rânduri modificate']);
-  if(scazOn(b)) chips.push(['rz', 'Scăzut din stoc']);
-  if(b.fac && !b.dl) chips.push(['ok', cap1(facText(b.fac))]);
-  if(bonHolds(b) && !scazOn(b)) chips.push(['rz', 'Rezervă stocul']);
-  const who = [b.client && b.client.den, b.ord ? 'din ' + docRef(b.ord) : ''].filter(Boolean).join(' · ') || 'Fără client';
-  return `<button type="button" class="fxc k-BC${b.stare !== 'deschis' ? ' off' : ''}" data-bcard="${esc(b.id)}">` +
-    `<span class="fxc-h"><span class="fxc-t">Bon de comandă</span><span class="fxc-nr">${esc(b.serie + ' ' + b.nr)}</span><span class="fxc-d">${roDate(b.data)}</span></span>` +
-    `<span class="fxc-cl">${esc(who)}</span>` +
-    `<span class="fxc-m"><span>${n} ${n === 1 ? 'poziție' : 'poziții'}${b.dprep ? ' · gata până la ' + roDate(b.dprep) + (b.oprep ? ' ' + esc(b.oprep) : '') : ''}</span><b>${qf(q)} buc</b></span>` +
-    `<span class="fxc-st">${chips.map(([k, l]) => `<span class="fst${k ? ' ' + k : ''}">${esc(l)}</span>`).join('')}</span></button>`;
-}
 function bonOpen(id, from){
   if(!FX.bons[id]){ toast('Bonul nu e încă pe acest aparat.'); return; }
   FX.bsel = id; FX.bfrom = from || ''; FX.bv = null; FX.bsl = null; delete $('#fx-bon').dataset.bid;
@@ -8870,9 +9341,9 @@ function bonSkel(b){
     '<div class="fx-sbar bn-sbar"><span class="clr-w"><input id="bn-q" type="search" autocomplete="off" spellcheck="false" autocapitalize="characters" enterkeyhint="search" placeholder="Caută serie, brand sau raft" aria-label="Caută în bon">' +
     '<button type="button" class="clr" data-clr="bn-q" aria-label="Golește căutarea" hidden>✕</button></span></div>' +
     '<div class="bn-tots" id="bn-tots"></div><div class="bn-selbar" id="bn-selbar" hidden></div></div>' +
-    '<div id="bn-notes" class="bn-notes"></div>' +
+    '<div id="bn-notes" class="bn-notes"></div><div id="bn-chain"></div>' +
     '<div class="fx-docgrid"><div class="fx-col" id="bn-list"></div><div class="fx-col bn-side" id="bn-side"></div></div>' +
-    '<button type="button" class="bn-up" id="bn-up" data-a="b-up" hidden>↑ Sus</button>';
+    '<div class="dv-nav bn-nav" id="bn-nav"></div><button type="button" class="bn-up" id="bn-up" data-a="b-up" hidden>↑ Sus</button>';
 }
 // the status of a row, in words, as the main page shows it
 function bonDlText(x){
@@ -8930,6 +9401,9 @@ function fxRenderBon(){
   $('#bn-notes').innerHTML = (b.nint ? `<p class="bn-note"><b>Notă:</b> ${esc(b.nint)}</p>` : '') +
     (b.stare === 'anulat' ? `<p class="fx-err">${P.nDl ? 'Bonul este anulat pentru pozițiile fără factură sau aviz.' : 'Bonul este anulat.'}</p>` : '') +
     (P.changed && work ? `<p class="fx-note">${P.changed === 1 ? 'Un rând s-a schimbat' : P.changed + ' rânduri s-au schimbat'} în document după ce au fost bifate: verificați-le și bifați-le din nou.</p>` : '');
+  $('#bn-chain').innerHTML = chainHtml(id);
+  const V = regView(), ix = regIx(V, id); if(ix >= 0){ FX.anc = id; FX.anci = ix; }
+  $('#bn-nav').innerHTML = D.on ? '' : regNav(V);
   // the search: series, brand or shelf, spaces and capitals do not matter
   const q = compact(FX.bv.q || '');
   const hit = r => !q || [r.seria, r.brand, r.loc, locShort(r.loc || ''), r.sub, r.den, r.miss].some(v => v && compact(v).includes(q));
@@ -9369,6 +9843,7 @@ async function bonIssue(d, exp){
   if(FX.ed && FX.ed.tip === 'BC'){ lsSet(LS_FXED, null); FX.ed = null; }
   FX.bsel = made.id; FX.bfrom = d.ord ? d.ord.id : '';
   toast('Bonul ' + SERIE.BC + ' ' + made.doc.nr + ' a fost creat.');
+  if(!d.ord) fxAim(made.id);
   fxPage('bon'); onData();
   nrMoved(exp, SERIE.BC + ' ' + made.doc.nr, 'Bonul');
 }
@@ -9452,7 +9927,9 @@ function bindFact(){
   $('#fx-new').addEventListener('click', fxNewAsk);
   $('#fx-firma').addEventListener('click', openFirma);
   $('#ac-firma').addEventListener('click', openFirma);
-  $('#fx-q').addEventListener('input', () => { FX.q = $('#fx-q').value; FX.show = 60; fxRenderList(); });
+  $('#fx-q').addEventListener('input', () => regSearch($('#fx-q').value));
+  window.addEventListener('resize', fxHgt);
+  $('#fx').addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.matches && e.target.matches('.dr-t tr[tabindex]')) e.target.click(); });
   document.addEventListener('input', e => { const t = e.target; if(t && t.id){ const b = document.querySelector(`.clr[data-clr="${t.id}"]`); if(b) b.hidden = !t.value; } }, true);
   document.addEventListener('click', e => {
     const b = e.target.closest('.clr[data-clr]'); if(!b) return;
@@ -9462,11 +9939,22 @@ function bindFact(){
   const fx = $('#fx');
   fx.addEventListener('click', e => {
     const f = e.target.closest('[data-f]');
-    if(f && f.closest('#fx-list')){ FX.filter = f.dataset.f; FX.show = 60; fxRenderList(); return; }
+    if(f && f.closest('#fx-list')){ regPick({ser:f.dataset.f}); return; }
+    const rg = e.target.closest('[data-ym],[data-yr],[data-todo],[data-mo],[data-nav],[data-more]');
+    if(rg && !rg.disabled && !rg.closest('#fx-ed')){
+      const ds = rg.dataset;
+      if(ds.ym != null) regPick({mon:ds.ym, mo:false});
+      else if(ds.yr) regPick({yr:ds.yr, mon:''});
+      else if(ds.todo) regPick({todo:FX.todo === ds.todo ? '' : ds.todo, mo:false});
+      else if(ds.mo){ FX.mo = !FX.mo; fxRenderList(); }
+      else if(ds.nav) regGo(+ds.nav);
+      else if(ds.more){ FX.more = FX.more === FX.sel ? '' : FX.sel; const op = !!FX.more, m = $('#fx-doc .dv-more'); if(m) m.hidden = !op; rg.setAttribute('aria-expanded', String(op)); rg.textContent = op ? 'Mai puține' : 'Mai multe'; }
+      return;
+    }
     const card = e.target.closest('[data-doc]');
-    if(card){ FX.sel = card.dataset.doc; fxPage('doc'); return; }
+    if(card){ regOpen(card.dataset.doc); return; }
     const bc = e.target.closest('[data-bcard]');
-    if(bc){ bonOpen(bc.dataset.bcard, ''); return; }
+    if(bc){ regOpen(bc.dataset.bcard); return; }
     const bl = e.target.closest('[data-bon]');
     if(bl){ bonOpen(bl.dataset.bon, FX.page === 'doc' ? FX.sel : ''); return; }
     const bt = e.target.closest('[data-bt]');
@@ -9530,8 +10018,8 @@ function bindFact(){
     const a = e.target.closest('[data-a]'); if(!a) return;
     const act = a.dataset.a, id = FX.sel, d = FX.docs[id], bid = FX.bsel;
     if(act.startsWith('b-')){ bonActDo(act, bid); return; }
-    if(act === 'more'){ FX.show += 120; fxRenderList(); }
-    else if(act === 'to-list'){ FX.sel = ''; fxPage('list'); }
+    if(act === 'more'){ FX.show += 200; if(FX.page === 'list') fxRenderList(); else fxRenderSide(); }
+    else if(act === 'to-list'){ FX.sel = ''; FX.bsel = ''; FX.bsl = null; fxPage('list'); }
     else if(act === 'pdf') fxPdf(id);
     else if(act === 'pdf-lang') fxAsk('PDF în altă limbă', '<p>Se descarcă doar PDF-ul în limba aleasă; documentul rămâne neschimbat.</p>',
       Object.entries(LANGS).map(([k, l]) => ({l, fn:() => { fxPdf(id, k); }})).concat([{l:'Înapoi'}]));

@@ -1,8 +1,8 @@
 INVENTAR RULMENȚI - stoc comun pentru echipă (Firebase)
-Versiunea 39.0
+Versiunea 40.0
 
 VERSIUNEA APLICAȚIEI
-- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 39.0”.
+- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 40.0”.
 - Fiecare actualizare primește numărul următor: 2.0, 3.0, 4.0 ...
 - Apasă butonul ca să verifici dacă pe site a apărut o versiune nouă. Dacă da, aplicația
   o instalează și repornește singură. Dacă nu, scrie „Ai ultima versiune.”
@@ -105,6 +105,26 @@ OBSERVAȚII LA ADĂUGAREA SAU SCĂDEREA BUCĂȚILOR (de la versiunea 38.0)
 - După operațiune bifa se scoate singură. Câmpul „Observații” al rulmentului e altceva și nu se schimbă.
 - Istoricul nu se poate modifica. Dacă ați greșit, „Anulează” din mesajul de jos aduce bucățile la loc, apoi refaceți
   operațiunea; în Istoric rămân ambele.
+
+PAGINA „DOCUMENTE” (de la versiunea 40.0)
+- Se deschide mereu la „Facturi România”, luna curentă. Cine are doar dreptul „Bonuri” vede bonurile.
+- Sus: căutarea și „Document nou”. Dedesubt, cele șase serii, cu numărul documentelor din an: Facturi România (VAD CJ),
+  Facturi export (VAD EX), Proforme (VAD PF), Oferte (VAD OF), Avize (VAD AV), Bonuri (VAD BC).
+- Lunile, cu numărul documentelor și suma lor: pe PC în stânga; pe telefon ‹ și ›, iar o apăsare pe lună le arată pe
+  toate, cu „Tot anul”. Când există documente din mai mulți ani, lângă an sunt ‹ și ›.
+- Documentele sunt în ordinea numerelor, cel mai nou primul. Jos e totalul: leii și euro se adună separat, stornările
+  se scad, iar documentele anulate rămân în listă, dar nu se adună.
+- Portocaliu sau roșu apare doar unde mai e ceva de făcut (netrimisă în SPV, aviz de facturat).
+- „De făcut”: câte facturi sunt de trimis în SPV, câte avize de facturat și câte bonuri în lucru. Apăsate, le arată
+  doar pe acelea; apăsate încă o dată, revine lista.
+- Căutarea (client, CUI, număr, serie de rulment) caută în tot anul, oricare ar fi luna aleasă. Fiecare serie și fiecare
+  lună arată câte a găsit. Dacă sunt și în alt an, scrie „Găsite și în 2025”. Cu căsuța golită revine luna dinainte.
+- Pe PC, un document apăsat se deschide în dreapta, iar în stânga rămân doar cele găsite. „Înapoi la listă” păstrează
+  căutarea și filtrele; ultimul document deschis e marcat cu albastru.
+- Pe telefon, sus scrie „1 din 4”, iar jos sunt „Mai nou”, „Lista” și „Mai vechi”, prin documentele găsite.
+- „Aceeași comandă”: oferta, proforma, bonul, avizul, factura și stornarea legate între ele. Apăsați pe oricare ca să
+  o deschideți în același loc.
+- Butoanele folosite des sunt la vedere; celelalte, la „Mai multe”.
 
 FACTURI PENTRU STRĂINĂTATE: SERIA VAD EX ȘI CODUL VAT (de la versiunea 39.0)
 - Seria se alege singură după țara clientului: România = VAD CJ, orice altă țară (și din UE) = VAD EX. Fiecare serie
@@ -336,7 +356,7 @@ ANULAREA UNEI FACTURI (de la versiunea 19.0)
   fost trimisă clientului și nici încărcată în SPV (art. 330 alin. (1) lit. a) din Codul fiscal). După încărcarea
   în SPV, o greșeală se corectează doar prin stornare.
 - Factura rămâne în listă, marcată „Anulată” (cine și când); pe PDF apare „ANULATĂ”. Nu mai apare la
-  „De trimis în SPV”.
+  „De trimis în SPV” și nu se adună în totaluri.
 - Numărul rămâne folosit: dacă anulați VAD CJ 000006, următoarea factură primește VAD CJ 000007.
 - Bucățile revin în stoc (bifă, ca la storno; bucățile venite din avize revin mereu, ca avizate).
 - Dacă factura era făcută din ofertă sau proformă, aceasta redevine activă și rezervă din nou stocul, iar bonul ei
@@ -436,8 +456,8 @@ BONURI DE COMANDĂ PENTRU DEPOZIT (de la versiunea 17.0)
   - „În colet · gata de livrare”: totul e în colet;
   - „Finalizat de …” (și „scăzut din stoc”): s-a apăsat „Finalizare”; „Livrat”: totul are factură sau aviz;
   - la un bon livrat în parte se vede și restul: „Livrat parțial · restul în colet”.
-  Pe pagina principală și în „Documente” bonurile nefinalizate se numără la fel: „2 de pregătit · 1 pregătit ·
-  1 gata de livrare”.
+  Pe pagina principală și în „Documente” (la „De făcut”, de la versiunea 40.0) bonurile nefinalizate se numără la
+  fel: „2 de pregătit · 1 pregătit · 1 gata de livrare”.
 - „Finalizare” merge doar când totul e bifat (la produsele de comandat: „Ajuns”). Bonul devine „Finalizat”,
   cu numele și ora. „Redeschide bonul” îl redeschide. Două variante (de la versiunea 21.0):
   - „Finalizează”: stocul nu se schimbă; se scade la factură sau aviz.
@@ -562,6 +582,8 @@ VERSIUNEA PC / TABLETĂ
 ACTUALIZAREA PE GITHUB
 În depozit: „Add file” → „Upload files” → selectezi toate cele 8 fișiere din această arhivă
 (le înlocuiesc pe cele vechi) → „Commit changes”. Așteaptă 1–2 minute.
+La versiunea 40.0 regulile Firebase rămân cele din 39.0 (REGULI-FIREBASE-v39.txt); dacă le-ați publicat deja, nu e
+nimic de schimbat acolo.
 La versiunea 39.0: ÎNTÂI copiați în Firebase regulile din REGULI-FIREBASE-v39.txt (Publish), apoi urcați fișierele.
 Fără regulile noi, facturile pe VAD EX sunt respinse; cele pe VAD CJ merg.
 La versiunea 38.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
