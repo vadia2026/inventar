@@ -729,6 +729,15 @@ button.mb:not(:disabled):hover{box-shadow:0 0 0 2px var(--ink)}
 .fx-party span{display:block;font-size:14px;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
 .fx-party .fx-sucb{margin-top:6px;padding-top:6px;border-top:1px solid var(--line);color:var(--ink);font-weight:600}
 .fx-party .fx-sucb small{display:block;margin-bottom:2px;font:600 11px/1.2 var(--f-display);letter-spacing:.1em;color:var(--muted)}
+.fx-h4{margin:4px 0 0;padding-top:12px;border-top:1px solid var(--line);font:600 13px/1 var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.dt{position:relative;display:block;min-width:0}
+.fx .dt .dt-t.dt-t{padding-right:46px;font-variant-numeric:tabular-nums}
+.fx .dt .dt-t.bad.bad{border-color:var(--err);color:var(--err)}
+.dt-c{position:absolute;right:2px;top:2px;width:42px;height:42px;display:grid;place-items:center;color:var(--steel);border-radius:8px;overflow:hidden}
+.dt-c:hover{background:var(--steel-soft)}
+.dt-c svg{pointer-events:none}
+.fx .dt .dt-c input[type=date]{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;opacity:0;cursor:pointer;-webkit-appearance:none;appearance:none}
+.dt-c input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
 .fx-cui{display:flex;gap:6px;min-width:0}
 .fx-cui input{flex:1 1 auto;min-width:0}
 .fx .fx-cui select,.fxform .fx-cui select{flex:0 0 96px;width:96px}
@@ -4067,7 +4076,7 @@ async function acOut(){
 
 /* ---------- app version: shown in the account window; a tap checks the site for a newer one and restarts into it ---------- */
 // keep the same number in sw.js (const VERSION); every update goes up by one: 1.0, 2.0, 3.0 ...
-const APP_VER = '38.0', LS_VER = 'app_ver_from';
+const APP_VER = '39.0', LS_VER = 'app_ver_from';
 let verBusy = false;
 const verNum = v => parseFloat(v) || 0;
 function verMsg(msg){ const e = $('#ac-vmsg'); e.hidden = !msg; e.textContent = msg || ''; }
@@ -5263,8 +5272,8 @@ const cut = (s, n) => String(s == null ? '' : s).trim().slice(0, n);
 function cuiLine(p){
   const c = String(p.cui || '').toUpperCase().replace(/\s/g, '');
   if(!c) return '';
-  if(p.pf) return 'CNP: ' + c;
   if((p.tara || 'RO') !== 'RO') return 'ID No.: ' + String(p.cui).trim();   // a client from abroad
+  if(p.pf) return 'CNP: ' + c;
   if(/^RO\d+$/.test(c)) return 'CUI: ' + c.slice(2) + ' · Atribut fiscal: RO';
   if(/^[A-Z]{2}[0-9A-Z]{2,}$/.test(c)) return 'Cod TVA: ' + c;
   return 'CUI: ' + c;
@@ -5367,7 +5376,7 @@ function efacturaXML(d, firma){
   const c = docCalc(d), cur = d.mon || 'RON', reg = d.reg || 'S';
   const id = d.serie + ' ' + d.nr;
   const notes = [];
-  if(d.sto) notes.push(stoText(d));
+  if(d.sto){ notes.push(stoText(d)); if(d.sto.mot) notes.push(stoMot(d)); }
   if(REG[reg].text) notes.push(REG[reg].text);
   if(d.ment) notes.push(d.ment);
   const plt = pleiText(d, c); if(plt) notes.push(plt);
@@ -5499,7 +5508,7 @@ async function docPDFd(d, firma, o, lv){
     }
   }
   // title and number
-  const tRo = d.cc ? 'BON DE COMANDĂ' : PDF_TITLE[d.tip] + (d.sto ? ' DE STORNARE' : ''), tEn = d.sto ? 'REVERSAL INVOICE' : PDF_TITLE_EN[d.tip] || tRo;
+  const tRo = d.cc ? 'BON DE COMANDĂ' : PDF_TITLE[d.tip] + (d.sto ? ' STORNO' : ''), tEn = d.sto ? 'REVERSAL INVOICE' : PDF_TITLE_EN[d.tip] || tRo;
   font(true, av ? 15 : 18); pdf.text(lg === 'en' ? tEn : tRo, M, y + 6);
   if(BI){ font(true, 11, MUT); pdf.text(tEn, M, y + 11.5); }
   const right = [];
@@ -5507,7 +5516,7 @@ async function docPDFd(d, firma, o, lv){
   else if(d.tip !== 'OF') right.push([L3('Seria ' + d.serie + ' nr. ' + d.nr, 'Series ' + d.serie + ' No. ' + d.nr, 'Seria / Series ' + d.serie + ' · Nr. / No. ' + d.nr), true]);
   right.push([(d.tip === 'FC' ? L('Data emiterii', 'Issue date') : L('Data', 'Date')) + ': ' + roDate(d.data), false]);
   if(d.tip === 'OF' && d.valab) right.push([L('Valabilă până la', 'Valid until') + ': ' + roDate(d.valab), false]);
-  if(d.tip !== 'OF' && !av && d.scad) right.push([L('Data scadenței', 'Due date') + ': ' + roDate(d.scad), false]);
+  if(d.tip !== 'OF' && !av && !d.sto && d.scad) right.push([L('Data scadenței', 'Due date') + ': ' + roDate(d.scad), false]);
   if(d.tip === 'FC' && d.stare === 'anulata') right.push([L('Anulată', 'Cancelled') + (d.anul && d.anul.t ? ' ' + L('la', 'on') + ' ' + hDate(d.anul.t) : ''), true]);
   right.forEach(([t, b], i) => { font(b, b ? 11 : 9.5); pdf.text(t, W - M, y + 2 + i * 5, {align:'right'}); });
   y += Math.max(BI ? 14 : 10, right.length * 5 + 2);
@@ -5555,7 +5564,7 @@ async function docPDFd(d, firma, o, lv){
   }
   // reason (aviz) and references
   const info = [];
-  if(av && MOTIV[d.motiv]){
+  if(av && MOTIV[d.motiv] && MOTIV[d.motiv].pdf){
     const mr = MOTIV[d.motiv], me_ = MOTIV_EN[d.motiv] || {};
     info.push([L('Motivul', 'Reason') + ': ' + L(mr.pdf, me_.pdf || mr.pdf) + (mr.ment ? ' · ' + L(mr.ment, me_.ment || mr.ment) : ''), true]);
   }
@@ -5686,16 +5695,17 @@ async function docPDFd(d, firma, o, lv){
   plt.forEach((t, i) => { font(true, i ? 9 : 10, i ? MUT : INK); const parts = pdf.splitTextToSize(t, CW); room(parts.length * 4.8 + 3); pdf.text(parts, M, y + 1); y += parts.length * (i ? 4.2 : 4.8) + (i || plt.length === 1 ? 3 : 0.4); });
   // mentions: [Romanian, English] (no English: printed as written)
   const ment = [];
-  if(d.sto) ment.push([stoText(d), stoTextEn(d)]);
+  if(av && MOTIV[d.motiv] && MOTIV[d.motiv].fin) ment.push([MOTIV[d.motiv].fin, (MOTIV_EN[d.motiv] || {}).fin]);
+  if(d.sto){ ment.push([stoText(d), stoTextEn(d)]); if(d.sto.mot) ment.push([stoMot(d), stoMotEn(d)]); }
   if(!av && REG[d.reg] && REG[d.reg].text) ment.push([REG[d.reg].text, REG_EN[d.reg]]);
   if(d.tip === 'PF') ment.push(['Factura proformă nu este document fiscal.', 'This proforma invoice is not a tax document.']);
   if(d.cc && (d.linii || []).some(l => l.np)) ment.push(['Produsele fără preț („—”) nu sunt incluse în total; prețul lor se stabilește la facturare.']);
-  const pt = plataText(d);
+  const pt = d.sto ? '' : plataText(d);   // a storno asks for no payment
   if(pt) ment.push(['Modalitate de plată: ' + pt + '.', 'Payment terms: ' + plataTextEn(d) + '.']);
-  if(d.termen) ment.push([d.termen]);
+  if(d.termen && !d.sto) ment.push([d.termen]);
   if(d.ment) ment.push([d.ment]);
   const accts = conturi(firma, lei ? 'RON' : cur);
-  if(d.tip !== 'OF' && !av && accts.length && !firma.antet && (!d.plata || d.plata.mod === 'OP')){
+  if(d.tip !== 'OF' && !av && !d.sto && accts.length && !firma.antet && (!d.plata || d.plata.mod === 'OP')){
     const list = accts.map(a => a.iban + (a.banca || a.bic ? ' (' + [a.banca, a.bic ? 'SWIFT ' + a.bic : ''].filter(Boolean).join(', ') + ')' : '')).join('; ') + '.';
     ment.push([(accts.length === 1 ? 'Plata în contul ' : 'Plata în unul din conturile: ') + list, (accts.length === 1 ? 'Payment to account ' : 'Payment to one of the accounts: ') + list]);
   }
@@ -5934,7 +5944,8 @@ async function bonPDF(b, P, o){
   return pdf.output('blob');
 }
 /* ---------- Ofertare / Facturare ---------- */
-// Offers (internal number VAD OF, not printed for the client), proformas (VAD PF) and invoices (VAD CJ).
+// Offers (internal number VAD OF, not printed for the client), proformas (VAD PF) and invoices: VAD CJ for clients in Romania,
+// VAD EX for clients in any other country (from 39.0; each series has its own counter: FC and EX, and ids FC-1, EX-1).
 // A number is taken on the server in one step with the document, so numbers never repeat or skip; that needs internet.
 // Stock goes down only when an invoice is issued; active offers and proformas mark their pieces as reserved.
 // Avize (VAD AV): a sale or a trip to processing marks the pieces "avizat" (they left the shelf but are still ours);
@@ -5942,7 +5953,11 @@ async function bonPDF(b, P, o){
 // Bonuri de comandă (VAD BC): what the warehouse prepares, with shelves; ticked in the app by whoever prepares.
 // A line of a document is one product for the client; inside it keeps where its pieces come from (sur: one or
 // more shelves, or other bearings that replace it). Shelves and replacements show only in the app and on the bon.
-const SERIE = {OF:'VAD OF', PF:'VAD PF', FC:'VAD CJ', AV:'VAD AV', BC:'VAD BC'};
+const SERIE = {OF:'VAD OF', PF:'VAD PF', FC:'VAD CJ', EX:'VAD EX', AV:'VAD AV', BC:'VAD BC'};
+const abroad = c => ((c && c.tara) || 'RO') !== 'RO';
+// the counter of a document: its type; an invoice to a client abroad has its own
+const serK = (tip, c) => tip === 'FC' && abroad(c) ? 'EX' : tip;
+const docK = d => d.tip === 'FC' && d.serie === SERIE.EX ? 'EX' : d.tip;
 const TIPN = {
   OF:{t:'Ofertă', a:'Oferta', art:'oferta', nou:'Ofertă nouă', em:'Emite oferta', pl:'Oferte'},
   PF:{t:'Proformă', a:'Proforma', art:'proforma', nou:'Proformă nouă', em:'Emite proforma', pl:'Proforme'},
@@ -5952,7 +5967,7 @@ const TIPN = {
 };
 // why goods leave with an aviz; the legal mention printed on it (OMFP 2634/2015)
 const MOTIV = {
-  V:{l:'Vânzare', pdf:'Vânzare (factura se emite ulterior)', who:'Client'},
+  V:{l:'Vânzare', fin:'Marfă expediată în vederea vânzării. Factura se va emite ulterior.', who:'Client'},   // fin: at the end of the PDF
   T:{l:'Transfer între depozite', pdf:'Transfer între gestiuni', ment:'Fără factură', who:'Destinatar'},
   P:{l:'Prelucrare sau reparație', pdf:'Trimis la prelucrare / reparație', ment:'Pentru prelucrare la terți', who:'Destinatar (cine prelucrează sau repară)'},
   R:{l:'Retur la furnizor', pdf:'Retur la furnizor', who:'Furnizor (destinatar)'},
@@ -5991,7 +6006,7 @@ const ctryName = (k, lg) => {
   return lg === 'en' ? en : lg === 'bi' && en !== ro ? ro + ' / ' + en : ro;
 };
 const PDF_TITLE_EN = {OF:'QUOTATION', PF:'PROFORMA INVOICE', FC:'INVOICE', AV:'DELIVERY NOTE'};
-const MOTIV_EN = {V:{pdf:'Sale (invoice to follow)'}, T:{pdf:'Transfer between warehouses', ment:'No invoice'},
+const MOTIV_EN = {V:{fin:'Goods dispatched for the purpose of sale. The invoice will be issued at a later date.'}, T:{pdf:'Transfer between warehouses', ment:'No invoice'},
   P:{pdf:'Sent for processing / repair', ment:'For processing by third parties'}, R:{pdf:'Return to supplier'}};
 const UM_EN = {buc:'pcs', set:'set', kg:'kg', m:'m', km:'km', ora:'hour', serv:'service'};
 const PLATA_EN = {OP:'bank transfer', NUM:'cash', CARD:'card', RAMB:'cash on delivery', COMP:'set-off', BO:'promissory note', CEC:'cheque'};
@@ -6013,6 +6028,7 @@ function plataTextEn(d){
 function pleiTextEn(d, c, short){
   c = c || docCalc(d); if(c.totLei == null) return '';
   const fix = d.plei.tip === 'fix';
+  if(d.sto) return `${fix ? 'Agreed exchange rate' : 'NBR exchange rate' + (d.cursd ? ' of ' + roDate(d.cursd) : '')}: 1 ${d.mon} = ${k4(c.plCurs)} RON.` + (short ? '' : ` Total: ${m2(c.totLei)} RON.`);
   return `Payment in RON at ${fix ? 'the agreed exchange rate' : 'the NBR exchange rate' + (d.cursd ? ' of ' + roDate(d.cursd) : '')}: 1 ${d.mon} = ${k4(c.plCurs)} RON.` +
     (short ? '' : ` Amount due: ${m2(c.totLei)} RON.`);
 }
@@ -6374,7 +6390,7 @@ const chipsHtml = d => fxChips(d).map(([k, l]) => `<span class="fst${k ? ' ' + k
 const isOff = d => ['anulata', 'transf', 'facturat', 'revenit', 'scazut'].includes(d.stare) || stoAll(d) || (d.tip === 'OF' && d.stare === 'activa' && (d.valab || '') < todayS());
 function fxMatch(d, q){
   const c = d.client || {};
-  return [c.den, c.cui, d.serie + d.nr, d.nr, String(d.n || ''), d.tloc, d.ord ? d.ord.serie + d.ord.nr : ''].some(v => compact(v).includes(q)) ||
+  return [c.den, c.cui, c.tvai, d.serie + d.nr, d.nr, String(d.n || ''), d.tloc, d.ord ? d.ord.serie + d.ord.nr : ''].some(v => compact(v).includes(q)) ||
     (d.linii || []).some(l => compact(l.den).includes(q) || (l.seria && compact(l.seria).startsWith(q)) || lineSur(l).some(s => s.seria && compact(s.seria).startsWith(q)));
 }
 const partyName = d => d.tip === 'AV' && d.motiv === 'T' ? 'Transfer spre ' + (d.tloc || '') : ((d.client && d.client.den) || '–');
@@ -6469,6 +6485,7 @@ function plataText(d){
 function pleiText(d, c, short){
   c = c || docCalc(d); if(c.totLei == null) return '';
   const fix = d.plei.tip === 'fix';
+  if(d.sto) return `${fix ? 'Cursul convenit' : 'Cursul BNR' + (d.cursd ? ' din ' + roDate(d.cursd) : '')}: 1 ${d.mon} = ${k4(c.plCurs)} lei.` + (short ? '' : ` Total: ${m2(c.totLei)} lei.`);
   return `Plata se face în lei, la ${fix ? 'cursul convenit' : 'cursul BNR' + (d.cursd ? ' din ' + roDate(d.cursd) : '')}: 1 ${d.mon} = ${k4(c.plCurs)} lei.` + (short ? '' : ` Total de plată: ${m2(c.totLei)} lei.`);
 }
 // a term from the SPV upload: in the app, the due date counts from the day the invoice was marked sent
@@ -6594,6 +6611,15 @@ function bonsSec(id){
 let lineK = 0;
 const numStr = v => (v == null || v === '' || (typeof v === 'number' && !isFinite(v))) ? '' : String(v).replace('.', ',');
 const num0 = s => { const v = numIn(s); return isNaN(v) ? 0 : v; };
+// an invoice or a proforma to a company abroad needs the VAT code; a company without one ("Firma nu are cod VAT", c.fv) its ID No.
+const vatNeed = (tip, c) => (tip === 'FC' || tip === 'PF') && abroad(c) && !c.pf;
+// clients saved before 39.0 may have the VAT code written as "ID No.": it goes to its own field
+function cliFix(c){
+  if(!abroad(c) || c.pf || tvaiN(c.tvai) || !c.cui) return c;
+  const v = String(c.cui).toUpperCase().replace(/[\s.\-]/g, ''), pre = ({GR:'EL|GR', GB:'GB|XI', CH:'CHE'})[c.tara] || c.tara;
+  if(new RegExp('^(' + pre + ')(?=.*\\d)[0-9A-Z]{2,}$').test(v)){ c.tvai = v; c.cui = ''; }
+  return c;
+}
 const vatLike = s => /^[A-Z]{2}[0-9A-Z]{2,}$/.test(String(s || '').toUpperCase().replace(/[\s.\-]/g, ''));
 const cap1 = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
 const EXP0 = () => ({del:'', ci:'', auto:'', data:'', ora:'', uit:''});
@@ -6943,7 +6969,7 @@ function edFrom(tip, from, mode){
     lang:'', tl:false};   // the PDF's language: chosen by hand (tl) or from the client's country
   if(from){
     if(LANGS[from.lang]){ e.lang = from.lang; e.tl = true; }
-    e.client = Object.assign({tara:'RO', jud:'', pf:false}, from.client || {});
+    e.client = cliFix(Object.assign({tara:'RO', jud:'', pf:false}, from.client || {}));
     e.cid = from.cid || ''; e.mon = from.mon || 'RON'; e.reg = from.reg || 'S'; e.curs = numStr(from.curs || '');
     e.linii = (from.linii || []).map(l => Object.assign(edLine(l), {av:''}));
     e.cer = crList(from).map(r => Object.assign({}, r)); crOrd(e);
@@ -7067,7 +7093,7 @@ function edFromBon(bid, tip, keys){
     });
   } else {
     e = edFrom(tip, null, 'conv');
-    if(b.cid && FX.clients[b.cid]){ e.cid = b.cid; e.client = Object.assign({tara:'RO', jud:'', pf:false}, FX.clients[b.cid]); autoMR(e); }
+    if(b.cid && FX.clients[b.cid]){ e.cid = b.cid; e.client = cliFix(Object.assign({tara:'RO', jud:'', pf:false}, FX.clients[b.cid])); autoMR(e); }
     else if(b.client && b.client.den) e.client.den = b.client.den;
     e.linii = parts.map(({l, li, q, sur}) => { const x = edLine(Object.assign({}, l, {cant:q, sur, pret:'', det:'', oi:null, bli:li})); const lp = lastPrice(x, e); if(lp) x.pret = numStr(lp.pret); return x; });
   }
@@ -7104,6 +7130,7 @@ function edDoc(e){
   // the term from the SPV upload: only for documents with VAT (they go to SPV) and a term of some days
   const spv = !av && e.reg === 'S' && e.plata.de === 'spv' && +e.plata.zile > 0;
   const cli = Object.assign({}, e.client, {pf:!!e.client.pf}); delete cli.sucs;
+  if(abroad(cli) && !cli.pf && cli.fv){ cli.fv = true; cli.tvai = ''; } else delete cli.fv;
   if(cli.suc){ const x = cli.suc, tr = k => String(x[k] || '').trim(); cli.suc = {tip:x.tip === 'P' ? 'P' : 'S', den:tr('den'), adr:tr('adr'), loc:tr('loc'), jud:tr('jud'), cp:tr('cp')}; }
   else delete cli.suc;
   const eur = e.mon !== 'RON';
@@ -7129,7 +7156,7 @@ function edDoc(e){
 function autoMR(e){
   const c = e.client, t = c.tara || 'RO';
   if(!e.tm) e.mon = t === 'RO' ? 'RON' : 'EUR';
-  if(!e.tr) e.reg = t === 'RO' ? 'S' : EU.includes(t) ? (vatLike(c.cui) || vatLike(tvaiN(c.tvai)) ? 'IC' : 'S') : 'EX';
+  if(!e.tr) e.reg = t === 'RO' ? 'S' : EU.includes(t) ? (vatLike(tvaiN(c.tvai)) ? 'IC' : 'S') : 'EX';
 }
 function edTitle(e){
   if(e.tip === 'BC') return e.mode === 'edit' ? 'Modifici bonul ' + ((FX.bons[e.id] || {}).serie || '') + ' ' + ((FX.bons[e.id] || {}).nr || '') : TIPN.BC.nou;
@@ -7150,20 +7177,23 @@ function edSub(e){
 }
 const segHtml = (k, cur, opts) => `<div class="fx-seg">${opts.map(([v, l]) => `<button type="button" class="sg${cur === v ? ' on' : ''}" data-s="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
 function edCliHtml(){
-  const e = FX.ed, c = e.client, ro = (c.tara || 'RO') === 'RO';
+  const e = FX.ed, c = e.client, ro = !abroad(c), O = ' (opțional)', B = e.tip !== 'AV' || e.motiv === 'V' ? ' *' : O;   // B: required, except on the avize that are not a sale
+  const need = vatNeed(e.tip, c), nov = !ro && !c.pf && !!c.fv;
   const inp = (k, lab, cls, extra) => `<label${cls ? ` class="${cls}"` : ''}>${lab}<input data-c="${k}" value="${esc(c[k] || '')}" ${extra || ''}></label>`;
   const sel = (k, lab, opts, cls) => `<label${cls ? ` class="${cls}"` : ''}>${lab}<select data-c="${k}"><option value="">alege…</option>${opts.map(([v, l]) => `<option value="${esc(v)}"${c[k] === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
-  const tara = sel('tara', 'Țara', Object.entries(COUNTRIES));
-  const jud = ro ? sel('jud', 'Județ *', Object.entries(RO_JUD).sort((a, b) => coll.compare(a[1], b[1]))) : inp('jud', 'Regiune / stat');
-  const loc = ro && c.jud === 'B' ? sel('loc', 'Sector *', [1, 2, 3, 4, 5, 6].map(n => ['Sector ' + n, 'Sector ' + n])) : inp('loc', 'Localitate *');
+  const tara = sel('tara', 'Țara *', Object.entries(COUNTRIES));
+  const jud = ro ? sel('jud', 'Județ' + B, Object.entries(RO_JUD).sort((a, b) => coll.compare(a[1], b[1]))) : inp('jud', 'Regiune / stat' + O);
+  const loc = ro && c.jud === 'B' ? sel('loc', 'Sector' + B, [1, 2, 3, 4, 5, 6].map(n => ['Sector ' + n, 'Sector ' + n])) : inp('loc', 'Localitate' + B);
   const known = e.cid && FX.clients[e.cid];
   return (known ? `<div class="fx-cpick"><span>Din listă. Modificările de mai jos se salvează și în listă.</span><button type="button" data-a="cli-new">Altul</button></div>` : '') +
     '<div class="fx-fg">' + inp('den', 'Denumire *', 'w2', 'spellcheck="false"') +
-    (ro && !c.pf ? cuiSplitHtml('data-c', c.cui, e.atrE) : inp('cui', c.pf ? 'CNP' : 'ID No.', '', 'autocapitalize="characters" spellcheck="false"')) +
-    (c.pf ? '' : inp('tvai', ro ? 'Cod de înregistrare în scopuri de TVA (opțional)' : 'VAT (opțional)', '', `autocapitalize="characters" spellcheck="false" placeholder="${ro ? 'ex. RO12345678' : 'ex. DE123456789'}"`)) +
-    inp('rc', ro ? 'Nr. Reg. Com.' : 'Company Reg. No.', '', 'autocapitalize="characters" spellcheck="false"') +
-    tara + jud + loc + inp('cp', 'Cod poștal', '', 'inputmode="numeric"') + inp('adr', 'Adresa (stradă, număr) *', 'w2') +
-    inp('email', 'Email', '', 'type="email" inputmode="email" autocapitalize="off" spellcheck="false"') + inp('tel', 'Telefon', '', 'type="tel" inputmode="tel"') +
+    (ro && !c.pf ? cuiSplitHtml('data-c', c.cui, e.atrE, 'CUI și atribut fiscal' + B) : inp('cui', ro ? 'CNP' + O : 'ID No.' + (nov && need ? ' *' : O), '', 'autocapitalize="characters" spellcheck="false"')) +
+    (c.pf ? '' : ro ? inp('tvai', 'Cod de înregistrare în scopuri de TVA' + O, '', 'autocapitalize="characters" spellcheck="false" placeholder="ex. RO12345678"')
+      : inp('tvai', 'VAT' + (nov ? '' : need ? ' *' : O), '', `autocapitalize="characters" spellcheck="false" placeholder="${nov ? 'fără cod VAT' : 'ex. DE123456789'}"${nov ? ' disabled' : ''}`)) +
+    (!ro && !c.pf && (need || nov) ? `<label class="ck w2"><input type="checkbox" data-c="fv"${nov ? ' checked' : ''}> Firma nu are cod VAT</label>` : '') +
+    inp('rc', ro ? 'Nr. Reg. Com.' + O : 'Company Reg. No.' + O, '', 'autocapitalize="characters" spellcheck="false"') +
+    tara + jud + loc + inp('cp', 'Cod poștal' + O, '', 'inputmode="numeric"') + inp('adr', 'Adresa (stradă, număr)' + B, 'w2') +
+    inp('email', 'Email' + O, '', 'type="email" inputmode="email" autocapitalize="off" spellcheck="false"') + inp('tel', 'Telefon' + O, '', 'type="tel" inputmode="tel"') +
     `<label class="ck w2"><input type="checkbox" data-c="pf"${c.pf ? ' checked' : ''}> Persoană fizică (fără CUI)</label>` +
     (e.tip !== 'BC' ? edSucHtml() : '') + '</div>';
 }
@@ -7182,14 +7212,64 @@ function edSucHtml(){
     `<div class="fx-f"><span class="fx-l">Fel</span><div class="fx-seg">${[['S', 'Sucursală'], ['P', 'Punct de lucru']].map(([v, l]) =>
       `<button type="button" class="sg${(x.tip || 'S') === v ? ' on' : ''}" data-a="suct" data-v="${v}">${l}</button>`).join('')}</div></div>` +
     '<div class="fx-fg">' + inp('den', 'Denumire *', 'w2', 'spellcheck="false" placeholder="ex. Cluj"') +
-    (ro ? sel('jud', 'Județ *', Object.entries(RO_JUD).sort((a, b) => coll.compare(a[1], b[1]))) : inp('jud', 'Regiune / stat')) +
+    (ro ? sel('jud', 'Județ *', Object.entries(RO_JUD).sort((a, b) => coll.compare(a[1], b[1]))) : inp('jud', 'Regiune / stat (opțional)')) +
     (ro && x.jud === 'B' ? sel('loc', 'Sector *', [1, 2, 3, 4, 5, 6].map(n => ['Sector ' + n, 'Sector ' + n])) : inp('loc', 'Localitate *')) +
-    inp('cp', 'Cod poștal', '', 'inputmode="numeric"') + inp('adr', 'Adresa (stradă, număr) *', 'w2') + '</div>' +
+    inp('cp', 'Cod poștal (opțional)', '', 'inputmode="numeric"') + inp('adr', 'Adresa (stradă, număr) *', 'w2') + '</div>' +
     `<p class="fl-hint" id="fe-suctx">${esc(sucHint(c))}</p></div>`;
 }
 const sucHint = c => { const v = sucShow(c); return 'Pe document, sub datele clientului, după o linie: „' + (v ? v.lab : 'PRIN SUCURSALA') + '” și dedesubt „' +
   ((v && v.t) || 'Cluj, Str. …') + '”. CUI-ul și Nr. Reg. Com. rămân ale firmei. În fișierul e-Factura, sucursala apare ca loc de livrare.'; };
-const dateIn = (k, lab, v) => `<label>${lab}<input type="date" data-e="${k}" value="${esc(v || '')}"></label>`;
+/* a date is written ZZ/LL/AAAA whatever the language of the phone or computer; the button opens its calendar. The hidden date
+   field keeps the value (AAAA-LL-ZZ) and speaks to the rest of the editor; ed.dbad keeps what is not (yet) a date. */
+const dateS = s => s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : '';
+function dtIso(t, end){   // end: the field was left, so 5/1/27 is understood too
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4}|\d{2})$/.exec(String(t || '').trim().replace(/[.\-\s]+/g, '/'));
+  if(!m || (!end && m[3].length < 4)) return '';
+  const y = m[3].length === 2 ? 2000 + +m[3] : +m[3], now = new Date().getFullYear();
+  if(m[3].length === 2 && (y < now - 2 || y > now + 5)) return '';   // "28/12/20" is a year left unfinished, not 2020
+  const x = new Date(y, m[2] - 1, +m[1]);
+  return y >= 2000 && y < 2100 && x.getMonth() === m[2] - 1 && x.getDate() === +m[1] ? isoD(x) : '';
+}
+// the slashes come by themselves while typing: 28122026 -> 28/12/2026
+function dtMask(v){
+  const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v.trim()); if(iso) return iso[3] + '/' + iso[2] + '/' + iso[1];
+  const p = v.replace(/[.\-,\s]+/g, '/').replace(/[^\d/]/g, '').replace(/\/+/g, '/').replace(/^\//, '').split('/');
+  let a = p[0] || '', b = p[1] || '', c = p.slice(2).join('');
+  const s1 = p.length > 1, s2 = p.length > 2;
+  if(a.length > 2){ b = a.slice(2) + b; a = a.slice(0, 2); }
+  if(b.length > 2){ c = b.slice(2) + c; b = b.slice(0, 2); }
+  if(a.length === 1 && s1) a = '0' + a;
+  if(b.length === 1 && s2) b = '0' + b;
+  return a + (a.length === 2 ? '/' : '') + b + (b.length === 2 && a.length === 2 ? '/' : '') + c.slice(0, 4);
+}
+function dtHtml(attr, key, v){
+  const bad = FX.ed && FX.ed.dbad && FX.ed.dbad[key];
+  return `<span class="dt"><input type="text" class="dt-t${bad ? ' bad' : ''}" data-dt="${key}" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="ZZ/LL/AAAA" value="${esc(bad || dateS(v || ''))}">` +
+    '<span class="dt-c"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.5h16M8.5 3.5v4M15.5 3.5v4"/></svg>' +
+    `<input type="date" ${attr}="${key}" value="${esc(v || '')}" tabindex="-1" aria-label="Alege din calendar"></span></span>`;
+}
+const DTN = {data:'Data', valab:'Valabilă până la', scad:'Scadența', dprep:'Gata până la', 'exp.data':'Data expedierii', 'ref.livr':'Data livrării'};
+const dtBad = (key, t) => { const e = FX.ed; if(!e) return; e.dbad = Object.assign({}, e.dbad); if(t) e.dbad[key] = t; else delete e.dbad[key]; };
+// the written text follows the hidden field (chosen in the calendar, or set by the app)
+function dtSync(n){ const t = n && n.closest('.dt') && n.closest('.dt').querySelector('.dt-t'); if(!t || document.activeElement === t) return; t.value = dateS(n.value); t.classList.remove('bad'); dtBad(t.dataset.dt, ''); }
+function dtTyped(t, end){
+  const n = t.closest('.dt').querySelector('input[type=date]'), txt = t.value.trim(), iso = dtIso(txt, end), was = n.value;
+  if(end && iso) t.value = dateS(iso);
+  const bad = !!txt && !iso; dtBad(t.dataset.dt, bad ? txt : ''); t.classList.toggle('bad', bad && !!end);
+  if(bad || iso === was) return;   // not a date yet: the document keeps the last one, and cannot be issued until this is put right
+  n.value = iso; n.dispatchEvent(new Event('input', {bubbles:true}));
+}
+function bindDt(box){
+  box.addEventListener('input', e => {
+    const t = e.target; if(!t.classList) return;
+    if(t.classList.contains('dt-t')){
+      if(!/^delete/.test(e.inputType || '') && t.selectionStart === t.value.length){ const v = dtMask(t.value); if(v !== t.value) t.value = v; }
+      dtTyped(t, false);
+    } else if(t.type === 'date') dtSync(t);
+  });
+  box.addEventListener('focusout', e => { const t = e.target; if(t.classList && t.classList.contains('dt-t')){ dtTyped(t, true); if(!t.classList.contains('bad') && FX.ed) edDraft(); } });
+}
+const dateIn = (k, lab, v) => `<label>${lab}${dtHtml('data-e', k, v)}</label>`;
 function edMtHtml(){
   const e = FX.ed;
   const f = (lab, inner) => `<div class="fx-f"><span class="fx-l">${lab}</span>${inner}</div>`;
@@ -7309,7 +7389,7 @@ function edExHtml(){
   const inp = (k, lab, extra) => `<label>${lab}<input data-o="exp.${k}" value="${esc(x[k] || '')}" ${extra || ''}></label>`;
   return '<div class="fx-fg">' + inp('del', 'Numele delegatului', 'list="fe-dl-del" autocomplete="off"') + inp('ci', 'Carte de identitate (opțional)', 'autocapitalize="characters" placeholder="seria, numărul"') +
     inp('auto', 'Mijloc de transport (nr. auto)', 'list="fe-dl-auto" autocapitalize="characters" autocomplete="off"') + inp('uit', 'Cod UIT (e-Transport)', 'inputmode="numeric" placeholder="dacă e cazul"') +
-    inp('data', 'Data expedierii', 'type="date"') + inp('ora', 'Ora', 'type="time"') + obs + '</div>' +
+    `<label>Data expedierii${dtHtml('data-o', 'exp.data', x.data)}</label>` + inp('ora', 'Ora', 'type="time"') + obs + '</div>' +
     `<datalist id="fe-dl-del">${knownExp('del')}</datalist><datalist id="fe-dl-auto">${knownExp('auto')}</datalist>` +
     '<p class="fl-hint">Apar pe document doar dacă le completați. Delegații și mașinile folosite rămân în listă pentru data viitoare.</p>';
 }
@@ -7317,7 +7397,7 @@ const avRefText = e => e.avize.map(id => { const a = FX.docs[id] || {}; return (
 function edRfHtml(){
   const e = FX.ed, r = e.ref, inp = (k, lab, extra) => `<label>${lab}<input data-o="ref.${k}" value="${esc(r[k] || '')}" ${extra || ''}></label>`;
   return '<div class="fx-fg">' +
-    (e.tip === 'FC' ? inp('livr', 'Data livrării', 'type="date"') + (e.avize.length ? `<label>Avize de însoțire<input value="${esc(avRefText(e))}" readonly></label>` : inp('aviz', 'Nr. aviz de însoțire')) : '') +
+    (e.tip === 'FC' ? `<label>Data livrării${dtHtml('data-o', 'ref.livr', r.livr)}</label>` + (e.avize.length ? `<label>Avize de însoțire<input value="${esc(avRefText(e))}" readonly></label>` : inp('aviz', 'Nr. aviz de însoțire')) : '') +
     inp('cmd', 'Nr. comandă client') + inp('ctr', 'Nr. contract') + '</div>' + (e.tip === 'FC' ? '<p class="fl-hint">Se trec și în fișierul e-Factura.</p>' : '');
 }
 function edAvsHtml(){
@@ -7355,13 +7435,13 @@ function fxEdBuild(){
     (e.mode === 'new' && types.length ? `<div class="fx-f">${segHtml('tip', e.tip, types)}</div>` : '') +
     (av && e.mode === 'new' ? `<div class="fx-f"><span class="fx-l">Motivul avizului</span>${segHtml('motiv', e.motiv, Object.entries(MOTIV).map(([k, v]) => [k, v.l]))}</div>` : '') +
     '<div class="fx-ed-grid"><div class="fx-col">' +
-    (BC ? `<section class="fx-sec"><h3>Client (opțional)</h3>` + (fxCan() ? `<div class="fx-cs"><span class="clr-w"><input id="fe-cq" type="search" autocomplete="off" spellcheck="false" placeholder="Caută în listă după nume sau CUI" aria-label="Caută în listă"><button type="button" class="clr" data-clr="fe-cq" aria-label="Șterge textul" hidden>✕</button></span><div class="fx-sug" id="fe-csug" hidden></div></div>` : '') +
+    (BC ? `<section class="fx-sec"><h3>Caută client (opțional)</h3>` + (fxCan() ? `<div class="fx-cs"><span class="clr-w"><input id="fe-cq" type="search" autocomplete="off" spellcheck="false" placeholder="Nume, CUI sau VAT" aria-label="Caută în listă"><button type="button" class="clr" data-clr="fe-cq" aria-label="Șterge textul" hidden>✕</button></span><div class="fx-sug" id="fe-csug" hidden></div></div>` : '') +
         `<label class="fx-l" style="display:flex;flex-direction:column;gap:5px">Numele clientului<input data-c="den" value="${esc(e.client.den || '')}" spellcheck="false" placeholder="pentru cine se pregătește"></label></section>` +
         `<section class="fx-sec"><h3>Pregătire</h3><div class="fx-row">${dateIn('dprep', 'Gata până la (opțional)', e.dprep)}<label>Ora<input type="time" data-e="oprep" value="${esc(e.oprep || '')}"></label></div></section>` + bpSec(e)
       : T ? `<section class="fx-sec"><h3>Transfer</h3><label class="fx-l" style="display:flex;flex-direction:column;gap:5px">Raftul de destinație *<input data-e="tloc" list="fe-dl-sh" autocapitalize="characters" autocomplete="off" spellcheck="false" value="${esc(e.tloc)}" placeholder="ex. PLOIESTI_R1_A"></label>` +
         `<datalist id="fe-dl-sh">${shelfNames()}</datalist><p class="fl-hint">Bucățile se mută pe acest raft. Dacă rulmentul există deja acolo, se adună la el; altfel apare un rând nou. Pe aviz apare „Fără factură”.</p></section>`
-      : `<section class="fx-sec"><h3>${esc(who)}</h3><div class="fx-cs"><span class="clr-w"><input id="fe-cq" type="search" autocomplete="off" spellcheck="false" placeholder="Caută în listă după nume sau CUI" aria-label="Caută în listă"><button type="button" class="clr" data-clr="fe-cq" aria-label="Șterge textul" hidden>✕</button></span>` +
-        '<div class="fx-sug" id="fe-csug" hidden></div></div><div id="fe-cli"></div></section>') +
+      : `<section class="fx-sec"><h3>${who === 'Client' ? 'Caută client' : esc(who)}</h3><div class="fx-cs"><span class="clr-w"><input id="fe-cq" type="search" autocomplete="off" spellcheck="false" placeholder="Nume, CUI sau VAT" aria-label="Caută în listă"><button type="button" class="clr" data-clr="fe-cq" aria-label="Șterge textul" hidden>✕</button></span>` +
+        '<div class="fx-sug" id="fe-csug" hidden></div></div>' + (who === 'Client' ? '<h4 class="fx-h4">Datele clientului</h4>' : '') + '<div id="fe-cli"></div></section>') +
     (av ? '<section class="fx-sec"><h3>Ridicare și livrare</h3><div id="fe-ad" class="fx-ad"></div></section>' : '') +
     (BC ? '' : `<section class="fx-sec"><h3>${av ? 'Data și prețuri' : 'Monedă, TVA și date'}</h3><div id="fe-mt" style="display:flex;flex-direction:column;gap:10px"></div></section>`) +
     (av || BC ? '' : '<section class="fx-sec"><h3>Plata</h3><div id="fe-pl" style="display:flex;flex-direction:column;gap:10px"></div></section>') +
@@ -7402,7 +7482,7 @@ function fxEdBuild(){
 function edNr(){
   const p = $('#fe-nr'), e = FX.ed; if(!p || !e || FX.page !== 'ed') return;
   if(e.mode === 'edit'){ p.hidden = true; return; }
-  const n = nextNr(e.tip);
+  const n = nextNr(serK(e.tip, e.client));
   p.innerHTML = !n ? 'Numărul se dă la emitere (e nevoie de internet).' : e.tip === 'OF' ? `Număr intern: <b>${esc(n)}</b> (nu apare pe ofertă)` : `Va primi numărul <b>${esc(n)}</b>`;
   p.title = 'Numărul nu e rezervat: dacă un coleg emite între timp, documentul primește numărul următor.';
   p.hidden = false;
@@ -7432,7 +7512,7 @@ async function bnrFill(force){
   }
   bnrHint();
 }
-function edCli(){ const b = $('#fe-cli'); if(b) b.innerHTML = edCliHtml(); edAdSync(); edLang(); }
+function edCli(){ const b = $('#fe-cli'); if(b) b.innerHTML = edCliHtml(); edAdSync(); edLang(); edNr(); }
 function edMt(){ const b = $('#fe-mt'); if(b) b.innerHTML = edMtHtml(); }
 function edPl(){ const b = $('#fe-pl'); if(b){ b.innerHTML = edPlHtml(); edPlUpd(); } }
 function edEx(){ const b = $('#fe-ex'); if(b) b.innerHTML = edExHtml(); }
@@ -7556,7 +7636,7 @@ function cuiOk(cui){   // the control digit of a Romanian CUI (key 753217532)
   const c = (sum * 10) % 11 % 10;
   return c === +s.slice(-1);
 }
-const lastOf = tip => fxAll().filter(x => x.tip === tip).sort((a, b) => (b.n || 0) - (a.n || 0))[0];
+const lastOf = k => fxAll().filter(x => docK(x) === k).sort((a, b) => (b.n || 0) - (a.n || 0))[0];
 // one line: name, quantity, price, and the stock it takes
 function lineErrs(l, i, e, errs, warns){
   const n = 'Linia ' + (i + 1) + ': ', pr = priced(e);
@@ -7591,7 +7671,11 @@ function fxCheck(e){
       else if(!cuiOk(cui)) (strict ? errs : warns).push('CUI-ul nu pare corect (cifra de control nu se potrivește). Verifică-l.');
     }
     if(ro && cl.pf && cui && !/^\d{13}$/.test(cui)) errs.push('CNP-ul are 13 cifre. Dacă nu îl ai, lasă căsuța goală.');
-    if(!av && d.reg === 'IC' && !vatLike(cui) && !vatLike(tvaiN(cl.tvai))) errs.push('Pentru livrare în UE completați la client rubrica „VAT” (ex. DE123456789).');
+    const vat = tvaiN(cl.tvai), need = vatNeed(d.tip, cl), noV = need && !cl.fv && !vat;
+    if(noV) errs.push('Scrieți codul VAT al clientului. Dacă firma nu are, bifați „Firma nu are cod VAT”.');
+    else if(need && !cl.fv && !(compact(vat).length > 3 && /\d/.test(vat))) errs.push('Codul VAT nu pare corect. Verificați-l (ex. DE123456789).');
+    if(need && cl.fv && !(compact(cui).length > 1)) errs.push('Firma nu are cod VAT: scrieți „ID No.” (codul fiscal al firmei).');
+    if(!av && d.reg === 'IC' && !noV && !vatLike(vat)) errs.push(need && cl.fv ? 'Livrarea în UE cu TVA 0% cere codul VAT al clientului. Fără el, alegeți TVA ' + COTA + '%.' : 'Pentru livrare în UE completați la client rubrica „VAT”, cu literele țării în față (ex. DE123456789).');
     const sc = cl.suc;
     if(sc){
       if(!sc.den) errs.push('Sucursală / punct de lucru: scrieți denumirea.');
@@ -7626,7 +7710,7 @@ function fxCheck(e){
   }
   if(!/^\d{4}-\d{2}-\d{2}$/.test(d.data || '')) errs.push('Alege data documentului.');
   if(d.tip === 'FC' || av){
-    const last = lastOf(d.tip), nm = av ? 'avizului' : 'facturii';
+    const last = lastOf(serK(d.tip, cl)), nm = av ? 'avizului' : 'facturii';
     if(d.data > addDays(t, FUT_DAYS)) errs.push(`Data ${nm} poate fi cel mult cu ${FUT_DAYS} de zile în viitor.`);
     if(last && d.data < last.data) errs.push(`Data ${nm} nu poate fi înaintea ultimului ${av ? 'aviz' : 'document'} emis (${last.serie} ${last.nr} din ${roDate(last.data)}).`);
   }
@@ -7660,9 +7744,9 @@ function fxAsk(title, html, btns){
 const lineList = (d, sign) => (d.linii || []).flatMap(l => lineSur(l).filter(x => +x.q > 0).map(x =>
   `<li>${esc(isSubst(l, x) ? prodName(x) + ' (în loc de ' + l.den + ')' : l.den)}${x.loc ? ' (' + esc(x.loc) + ')' : ''}: ${sign}${fmt(+x.q)} buc</li>`)).join('');
 function issueIntro(e, d){
-  const n = nextNr(e.tip), nr = (w, f) => n ? `${w} numărul <b>${esc(n)}</b>` : f;
+  const key = serK(e.tip, d.client), n = nextNr(key), nr = (w, f) => n ? `${w} numărul <b>${esc(n)}</b>` : f;
   if(e.tip === 'BC') return `Bonul ${nr('va primi', 'primește următorul număr din seria <b>VAD BC</b>')}. Se vede la toată echipa; cine pregătește marfa bifează în aplicație.`;
-  if(e.tip === 'FC') return `Factura ${nr('va primi', 'primește următorul număr din seria <b>VAD CJ</b>')}. După emitere nu se mai poate modifica; până la trimiterea către client și în SPV se poate anula, după aceea se corectează prin stornare.`;
+  if(e.tip === 'FC') return `Factura ${nr('va primi', 'primește următorul număr din seria <b>' + SERIE[key] + '</b>')}. După emitere nu se mai poate modifica; până la trimiterea către client și în SPV se poate anula, după aceea se corectează prin stornare.`;
   if(e.tip === 'PF') return `Proforma ${nr('va primi', 'primește următorul număr din seria <b>VAD PF</b>')}.`;
   if(e.tip === 'AV') return `Avizul ${nr('va primi', 'primește următorul număr din seria <b>VAD AV</b>')}. După emitere nu se mai poate modifica, doar anula.`;
   return `Oferta ${nr('va primi numărul intern', 'primește un număr intern din seria <b>VAD OF</b>')}. Numărul nu apare pe oferta trimisă clientului.`;
@@ -7674,7 +7758,9 @@ function nrMoved(exp, got, what){
 }
 function fxSave(){
   const e = FX.ed; if(!e || FX.busy) return;
+  document.querySelectorAll('#fx-ed .dt-t').forEach(t => dtTyped(t, true));
   const {errs, warns} = fxCheck(e);
+  Object.keys(e.dbad || {}).forEach(k => { if(document.querySelector(`#fx-ed [data-dt="${k}"]`)) errs.unshift(DTN[k] + ': scrieți data ca ZZ/LL/AAAA, de ex. ' + dateS(todayS()) + '.'); });
   if(errs.length){ edErr(errs); return; }
   edErr(null);
   const d = edDoc(e), c = docCalc(d), W = warns.length ? `<p><b style="font-family:inherit;color:var(--warn)">De verificat:</b></p><ul>${warns.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : '';
@@ -7699,7 +7785,7 @@ function fxSave(){
   const who = av && e.motiv === 'T' ? 'Transfer spre <b style="font-family:inherit">' + esc(d.tloc) + '</b>' : `${av ? 'Destinatar' : 'Client'}: <b style="font-family:inherit">${esc(d.client.den)}</b>`;
   const html = `<p>${issueIntro(e, d)}</p>` +
     `<p>${who}${priced(e) ? ` · Total: <b>${m2(av ? c.base : c.total)} ${esc(d.mon)}</b>` : ''}</p>` +
-    (d.data > todayS() && (e.tip === 'FC' || av) ? `<p><b style="font-family:inherit;color:var(--warn)">Data ${roDate(d.data)} e din viitor.</b> Până atunci nu se mai poate emite ${av ? 'un aviz' : 'o factură'} cu dată mai veche${e.tip === 'FC' && d.reg === 'S' ? ', iar fișierul e-Factura se urcă în SPV începând cu ' + roDate(d.data) : ''}.</p>` : '') +
+    (d.data > todayS() && (e.tip === 'FC' || av) ? `<p><b style="font-family:inherit;color:var(--warn)">Data ${roDate(d.data)} e din viitor.</b> Până atunci nu se mai poate emite ${av ? 'un aviz' : 'o factură din seria ' + SERIE[serK(e.tip, d.client)]} cu dată mai veche${e.tip === 'FC' && d.reg === 'S' ? ', iar fișierul e-Factura se urcă în SPV începând cu ' + roDate(d.data) : ''}.</p>` : '') +
     (st ? `<p>${stLabel}</p><ul>${st}</ul>` : '') +
     (e.avize.length ? `<p>${e.avize.length === 1 ? 'Avizul' : 'Avizele'} ${esc(avRefText(e))} se ${e.avize.length === 1 ? 'marchează „Facturat”' : 'marchează „Facturate”'}.</p>` : '') +
     (src ? `<p>${esc(TIPN[src.tip].a)} ${esc(src.serie + ' ' + src.nr)} se marchează „${{FC:'Facturată', PF:'Proformă', AV:'Avizată'}[e.tip]}” și nu mai rezervă stocul.</p>` : '') +
@@ -7712,16 +7798,18 @@ function fxSave(){
       (e.tip === 'AV' && (e.motiv === 'V' || e.motiv === 'P') ? 'avizul le trece înapoi în stoc ca „avizate”; se scad o singură dată, la factură.' : `${TIPN[e.tip].art} nu le mai scade încă o dată; se scade doar ce e în plus.`) + '</p>' +
       (bs.sur ? `<label class="ck"><input type="checkbox" id="fxq-sur" checked> Readu pe raft ${fmt(bs.sur)} buc scăzute la bon, care nu intră pe ${TIPN[e.tip].art}</label>` : '') : '') +
     W + '<p class="who">Emiterea are nevoie de internet.</p>';
-  const exp = nextNr(e.tip);
+  const exp = nextNr(serK(e.tip, d.client));
   fxAsk(TIPN[e.tip].em + '?', html, [{l:TIPN[e.tip].em, fn:() => { const x = $('#fxq-sur'); fxIssue(d, exp, bs ? {bs, back:x ? x.checked : true} : null); }}, {l:'Înapoi'}]);
 }
 function cliRec(c, cid){
   const key = compact(c.cui), kn = compact(c.den) + '|' + compact(c.loc);
   let id = cid && FX.clients[cid] ? cid : '';
+  const vk = abroad(c) ? compact(c.tvai) : '';   // abroad the VAT code is the client's key (the ID No. may be missing)
   if(!id && key) id = Object.keys(FX.clients).find(k => compact(FX.clients[k].cui) === key) || '';
-  if(!id && !key) id = Object.keys(FX.clients).find(k => !FX.clients[k].cui && compact(FX.clients[k].den) + '|' + compact(FX.clients[k].loc) === kn) || '';
-  if(!id) id = key ? 'c-' + key : 'c' + newId().slice(1);
-  const data = {pf:!!c.pf};
+  if(!id && vk) id = Object.keys(FX.clients).find(k => compact(FX.clients[k].tvai) === vk || compact(FX.clients[k].cui) === vk) || '';
+  if(!id && !key) id = Object.keys(FX.clients).find(k => !FX.clients[k].cui && (!FX.clients[k].tvai || !vk) && compact(FX.clients[k].den) + '|' + compact(FX.clients[k].loc) === kn) || '';
+  if(!id) id = key || vk ? 'c-' + (key || vk) : 'c' + newId().slice(1);
+  const data = {pf:!!c.pf, fv:!!c.fv};
   CLI_F.forEach(k => { data[k] = String(c[k] == null ? '' : c[k]).trim(); });
   if(c.suc && (c.suc.den || c.suc.adr)){   // the branch goes first in the client's list, for next time
     const k = sucKey(c.suc), prev = (FX.clients[id] && Array.isArray(FX.clients[id].sucs)) ? FX.clients[id].sucs : [];
@@ -7794,8 +7882,9 @@ function applyLocal(so){
 function withTimeout(p, ms){
   return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error('timeout'), {code:'timeout'})), ms))]);
 }
-function issueErr(err, bon){
+function issueErr(err, bon, ex){
   const c = err && err.code;
+  if(ex && c === 'permission-denied'){ toast('Emiterea pe seria VAD EX a fost respinsă: contul tău nu are dreptul Facturare sau în Firebase nu sunt încă publicate regulile din v39.', 'err'); return; }
   if(bon && c === 'permission-denied'){ toast('Bonul nu a putut fi creat: contul tău nu are dreptul „Bonuri de comandă” sau „Facturare”, sau regulile din Firebase nu sunt cele din v19.', 'err'); return; }
   if(c === 'unavailable' || c === 'failed-precondition') toast('Fără internet nu se poate emite: numărul se ia din server. Încearcă din nou când ai conexiune.', 'err');
   else if(c === 'timeout') toast('Serverul nu a răspuns la timp. Verifică lista de documente înainte să încerci din nou.', 'err');
@@ -7809,7 +7898,7 @@ async function fxIssue(d0, exp, opt){
   const e = FX.ed; if(!e || FX.busy) return;
   if(!navigator.onLine){ issueErr({code:'unavailable'}); return; }
   FX.busy = true; edBar();
-  const m = me(), now = Date.now(), kind = d.tip, src = e.src ? FX.docs[e.src] : null, c = docCalc(d);
+  const m = me(), now = Date.now(), kind = d.tip, key = serK(kind, d.client), src = e.src ? FX.docs[e.src] : null, c = docCalc(d);
   const T = kind === 'AV' && d.motiv === 'T', cl = T ? null : cliRec(d.client, e.cid), avize = (e.avize || []).slice();
   const bk = e.bon && e.bk ? bkKeep(e, d) : null;
   if(bk){ d = Object.assign({}, d, {bk}); if(!bk.length){ FX.busy = false; edBar(); toast('Pe document nu a rămas nicio poziție din bon.', 'err'); return; } }
@@ -7824,15 +7913,15 @@ async function fxIssue(d0, exp, opt){
   const bnote = bs ? ' (' + fmt(bs.n) + ' buc scăzute deja la bonul ' + bs.refs + ')' : '';
   let made = null;
   try{
-    await withTimeout(FB.issue(kind, n => {
-      const nr = String(n).padStart(6, '0'), id = kind + '-' + n, lab = TIPN[kind].a + ' ' + SERIE[kind] + ' ' + nr;
+    await withTimeout(FB.issue(key, n => {
+      const nr = String(n).padStart(6, '0'), id = key + '-' + n, lab = TIPN[kind].a + ' ' + SERIE[key] + ' ' + nr;
       let so = {ops:[], local:[], creates:[]};
-      if(kind === 'FC') so = stockOps(d, 'Factura ' + SERIE.FC + ' ' + nr + ' · ' + d.client.den + bnote, null, ret);
+      if(kind === 'FC') so = stockOps(d, 'Factura ' + SERIE[key] + ' ' + nr + ' · ' + d.client.den + bnote, null, ret);
       else if(kind === 'AV' && d.motiv === 'R') so = stockOps(d, 'Retur la furnizor ' + SERIE.AV + ' ' + nr + ' · ' + d.client.den + bnote, 'aviz', ret);
       else if(T) so = transferOps(d.linii, d.tloc, 'Transfer ' + SERIE.AV + ' ' + nr, ret);
       else if(kind === 'AV' && ret.size) so = stockDelta(ret, 'Avizul ' + SERIE.AV + ' ' + nr + ' · scăzute la bonul ' + bs.refs + ', trecute ca avizate', 'bon');
       const stare = kind === 'FC' ? 'emisa' : kind === 'AV' ? (d.motiv === 'V' || d.motiv === 'P' ? 'activa' : 'emis') : 'activa';
-      const doc = Object.assign({}, d, {serie:SERIE[kind], n, nr, cid:cl ? cl.id : '', stare,
+      const doc = Object.assign({}, d, {serie:SERIE[key], n, nr, cid:cl ? cl.id : '', stare,
         src:src ? {tip:src.tip, id:e.src, serie:src.serie, nr:src.nr} : null, dest:null, sto:null, stornata:null,
         spv:kind === 'FC' && d.reg === 'S' ? {s:'nu'} : null, base:c.base, tva:c.tva, total:c.total, t:now, iem:m.em, inm:m.nm}, stamp());
       if(kind === 'FC'){ doc.mfix = firma().mentFC || ''; doc.mfixEn = firma().mentFCen || ''; }
@@ -7842,9 +7931,9 @@ async function fxIssue(d0, exp, opt){
       const ops = [{col:'documente', id, data:doc}];
       if(cl) ops.push({col:'clienti', id:cl.id, data:Object.assign({}, cl.data, stamp()), merge:true});
       const ups = {};
-      const ref = {tip:kind, id, serie:SERIE[kind], nr};
+      const ref = {tip:kind, id, serie:SERIE[key], nr};
       if(src) ups[e.src] = Object.assign({stare:'transf', dest:(src.dest || []).concat([ref])}, stamp());
-      avize.forEach(aid => { ups[aid] = Object.assign({stare:'facturat', fc:{id, serie:SERIE.FC, nr}}, stamp()); });
+      avize.forEach(aid => { ups[aid] = Object.assign({stare:'facturat', fc:{id, serie:SERIE[key], nr}}, stamp()); });
       // a stage of an order: the order stays active for the rest; the last stage closes it
       if(ord) ups[e.part] = Object.assign({dest:(ord.dest || []).concat([ref])}, done ? {stare:'transf'} : {}, stamp());
       Object.entries(ups).forEach(([uid, data]) => ops.push({col:'documente', id:uid, data, merge:true}));
@@ -7865,9 +7954,9 @@ async function fxIssue(d0, exp, opt){
       made = {id, doc, ups, bups, so, lab};
       return ops.concat(so.ops);
     }, guards.length ? guards : null), 25000);
-  }catch(err){ FX.busy = false; edBar(); issueErr(err); return; }
+  }catch(err){ FX.busy = false; edBar(); issueErr(err, false, key === 'EX'); return; }
   FX.busy = false;
-  if(FX.nums) FX.nums = Object.assign({}, FX.nums, {[kind]:Math.max(+FX.nums[kind] || 0, made.doc.n)});
+  if(FX.nums) FX.nums = Object.assign({}, FX.nums, {[key]:Math.max(+FX.nums[key] || 0, made.doc.n)});
   FX.docs[made.id] = Object.assign({}, FX.docs[made.id] || {}, stripSu(made.doc));
   Object.entries(made.ups).forEach(([uid, data]) => { FX.docs[uid] = Object.assign({}, FX.docs[uid], stripSu(data)); });
   Object.entries(made.bups).forEach(([bid, data]) => { FX.bons[bid] = deepMerge(FX.bons[bid] || {}, stripSu(data)); });
@@ -8047,10 +8136,12 @@ function stoMark(o, M, ref){
     sum:{b:r2(s.b - M.c.base), t:r2(s.t - M.c.tva), d:r2(s.d - M.c.ddisc), e:r2(s.e - (+M.doc.dve || 0))}, ...(M.last ? {id:ref.id, serie:ref.serie, nr:ref.nr} : {})};
 }
 const stoRefs = d => (d.stornata && d.stornata.par && d.stornata.par.length ? d.stornata.par : d.stornata && d.stornata.id ? [d.stornata] : []);
-// the sentence on the storno: "Stornare parțială a facturii VAD CJ 000012 din 18.12.2026. Motivul: retur marfă."
+// the sentence at the end of the storno, in part or in full, and the reason when it was written
 const dotEnd = s => /[.!?…]$/.test(s) ? s : s + '.';
-const stoText = d => `${d.sto.par ? 'Stornare parțială' : 'Stornare'} a facturii ${d.sto.serie} ${d.sto.nr} din ${d.sto.dataRo}.` + (d.sto.mot ? ' Motivul: ' + dotEnd(d.sto.mot) : '');
-const stoTextEn = d => `${d.sto.par ? 'Partial reversal' : 'Reversal'} of invoice ${d.sto.serie} ${d.sto.nr} dated ${d.sto.dataRo}.` + (d.sto.mot ? ' Reason: ' + dotEnd(d.sto.mot) : '');
+const stoText = d => `Prezenta factură constituie stornare ${d.sto.par ? 'parțială' : 'totală'} a facturii seria ${d.sto.serie} nr. ${d.sto.nr} din data de ${dateS(d.sto.data)} și diminuează în mod corespunzător obligația de plată aferentă documentului inițial.`;
+const stoTextEn = d => `This invoice constitutes a ${d.sto.par ? 'partial' : 'full'} reversal of invoice series ${d.sto.serie} No. ${d.sto.nr} dated ${dateS(d.sto.data)} and accordingly reduces the payment obligation arising from the original document.`;
+const stoMot = d => 'Motivul stornării: ' + dotEnd(d.sto.mot);
+const stoMotEn = d => 'Reason for the reversal: ' + dotEnd(d.sto.mot);
 
 /* the window: the whole invoice (or all that is left), or only some lines; per line how many, and if they go back in stock */
 function fxStorno(id){
@@ -8087,7 +8178,7 @@ function swRead(){
     items.push({i:x.i, q, back});
   });
   if(!errs.length && !items.length) errs.push('Bifați cel puțin o poziție.');
-  const t = todayS(), lastF = lastOf('FC'), date = lastF && lastF.data > t ? lastF.data : t;   // never before the last invoice
+  const t = todayS(), lastF = lastOf(serK('FC', o.client)), date = lastF && lastF.data > t ? lastF.data : t;   // never before the last invoice
   return {errs, items, M:errs.length ? null : stoMake(o, S.id, items, S.mot.trim(), date)};
 }
 function swRowHtml(x){
@@ -8110,7 +8201,7 @@ function swDraw(){
   const seg = (v, l) => `<button type="button" class="sg${S.mode === v ? ' on' : ''}" data-sm="${v}">${l}</button>`;
   const lk = S.mode === 'sel' && (bonsOf(S.id).length || o.bon || o.part || o.src);
   $('#fxq-body').innerHTML =
-    `<p>Se emite o factură nouă, cu minus, din seria <b>VAD CJ</b>. Factura ${esc(o.serie + ' ' + o.nr)} rămâne în evidență.</p>` +
+    `<p>Se emite o factură nouă, cu minus, din seria <b>${SERIE[serK('FC', o.client)]}</b>. Factura ${esc(o.serie + ' ' + o.nr)} rămâne în evidență.</p>` +
     `<div class="fx-seg">${seg('all', part ? 'Tot ce a rămas' : 'Toată factura')}${seg('sel', 'Doar anumite poziții')}</div>` +
     (S.mode === 'all' && stk.length > 1 ? `<label class="ck"><input type="checkbox" id="fxq-back"${stk.every(x => x.back) ? ' checked' : ''}> Readu în stoc toate bucățile</label>` : '') +
     `<div class="sw-l">${S.rows.map(swRowHtml).join('')}</div>` +
@@ -8171,26 +8262,26 @@ function bindSto(){
 async function fxIssueStorno(id, items, mot){
   const o = FX.docs[id]; if(!o || FX.busy) return;
   if(!navigator.onLine){ issueErr({code:'unavailable'}); return; }
-  const m = me(), now = Date.now(), last = lastOf('FC'), sig = stoSig(o.stornata);
+  const m = me(), now = Date.now(), key = serK('FC', o.client), last = lastOf(key), sig = stoSig(o.stornata);
   const M = stoMake(o, id, items, mot, last && last.data > todayS() ? last.data : todayS()); if(!M) return;   // never before the last invoice
   FX.busy = true; fxRender();
   let made = null;
   try{
-    await withTimeout(FB.issue('FC', n => {
-      const nr = String(n).padStart(6, '0'), nid = 'FC-' + n;
-      const doc = Object.assign({}, M.doc, {serie:SERIE.FC, n, nr, stare:'emisa', src:null, dest:null, stornata:null, mfix:firma().mentFC || '', mfixEn:firma().mentFCen || '',
+    await withTimeout(FB.issue(key, n => {
+      const nr = String(n).padStart(6, '0'), nid = key + '-' + n;
+      const doc = Object.assign({}, M.doc, {serie:SERIE[key], n, nr, stare:'emisa', src:null, dest:null, stornata:null, mfix:firma().mentFC || '', mfixEn:firma().mentFCen || '',
         spv:o.reg === 'S' ? {s:'nu'} : null, base:M.c.base, tva:M.c.tva, total:M.c.total, t:now, iem:m.em, inm:m.nm}, stamp());
-      const up = Object.assign({stornata:stoMark(o, M, {id:nid, serie:SERIE.FC, nr})}, stamp());
-      const so = M.ret.length ? stockOps({linii:M.ret.map(x => ({cant:-1, sur:[{rid:x.rid, q:x.q}]}))}, 'Storno ' + SERIE.FC + ' ' + nr + ' la ' + o.serie + ' ' + o.nr) : {ops:[], local:[]};
+      const up = Object.assign({stornata:stoMark(o, M, {id:nid, serie:SERIE[key], nr})}, stamp());
+      const so = M.ret.length ? stockOps({linii:M.ret.map(x => ({cant:-1, sur:[{rid:x.rid, q:x.q}]}))}, 'Storno ' + SERIE[key] + ' ' + nr + ' la ' + o.serie + ' ' + o.nr) : {ops:[], local:[]};
       const bups = M.whole ? bonCancelOps(id) : {}, pu = M.whole ? partUndo(o, id) : null;   // in part: the bon and the offer stay
       made = {id:nid, doc, up, so, bups, pu};
       return [{col:'documente', id:nid, data:doc}, {col:'documente', id, data:up, merge:true}].concat(so.ops)
         .concat(pu ? [{col:'documente', id:pu.id, data:pu.data, merge:true}] : [])
         .concat(Object.entries(bups).map(([bid, x]) => ({col:'bonuri', id:bid, data:x, merge:true})));
     }, {col:'documente', id, ok:x => !!x && x.stare !== 'anulata' && !(x.stornata && x.stornata.id) && stoSig(x.stornata) === sig}), 25000);
-  }catch(err){ FX.busy = false; fxRender(); issueErr(err); return; }
+  }catch(err){ FX.busy = false; fxRender(); issueErr(err, false, key === 'EX'); return; }
   FX.busy = false;
-  if(FX.nums) FX.nums = Object.assign({}, FX.nums, {FC:Math.max(+FX.nums.FC || 0, made.doc.n)});
+  if(FX.nums) FX.nums = Object.assign({}, FX.nums, {[key]:Math.max(+FX.nums[key] || 0, made.doc.n)});
   FX.docs[made.id] = stripSu(made.doc);
   FX.docs[id] = Object.assign({}, FX.docs[id], stripSu(made.up));
   Object.entries(made.bups).forEach(([bid, x]) => { FX.bons[bid] = deepMerge(FX.bons[bid] || {}, stripSu(x)); });
@@ -8283,7 +8374,7 @@ async function fxPreview(){
   if(desk){ try{ win = window.open('', '_blank'); if(win) win.document.write('<p style="font:16px sans-serif;padding:20px">Se pregătește previzualizarea…</p>'); }catch(err){ win = null; } }
   if(!loadJsPDF()){ if(win) win.close(); toast('Modulul PDF nu s-a încărcat. Redeschide aplicația.', 'err'); return; }
   const d = edDoc(e), F = firma(), own = e.mode === 'edit' ? (e.tip === 'BC' ? FX.bons[e.id] : FX.docs[e.id]) : null, m = me();
-  const nr = own ? own.nr : (nextN(e.tip) || '______');
+  const nr = own ? own.nr : (nextN(serK(e.tip, d.client)) || '______');
   let blob, name;
   try{
     if(e.tip === 'BC'){
@@ -8292,7 +8383,7 @@ async function fxPreview(){
       blob = await bonPDF(b, bonProg(b), {mark:'PREVIZUALIZARE'});
       name = 'Previzualizare bon de comanda.pdf';
     } else {
-      Object.assign(d, {serie:SERIE[e.tip], nr, inm:own ? own.inm : m.nm, nm:m.nm});
+      Object.assign(d, {serie:SERIE[serK(e.tip, d.client)], nr, inm:own ? own.inm : m.nm, nm:m.nm});
       if(e.tip === 'FC'){ d.mfix = F.mentFC || ''; d.mfixEn = F.mentFCen || ''; }
       if(e.tip === 'AV'){ d.mfix = F.mentAV || ''; d.mfixEn = F.mentAVen || ''; }
       blob = await docPDF(d, F, {mark:'PREVIZUALIZARE'});
@@ -9429,7 +9520,7 @@ function bindFact(){
     const cs = e.target.closest('[data-cid]');
     if(cs && FX.ed){
       const c = FX.clients[cs.dataset.cid]; if(!c) return;
-      const ed = FX.ed; ed.cid = cs.dataset.cid; ed.client = Object.assign({tara:'RO', jud:'', pf:false}, c);
+      const ed = FX.ed; ed.cid = cs.dataset.cid; ed.client = cliFix(Object.assign({tara:'RO', jud:'', pf:false}, c));
       ed.tm = ed.tr = false; autoMR(ed);
       $('#fe-cq').value = ''; $('#fe-csug').hidden = true; clrSync();
       if(ed.tip === 'BC'){ const dn = $('#fx-ed [data-c="den"]'); if(dn) dn.value = ed.client.den || ''; edChange(); return; }
@@ -9521,6 +9612,10 @@ function bindFact(){
       if(k === 'tara'){ if(t.value !== 'RO' || !RO_JUD[ed.client.jud]) ed.client.jud = ''; if(ed.client.suc && t.value !== 'RO') ed.client.suc.jud = ''; autoMR(ed); edCli(); relines(); edPl(); bnrFill(false); }
       else if(k === 'jud'){ if(t.value === 'B' || /^Sector/.test(ed.client.loc || '')) ed.client.loc = ''; edCli(); }
       else if(k === 'pf') edCli();
+      else if(k === 'fv'){   // no VAT code: what was typed comes back if the tick is taken off
+        if(t.checked){ ed.vatK = ed.client.tvai || ''; ed.client.tvai = ''; } else ed.client.tvai = ed.client.tvai || ed.vatK || '';
+        const was = ed.mon + ed.reg; autoMR(ed); edCli(); if(ed.mon + ed.reg !== was && ed.tip !== 'AV'){ relines(); edPl(); bnrFill(false); }
+      }
       else if(k === 'cui' || k === 'tvai'){ const was = ed.mon + ed.reg; autoMR(ed); if(ed.mon + ed.reg !== was && ed.tip !== 'AV'){ relines(); edPl(); bnrFill(false); } }
       edChange(); return;
     }
@@ -9544,7 +9639,7 @@ function bindFact(){
     if(t.dataset.o){   // nested fields: plata.mod, exp.del, ref.cmd …
       const [o, k] = t.dataset.o.split('.'); ed[o][k] = t.value;
       if(o === 'plata' && k === 'zile' && !ed.plata.de && ed.tip !== 'OF' && ed.tip !== 'AV' && /^\d+$/.test(t.value.trim())){   // the due date follows the days
-        ed.scad = addDays(ed.data, +t.value.trim()); const sc = document.querySelector('#fe-pl [data-e="scad"]'); if(sc) sc.value = ed.scad; }
+        ed.scad = addDays(ed.data, +t.value.trim()); const sc = document.querySelector('#fe-pl [data-e="scad"]'); if(sc){ sc.value = ed.scad; dtSync(sc); } }
       if(o === 'exp' && k === 'del' && !ed.exp.ci){   // a delegate used before: their ID card comes with the name
         const hit = fxAll().find(d => d.exp && d.exp.ci && String(d.exp.del || '').trim().toUpperCase() === t.value.trim().toUpperCase());
         if(hit){ ed.exp.ci = hit.exp.ci; const ci = document.querySelector('#fe-ex [data-o="exp.ci"]'); if(ci) ci.value = hit.exp.ci; }
@@ -9558,12 +9653,14 @@ function bindFact(){
       const k = t.dataset.e; ed[k] = t.value;
       if(k === 'curs'){ ed.cursA = false; ed.cursd = ''; ed.cursq = ''; ed.cvk = ''; if(FX.bnr === 'err') FX.bnr = ''; bnrHint(); }
       if(cvOn(ed) && (k === 'curs' || k === 'cvc')) edLines();
+      if(k === 'data' && !t.value){ edChange(); return; }
       if(k === 'data') bnrFill(false);
-      if(k === 'data' && ed.tip !== 'OF' && ed.tip !== 'AV' && ed.plata.zile !== ''){ ed.scad = addDays(ed.data, +ed.plata.zile || 0); const sc = document.querySelector('#fe-pl [data-e="scad"]'); if(sc) sc.value = ed.scad; }
+      if(k === 'data' && ed.tip !== 'OF' && ed.tip !== 'AV' && ed.plata.zile !== ''){ ed.scad = addDays(ed.data, +ed.plata.zile || 0); const sc = document.querySelector('#fe-pl [data-e="scad"]'); if(sc){ sc.value = ed.scad; dtSync(sc); } }
       if(k === 'scad' && ed.scad) ed.plata.zile = String(daysBetween(ed.data, ed.scad));
       edChange(); return;
     }
   };
+  bindDt(fx);
   fx.addEventListener('input', edInput);
   fx.addEventListener('input', e => { if(e.target && e.target.id === 'bn-q') bonSearch(e.target.value); });
   ['#scr-fc', '#dk-fc'].forEach(k => { const h = $(k); if(h) h.addEventListener('scroll', bonScroll, {passive:true}); });
@@ -9611,9 +9708,9 @@ function bindFact(){
 function cliSug(){
   const q = compact($('#fe-cq').value), box = $('#fe-csug');
   if(!q){ box.hidden = true; return; }
-  const list = Object.entries(FX.clients).filter(([, c]) => compact(c.den).includes(q) || (c.cui && compact(c.cui).includes(q)))
+  const list = Object.entries(FX.clients).filter(([, c]) => compact(c.den).includes(q) || (c.cui && compact(c.cui).includes(q)) || (c.tvai && compact(c.tvai).includes(q)))
     .sort((a, b) => coll.compare(a[1].den || '', b[1].den || '')).slice(0, 8);
-  box.innerHTML = list.length ? list.map(([id, c]) => `<button type="button" data-cid="${esc(id)}"><b>${esc(c.den)}</b><span>${esc([c.cui, c.loc, c.tara && c.tara !== 'RO' ? COUNTRIES[c.tara] || c.tara : ''].filter(Boolean).join(' · '))}</span></button>`).join('')
+  box.innerHTML = list.length ? list.map(([id, c]) => `<button type="button" data-cid="${esc(id)}"><b>${esc(c.den)}</b><span>${esc([c.cui || c.tvai, c.loc, c.tara && c.tara !== 'RO' ? COUNTRIES[c.tara] || c.tara : ''].filter(Boolean).join(' · '))}</span></button>`).join('')
     : '<p class="fx-empty" style="padding:10px">Niciun client salvat cu acest nume. Completează datele mai jos; clientul se salvează la emitere.</p>';
   box.hidden = false;
 }

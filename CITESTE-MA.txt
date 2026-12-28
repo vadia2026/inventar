@@ -1,8 +1,8 @@
 INVENTAR RULMENȚI - stoc comun pentru echipă (Firebase)
-Versiunea 38.0
+Versiunea 39.0
 
 VERSIUNEA APLICAȚIEI
-- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 38.0”.
+- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 39.0”.
 - Fiecare actualizare primește numărul următor: 2.0, 3.0, 4.0 ...
 - Apasă butonul ca să verifici dacă pe site a apărut o versiune nouă. Dacă da, aplicația
   o instalează și repornește singură. Dacă nu, scrie „Ai ultima versiune.”
@@ -68,7 +68,7 @@ DREPTURI PE CONT (de la versiunea 11.0)
 - De la versiunea 17.0 există și dreptul „Bonuri”: cine îl are (de exemplu colegul din depozit) vede în
   Documente doar bonurile de comandă; le face, le bifează și le finalizează, dar nu face și nu schimbă
   oferte, proforme, facturi sau avize. Cine are „Facturare” lucrează și cu bonurile, fără alt drept.
-- Regulile Firebase sunt în fișierul trimis separat (REGULI-FIREBASE-v19.txt). Nu-l urcați pe GitHub.
+- Regulile Firebase sunt în fișierul trimis separat (REGULI-FIREBASE-v39.txt). Nu-l urcați pe GitHub.
 
 MENIURI (de la versiunea 14.0)
 - Ordinea, la fel pe telefon și pe PC: Caută în stoc · Adaugă în stoc · Inventariere · Vezi stocul ·
@@ -106,6 +106,23 @@ OBSERVAȚII LA ADĂUGAREA SAU SCĂDEREA BUCĂȚILOR (de la versiunea 38.0)
 - Istoricul nu se poate modifica. Dacă ați greșit, „Anulează” din mesajul de jos aduce bucățile la loc, apoi refaceți
   operațiunea; în Istoric rămân ambele.
 
+FACTURI PENTRU STRĂINĂTATE: SERIA VAD EX ȘI CODUL VAT (de la versiunea 39.0)
+- Seria se alege singură după țara clientului: România = VAD CJ, orice altă țară (și din UE) = VAD EX. Fiecare serie
+  are numerele ei, de la 000001, și ordinea ei de date. Sub titlu se vede numărul pe care îl va primi factura.
+- Facturile emise înainte pe VAD CJ rămân cum sunt. Stornarea unei facturi externe, chiar emisă pe VAD CJ, primește
+  VAD EX și trimite la factura inițială.
+- Ofertele, proformele, avizele și bonurile au aceleași serii ca până acum.
+- „VAT” e obligatoriu la factura și proforma pentru o firmă din altă țară; la ofertă și aviz nu. Dacă firma nu are,
+  bifați „Firma nu are cod VAT”: atunci „ID No.” devine obligatoriu. La persoane fizice nu se cere.
+- Dacă un client vechi avea codul VAT scris la „ID No.”, aplicația îl mută la „VAT” când alegeți clientul.
+- În datele clientului, rubricile obligatorii au „*”, celelalte „(opțional)”. Căutarea găsește clientul după nume, CUI
+  sau VAT.
+
+DATELE: ZZ/LL/AAAA (de la versiunea 39.0)
+- În toate căsuțele de dată se scrie ziua, luna și anul: ZZ/LL/AAAA, oricare ar fi limba telefonului sau a
+  calculatorului. Scrieți doar cifrele (28122026); barele apar singure. Butonul din dreapta deschide calendarul.
+- O dată care nu există (31/02/2026) sau neterminată apare cu roșu și documentul nu se poate emite.
+
 OFERTARE / FACTURARE (de la versiunea 14.0)
 - „Nou” → se deschide lista: Ofertă, Proformă, Factură, Aviz, Bon de comandă (de la versiunea 21.0); dacă
   aveți un document început, primul buton e „Continuați: …”. Alegi documentul → clientul (îl cauți după nume sau CUI; unul nou se salvează
@@ -142,7 +159,7 @@ PRODUS SOLICITAT: CE CERE CLIENTUL ȘI CE ÎI DAȚI (de la versiunea 27.0)
 - Cererile merg mai departe: din ofertă în proformă, factură, aviz și bonul de comandă; din bon în documentele
   făcute din el (la „Doar coletul” sau „Selectează” vin doar produsele alese, sub cererea lor).
 - Seriile: oferte VAD OF (număr doar pentru evidența internă, nu apare pe oferta trimisă clientului),
-  proforme VAD PF, facturi VAD CJ, toate de la 000001. Numărul îl dă serverul, de aceea emiterea are
+  proforme VAD PF, facturi VAD CJ (din 39.0 VAD EX pentru alte țări), toate de la 000001. Numărul îl dă serverul, de aceea emiterea are
   nevoie de internet. Două persoane nu pot primi același număr și nu se sare peste numere.
 - Moneda și TVA-ul se aleg singure după țara clientului: România → lei, TVA 21%; client din UE cu cod de TVA →
   euro, 0% livrare intracomunitară; client din afara UE → euro, 0% export. Se pot schimba de mână.
@@ -153,7 +170,7 @@ PRODUS SOLICITAT: CE CERE CLIENTUL ȘI CE ÎI DAȚI (de la versiunea 27.0)
 - Pe un document: „Descarcă PDF” (cu antetul firmei), „Fă proformă din ofertă”, „Fă factură din ...”,
   „Modifică” (doar oferte și proforme), „Anulează”, „Document nou după acesta”.
 - O factură emisă nu se mai modifică. O greșeală se corectează cu „Stornează factura”: se emite o factură
-  nouă VAD CJ cu minus, iar bucățile pot fi aduse înapoi în stoc (bifă). De la versiunea 35.0 se pot storna și
+  nouă, cu minus, iar bucățile pot fi aduse înapoi în stoc (bifă). De la versiunea 35.0 se pot storna și
   doar anumite poziții (vezi „STORNAREA UNEI FACTURI”). Cât timp factura nu a ajuns la client
   și nici în SPV, se poate și anula (de la versiunea 19.0, vezi „ANULAREA UNEI FACTURI”).
 - e-Factura (SPV): pentru facturile cu TVA 21% (și pentru storno) apăsați „Fișier e-Factura (XML)”, urcați
@@ -263,6 +280,8 @@ PDF ÎN ENGLEZĂ SAU BILINGV (de la versiunea 34.0)
   (produse, detalii, mențiuni, nr. comenzii, observații) apare exact cum ați scris. Datele calendaristice și
   sumele se scriu ca până acum (18.12.2026, 1.234,56). Fișierul e-Factura, aplicația și bonul de comandă rămân în
   română.
+- Avizul de vânzare are la final, la mențiuni (de la versiunea 39.0): „Marfă expediată în vederea vânzării. Factura se va
+  emite ulterior.” Celelalte avize au „Motivul: …” sus, ca până acum.
 - Termenii: INVOICE, PROFORMA INVOICE, REVERSAL INVOICE (stornare), QUOTATION, DELIVERY NOTE; Seller, Buyer,
   Consignor, Consignee; Issue date, Due date, Valid until; Purchase order; Unit price (excl. VAT), Amount (excl.
   VAT), Total excl. VAT, AMOUNT DUE; Payment terms; SHIPPING DETAILS, Carrier / driver, ID document, Means of
@@ -298,8 +317,11 @@ STORNAREA UNEI FACTURI, TOATĂ SAU ÎN PARTE (de la versiunea 35.0)
 - „Readu în stoc” e la fiecare poziție: debifați dacă bucățile nu revin pe raft (de ex. o piesă defectă). Dacă
   poziția a fost luată de pe mai multe rafturi, scrieți câte bucăți revin pe fiecare.
 - „Motivul stornării” (opțional), de ex. „Retur marfă”: apare pe PDF și în fișierul e-Factura doar dacă îl completați.
-- Factura de stornare are prețurile, discountul, TVA-ul, moneda, cursul și limba PDF ale facturii inițiale și scrie
-  „Stornare parțială a facturii VAD CJ … din …” (în engleză: „Partial reversal of invoice …”). Un discount scris ca
+- Factura de stornare are prețurile, discountul, TVA-ul, moneda, cursul și limba PDF ale facturii inițiale. Pe PDF
+  titlul e FACTURĂ STORNO, iar la final scrie (de la versiunea 39.0): „Prezenta factură constituie stornare parțială a
+  facturii seria … nr. … din data de ZZ/LL/AAAA și diminuează în mod corespunzător obligația de plată aferentă
+  documentului inițial.” (la toată factura: „stornare totală”). Modalitatea de plată, conturile și data scadenței nu
+  apar. Aceeași propoziție e și în fișierul e-Factura. Un discount scris ca
   sumă se stornează proporțional; ultima stornare ia și diferențele de rotunjire, ca suma stornărilor să fie egală
   cu factura.
 - Factura inițială apare „Stornată parțial”, cu ce s-a stornat și ce a rămas la fiecare poziție. Din ce a rămas se
@@ -540,6 +562,8 @@ VERSIUNEA PC / TABLETĂ
 ACTUALIZAREA PE GITHUB
 În depozit: „Add file” → „Upload files” → selectezi toate cele 8 fișiere din această arhivă
 (le înlocuiesc pe cele vechi) → „Commit changes”. Așteaptă 1–2 minute.
+La versiunea 39.0: ÎNTÂI copiați în Firebase regulile din REGULI-FIREBASE-v39.txt (Publish), apoi urcați fișierele.
+Fără regulile noi, facturile pe VAD EX sunt respinse; cele pe VAD CJ merg.
 La versiunea 38.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 37.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
 La versiunea 36.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
