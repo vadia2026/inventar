@@ -1,8 +1,8 @@
 INVENTAR RULMENȚI - stoc comun pentru echipă (Firebase)
-Versiunea 40.0
+Versiunea 41.0
 
 VERSIUNEA APLICAȚIEI
-- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 40.0”.
+- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 41.0”.
 - Fiecare actualizare primește numărul următor: 2.0, 3.0, 4.0 ...
 - Apasă butonul ca să verifici dacă pe site a apărut o versiune nouă. Dacă da, aplicația
   o instalează și repornește singură. Dacă nu, scrie „Ai ultima versiune.”
@@ -466,6 +466,11 @@ BONURI DE COMANDĂ PENTRU DEPOZIT (de la versiunea 17.0)
   - Factura sau avizul făcute după aceea (din bon sau din oferta / proforma bonului) nu mai scad încă o dată ce a
     scăzut bonul; scad doar ce e în plus. Dacă au mai puține bucăți, întreabă dacă readuce restul pe raft.
     La un aviz de vânzare, bucățile revin în stoc ca „avizate” și se scad o singură dată, la factură.
+  - De la versiunea 41.0, fereastra de emitere arată separat „Scăzute deja din stoc la bonul …” și „Se scad acum din
+    stoc, în plus”; când nu e nimic în plus, scrie „Acum nu se mai scade nimic din stoc”. Factura sau avizul din bon
+    se pot emite și când bonul a golit raftul: bucățile scăzute la bon se numără ca disponibile pentru el.
+  - O factură din „Document nou” nu e legată de bon și scade din stoc din nou. După un bon scăzut, folosiți mereu
+    „Fă factură din bon” (sau „Fă factură” din oferta ori proforma bonului).
   - La „Redeschide bonul” sau „Anulează bonul”, bucățile scăzute se pot readuce pe rafturi (bifă pusă din start).
     Fără bifă, bonul ține minte că sunt deja scăzute și nu le mai scade a doua oară.
   - Anulați factura (sau avizul) făcută după un bon scăzut: bucățile revin pe raft, bonul nu mai e „scăzut”.
@@ -582,7 +587,7 @@ VERSIUNEA PC / TABLETĂ
 ACTUALIZAREA PE GITHUB
 În depozit: „Add file” → „Upload files” → selectezi toate cele 8 fișiere din această arhivă
 (le înlocuiesc pe cele vechi) → „Commit changes”. Așteaptă 1–2 minute.
-La versiunea 40.0 regulile Firebase rămân cele din 39.0 (REGULI-FIREBASE-v39.txt); dacă le-ați publicat deja, nu e
+La versiunile 40.0 și 41.0 regulile Firebase rămân cele din 39.0 (REGULI-FIREBASE-v39.txt); dacă le-ați publicat deja, nu e
 nimic de schimbat acolo.
 La versiunea 39.0: ÎNTÂI copiați în Firebase regulile din REGULI-FIREBASE-v39.txt (Publish), apoi urcați fișierele.
 Fără regulile noi, facturile pe VAD EX sunt respinse; cele pe VAD CJ merg.

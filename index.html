@@ -4298,7 +4298,7 @@ async function acOut(){
 
 /* ---------- app version: shown in the account window; a tap checks the site for a newer one and restarts into it ---------- */
 // keep the same number in sw.js (const VERSION); every update goes up by one: 1.0, 2.0, 3.0 ...
-const APP_VER = '40.0', LS_VER = 'app_ver_from';
+const APP_VER = '41.0', LS_VER = 'app_ver_from';
 let verBusy = false;
 const verNum = v => parseFloat(v) || 0;
 function verMsg(msg){ const e = $('#ac-vmsg'); e.hidden = !msg; e.textContent = msg || ''; }
@@ -8040,10 +8040,11 @@ function edBar(){
 const ownIds = e => [e.id, e.src, e.bon, e.part].concat(e.avize || []).filter(Boolean);
 // a stock row as a line sees it: in stock, held by other documents, and what the other lines of this document take from it
 function srcInfo(rid, e, li){
-  const r = getRow(rid); if(!r) return null;
-  const own = ownIds(e), buc = parseInt(r.buc, 10) || 0, rz = rezQ(rid, own, 'rz'), av = avQ(rid, own);
+  const r = getRow(rid), bz = bonTook(e).get(rid) || 0; if(!r && !bz) return null;
+  const own = ownIds(e), buc = r ? parseInt(r.buc, 10) || 0 : 0, rz = r ? rezQ(rid, own, 'rz') : 0, av = r ? avQ(rid, own) : 0;
   const other = e.linii.reduce((a, x, j) => a + (j === li ? 0 : (x.sur || []).reduce((b, y) => b + (y.rid === rid ? y.q : 0), 0)), 0);
-  return {r, buc, rz, av, other, shelf:buc - av - other, free:buc - rz - av - other};
+  // bz: taken off this shelf by the bon of this document; they wait for it, although the stock no longer counts them
+  return {r, buc, rz, av, other, bz, shelf:buc + bz - av - other, free:buc + bz - rz - av - other};
 }
 const hard = e => e.tip === 'FC' || e.tip === 'AV';   // pieces that leave now must be on the shelf
 // what a line says about the stock: problems (errs stop the document, warns are asked about) and a short tag for the line
@@ -8055,15 +8056,19 @@ function lineState(l, li, e){
     if(!(x.q > 0)) return;
     const inf = srcInfo(x.rid, e, li), nm = prodName(x) + (x.loc ? ' de pe ' + x.loc : '');
     if(!inf){ out.errs.push(`rândul din stoc ${nm} nu mai există. Deschide linia și alege din nou.`); return; }
-    if(x.q > inf.shelf) (hard(e) ? out.errs : out.warns).push(`${nm}: ${e.tip === 'FC' ? 'nu poți factura' : e.tip === 'AV' ? 'nu poți aviza' : 'ai ales'} ${fmt(x.q)} buc, pe raft sunt ${fmt(Math.max(0, inf.shelf))}.`);
+    if(x.q > inf.shelf) (hard(e) ? out.errs : out.warns).push(`${nm}: ${e.tip === 'FC' ? 'nu poți factura' : e.tip === 'AV' ? 'nu poți aviza' : 'ai ales'} ${fmt(x.q)} buc, pe raft sunt ${fmt(Math.max(0, inf.shelf))}${inf.bz ? ', cu cele ' + fmt(inf.bz) + ' scăzute la bon' : ''}.`);
     else if(x.q > inf.free) out.warns.push(`${nm}: libere sunt doar ${fmt(Math.max(0, inf.free))} buc (celelalte sunt rezervate în alte documente).`);
   });
   if(sum > q) out.errs.push(`din stoc s-au ales ${fmt(sum)} buc, mai multe decât cantitatea (${qf(q)}).`);
   if(sum && q !== Math.round(q)) out.errs.push('rulmenții din stoc se iau la bucată, fără zecimale.');
   const rest = q - sum, subst = (l.sur || []).some(x => x.q > 0 && isSubst(l, x));
+  // how many of them the bon took already (the lines above come first)
+  const tk = hard(e) && sum ? bonTook(e) : null, was = !tk || !tk.size ? 0 : (l.sur || []).reduce((a, x) => {
+    const up = e.linii.slice(0, li).reduce((b, y) => b + (y.sur || []).reduce((c, z) => c + (z.rid === x.rid ? z.q : 0), 0), 0);
+    return a + Math.max(0, Math.min(x.q, (tk.get(x.rid) || 0) - up)); }, 0);
   if(T && rest > 0) out.errs.push('la transfer toate bucățile vin din stoc.');
   else if(rest > 0 && (sum || l.seria) && hard(e) && !l.av) out.warns.push(`${qf(rest)} buc nu sunt din stoc: nu se scad din stoc.`);
-  out.tag = !sum ? (q > 0 ? 'de comandat (nu e din stoc)' : '') : (rest > 0 ? `${fmt(sum)} din stoc · ${qf(rest)} de comandat` : 'din stoc') + (subst ? ' · cu înlocuitor' : '');
+  out.tag = !sum ? (q > 0 ? 'de comandat (nu e din stoc)' : '') : (rest > 0 ? `${fmt(sum)} din stoc · ${qf(rest)} de comandat` : 'din stoc') + (subst ? ' · cu înlocuitor' : '') + (!was ? '' : was === sum ? ' · scăzut deja la bon' : ` · ${fmt(was)} buc scăzute deja la bon`);
   out.cls = out.errs.length ? 'bad' : out.warns.length ? 'wrn' : '';
   return out;
 }
@@ -8277,11 +8282,15 @@ function fxSave(){
   const stLabel = e.tip === 'FC' ? 'Se scad din stoc:' : !av ? 'Se rezervă în stoc:'
     : {V:'Se marchează „avizat” (rămân în stoc până la factură):', T:'Se mută pe raftul ' + esc(d.tloc) + ':', P:'Se marchează „avizat” până revin:', R:'Se scad din stoc:'}[e.motiv];
   const st = lineList(d, e.tip === 'FC' || (av && e.motiv === 'R') ? '−' : '');
+  // after a bon that took its pieces off the shelves: apart what was taken then and what leaves now
+  const out = e.tip === 'FC' || (av && e.motiv === 'R'), xs = bs && out ? bonSplit(d, bs.S) : null, dn = TIPN[e.tip].t.toLowerCase();
+  const sp = !xs ? '' : (xs.was ? `<p>Scăzute deja din stoc la ${bs.ids.length === 1 ? 'bonul' : 'bonurile'} ${esc(bs.refs)}:</p><ul>${xs.was}</ul>` : '') +
+    (xs.now ? `<p><b style="font-family:inherit">Se scad acum din stoc${xs.was ? ', în plus' : ''}:</b></p><ul>${xs.now}</ul>` : '<p><b style="font-family:inherit">Acum nu se mai scade nimic din stoc.</b></p>');
   const who = av && e.motiv === 'T' ? 'Transfer spre <b style="font-family:inherit">' + esc(d.tloc) + '</b>' : `${av ? 'Destinatar' : 'Client'}: <b style="font-family:inherit">${esc(d.client.den)}</b>`;
   const html = `<p>${issueIntro(e, d)}</p>` +
     `<p>${who}${priced(e) ? ` · Total: <b>${m2(av ? c.base : c.total)} ${esc(d.mon)}</b>` : ''}</p>` +
     (d.data > todayS() && (e.tip === 'FC' || av) ? `<p><b style="font-family:inherit;color:var(--warn)">Data ${roDate(d.data)} e din viitor.</b> Până atunci nu se mai poate emite ${av ? 'un aviz' : 'o factură din seria ' + SERIE[serK(e.tip, d.client)]} cu dată mai veche${e.tip === 'FC' && d.reg === 'S' ? ', iar fișierul e-Factura se urcă în SPV începând cu ' + roDate(d.data) : ''}.</p>` : '') +
-    (st ? `<p>${stLabel}</p><ul>${st}</ul>` : '') +
+    (sp ? sp : st ? `<p>${stLabel}</p><ul>${st}</ul>` : '') +
     (e.avize.length ? `<p>${e.avize.length === 1 ? 'Avizul' : 'Avizele'} ${esc(avRefText(e))} se ${e.avize.length === 1 ? 'marchează „Facturat”' : 'marchează „Facturate”'}.</p>` : '') +
     (src ? `<p>${esc(TIPN[src.tip].a)} ${esc(src.serie + ' ' + src.nr)} se marchează „${{FC:'Facturată', PF:'Proformă', AV:'Avizată'}[e.tip]}” și nu mai rezervă stocul.</p>` : '') +
     (e.part && FX.docs[e.part] ? `<p>${esc(TIPN[FX.docs[e.part].tip].a)} ${esc(FX.docs[e.part].serie + ' ' + FX.docs[e.part].nr)} rămâne activă pentru ce nu s-a livrat încă${partDone(e, d) ? '; cu acest document comanda e livrată toată și se marchează „' + {FC:'Facturată', PF:'Proformă', AV:'Avizată'}[e.tip] + '”' : ''}.</p>` : '') +
@@ -8289,9 +8298,9 @@ function fxSave(){
         return `<p>Din bonul ${esc(B.serie + ' ' + B.nr)}: ${posN(n)} ${e.tip === 'FC' || e.tip === 'AV' ? (n === 1 ? 'trece' : 'trec') + ' la „' + (e.tip === 'FC' ? 'Facturat' : 'Avizat') + '” și ' + (n === 1 ? 'iese' : 'ies') + ' din colet' : (n === 1 ? 'primește' : 'primesc') + ' mențiunea „în ' + (e.tip === 'PF' ? 'proforma' : 'oferta') + ' …”; stocul rămâne rezervat pe bon'}.` +
           (k.length < e.bk.length ? ' Pozițiile scoase de pe document rămân în bon.' : '') + '</p>'; })()
       : `<p>Bonul ${esc(FX.bons[e.bon].serie + ' ' + FX.bons[e.bon].nr)} se leagă de ${TIPN[e.tip].art}${FX.bons[e.bon].rez ? ' și nu mai rezervă stocul' : ''}.</p>`) : '') +
-    (bs ? `<p>${bs.ids.length === 1 ? 'Bonul ' : 'Bonurile '}${esc(bs.refs)} ${bs.ids.length === 1 ? 'a' : 'au'} scăzut deja din stoc ${fmt(bs.n)} buc: ` +
-      (e.tip === 'AV' && (e.motiv === 'V' || e.motiv === 'P') ? 'avizul le trece înapoi în stoc ca „avizate”; se scad o singură dată, la factură.' : `${TIPN[e.tip].art} nu le mai scade încă o dată; se scade doar ce e în plus.`) + '</p>' +
-      (bs.sur ? `<label class="ck"><input type="checkbox" id="fxq-sur" checked> Readu pe raft ${fmt(bs.sur)} buc scăzute la bon, care nu intră pe ${TIPN[e.tip].art}</label>` : '') : '') +
+    (bs && !out ? `<p>${bs.ids.length === 1 ? 'Bonul ' : 'Bonurile '}${esc(bs.refs)} ${bs.ids.length === 1 ? 'a' : 'au'} scăzut deja din stoc ${fmt(bs.n)} buc: ` +
+      (e.motiv === 'V' || e.motiv === 'P' ? 'avizul le trece înapoi în stoc ca „avizate”; se scad o singură dată, la factură.' : 'avizul nu le mai scade încă o dată; se scade doar ce e în plus.') + '</p>' : '') +
+    (bs && bs.sur ? `<label class="ck"><input type="checkbox" id="fxq-sur" checked> Readu pe raft ${fmt(bs.sur)} buc scăzute la bon, care nu intră pe ${dn}</label><ul>${scazList(bonSplit(d, bs.S).rest, '+')}</ul>` : '') +
     W + '<p class="who">Emiterea are nevoie de internet.</p>';
   const exp = nextNr(serK(e.tip, d.client));
   fxAsk(TIPN[e.tip].em + '?', html, [{l:TIPN[e.tip].em, fn:() => { const x = $('#fxq-sur'); fxIssue(d, exp, bs ? {bs, back:x ? x.checked : true} : null); }}, {l:'Înapoi'}]);
@@ -9678,14 +9687,43 @@ function bonUnscad(id, fields, back, msg){
   const agg = new Map(); Object.entries(r).forEach(([rid, q]) => { if(+q > 0) agg.set(rid, +q); });
   bonPatchSo(id, Object.assign({}, fields, {scaz:null}), stockDelta(agg, 'Bon ' + b.serie + ' ' + b.nr + ' · readus pe raft', 'bon'), msg + ' Bucățile au revenit pe rafturi.');
 }
+// by stock row: the pieces that the bon (or bonuri) of the document in the editor took off the shelves and no document took over yet
+function bonTook(e, d){
+  const m = new Map(); if(!e) return m;
+  const add = (rid, q) => { if(rid && q > 0) m.set(rid, (m.get(rid) || 0) + q); };
+  if(e.bon && e.bk){   // only the positions of the bon that are on this document
+    const b = FX.bons[e.bon]; if(!scazOn(b)) return m;
+    const keys = new Set(bkKeep(e, d || {linii:(e.linii || []).map(l => ({bli:l.bli, cant:num0(l.cant)}))})), had = Object.assign({}, b.scaz.r || {});
+    bonProg(b).pick.forEach(r => { if(!keys.has(r.key) || !r.rid) return; const q = Math.min(+had[r.rid] || 0, r.q); if(q > 0){ add(r.rid, q); had[r.rid] -= q; } });
+    return m;
+  }
+  const ids = new Set(), of = id => bonsOf(id).filter(bonLive).forEach(b => ids.add(b.id));
+  if(e.bon) ids.add(e.bon);
+  if(e.src) of(e.src);
+  if(e.mode === 'edit' && e.id){ if(e.tip === 'BC') ids.add(e.id); else if(e.tip === 'OF' || e.tip === 'PF') of(e.id); }
+  ids.forEach(id => Object.entries(scazR(FX.bons[id])).forEach(([rid, q]) => add(rid, +q || 0)));
+  return m;
+}
+// the pieces of a document, line by line: those taken at the bon and those that leave the shelf now
+function bonSplit(d, S){
+  const left = new Map(S), was = [], now = [];
+  (d.linii || []).forEach(l => { if(+l.cant > 0) lineSur(l).forEach(x => {
+    if(!(+x.q > 0)) return;
+    const a = Math.min(left.get(x.rid) || 0, +x.q), b = +x.q - a; left.set(x.rid, (left.get(x.rid) || 0) - a);
+    const one = q => Object.assign({}, l, {sur:[Object.assign({}, x, {q})]});
+    if(a > 0) was.push(one(a)); if(b > 0) now.push(one(b));
+  }); });
+  const li = (r, sign) => lineList({linii:r}, sign), rest = {};
+  left.forEach((q, rid) => { if(q > 0) rest[rid] = q; });
+  return {was:li(was, ''), now:li(now, '−'), rest};
+}
 // an invoice or aviz made from a bon (or from the order of a bon) that took its pieces off the shelves:
 // they are not taken out again; S what the bons took, D what the document takes, sur what the document does not need
 function bonScazUse(e, d){
   if(e.tip !== 'FC' && e.tip !== 'AV') return null;
   if(e.bon && e.bk){
     const b = FX.bons[e.bon]; if(!scazOn(b)) return null;
-    const keys = new Set(bkKeep(e, d)), had = Object.assign({}, b.scaz.r || {}), S = new Map(), D = new Map();
-    bonProg(b).pick.forEach(r => { if(!keys.has(r.key) || !r.rid) return; const take = Math.min(+had[r.rid] || 0, r.q); if(take > 0){ S.set(r.rid, (S.get(r.rid) || 0) + take); had[r.rid] -= take; } });
+    const S = bonTook(e, d), D = new Map();
     if(!S.size) return null;
     (d.linii || []).forEach(l => { if(+l.cant > 0) lineSur(l).forEach(x => { if(x.rid && +x.q > 0) D.set(x.rid, (D.get(x.rid) || 0) + (+x.q)); }); });
     let n = 0, sur = 0; S.forEach((q, rid) => { n += q; sur += Math.max(0, q - (D.get(rid) || 0)); });
@@ -10359,7 +10397,7 @@ function lwUpd(){
   }
   document.querySelectorAll('#fxl-rows .fxl-r').forEach(row => {
     const inf = srcInfo(row.dataset.rid, e2, li), t = row.querySelector('[data-ri]');
-    t.textContent = !inf ? 'nu mai e în stoc' : `${fmt(inf.buc)} în stoc` + (inf.av ? ` · ${fmt(inf.av)} avizate` : '') + (inf.rz ? ` · ${fmt(inf.rz)} rezervate` : '') + (inf.other ? ` · ${fmt(inf.other)} pe alte linii` : '') + ` · libere ${fmt(Math.max(0, inf.free))}`;
+    t.textContent = !inf ? 'nu mai e în stoc' : `${fmt(inf.buc)} în stoc` + (inf.bz ? ` · ${fmt(inf.bz)} scăzute la bon` : '') + (inf.av ? ` · ${fmt(inf.av)} avizate` : '') + (inf.rz ? ` · ${fmt(inf.rz)} rezervate` : '') + (inf.other ? ` · ${fmt(inf.other)} pe alte linii` : '') + ` · libere ${fmt(Math.max(0, inf.free))}`;
   });
   const st = lineState(l, li, e2), sum = l.sur.reduce((a, x) => a + x.q, 0), q = num0(l.cant), rest = q - sum, sm = $('#fxl-sum');
   if(sm) sm.textContent = l.srv ? '' : !sum ? (q > 0 && !(e.tip === 'AV' && e.motiv === 'T') ? 'Nu e din stoc: pe bon apare la „De comandat”.' : '')
