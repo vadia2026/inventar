@@ -1363,9 +1363,38 @@ div.frq-h{grid-template-columns:minmax(0,1fr);cursor:default}
 @media (max-width: 1239px){ #dk-fc .fx[data-p="bon"] .fx-docgrid{grid-template-columns:minmax(0,1fr)} #dk-fc .fx[data-p="bon"] #bn-opt{display:flex} #dk-fc #fx-bon #bn-side{position:static;max-height:none;overflow:visible} }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--dr-b:#2F6596;--dr-on:#FFFFFF;--dr-h:#1C252D} }
 :root[data-theme="dark"]{--dr-b:#2F6596;--dr-on:#FFFFFF;--dr-h:#1C252D}
+/* v42: the trial mode: a violet band that never goes away; windows open under it */
+:root{--pb:#6B3FA0;--pb-on:#FFFFFF}
+.pb{flex:none;display:flex;align-items:center;gap:8px;margin:0 calc(-1 * max(16px,env(safe-area-inset-right,0px))) 0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:6px 12px;background:var(--pb);color:var(--pb-on)}
+.pb span{flex:1 1 0;min-width:0}
+.pb b{display:block;font:700 19px/1.05 var(--f-display);letter-spacing:.05em}
+.pb small{display:block;margin-top:2px;font-size:13px;line-height:1.2}
+.pb .btn{flex:none;min-height:42px;padding:0 12px;border-color:var(--pb-on);background:transparent;color:var(--pb-on);font-size:16px}
+body.pb-on{display:flex;flex-direction:column}
+body.pb-on>#app,body.pb-on>#desk{flex:1 1 0;min-height:0;height:auto}
+body.pb-on>#app{width:100%}
+body.pb-on>.dlg,body.pb-on>.fxd,body.pb-on>.modal,body.pb-on>.qsh{top:var(--pbh,60px)}
+body.pb-on .fxd-box,body.pb-on #ivf .dlg-box,body.pb-on #ivm .dlg-box,body.pb-on #ivr .dlg-box,body.pb-on #rt .dlg-box{max-height:calc(100dvh - 32px - var(--pbh,60px))}
+body.is-desk .pb{margin:0;padding:6px 20px;gap:10px}
+body.is-desk .pb span{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 12px}
+body.is-desk .pb small{margin:0;font-size:15px}
+.sync.pbs::before{background:var(--pb)}
+@media (max-width: 400px){ .pb{padding:6px 10px;gap:6px} .pb .btn{padding:0 9px;font-size:15px} .pb b{font-size:17px} .pb small{font-size:12.5px} }
+body:not(.is-desk) #pb-new{display:none}   /* phone: in the account window */
+.pb-wait{position:fixed;inset:0;z-index:60;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;background:var(--bg);color:var(--ink);text-align:center}
+.pb-wait b{font:700 26px/1.1 var(--f-display)}
+.pb-wait p{margin:0;max-width:34ch;color:var(--muted);line-height:1.4}
+.pb-wait i{width:44px;height:44px;border:5px solid var(--line);border-top-color:var(--pb);border-radius:50%;animation:pbr 1s linear infinite}
+@keyframes pbr{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion: reduce){ .pb-wait i{animation:none} }
+#ac-proba,#ac-pbout{border-color:var(--pb)}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--pb:#7E54B8} }
+:root[data-theme="dark"]{--pb:#7E54B8}
 </style>
 </head>
 <body>
+<div id="pb" class="pb" role="status" hidden><span><b>MOD DE PROBĂ</b><small>nimic nu ajunge în datele reale</small></span><button type="button" class="btn" id="pb-new">De la capăt</button><button type="button" class="btn" id="pb-out">Ieși din probă</button></div>
+<div id="pb-wait" class="pb-wait" role="status" hidden><i aria-hidden="true"></i><b id="pb-wait-t">Se face copia datelor pentru probă…</b><p>Datele reale nu se schimbă. Aplicația repornește singură.</p></div>
 <div id="upd" class="upd" role="status" hidden><span id="upd-t"></span><button type="button" class="btn" id="upd-go">Actualizează acum</button></div>
 <div id="app">
   <!-- HOME -->
@@ -1972,6 +2001,9 @@ div.frq-h{grid-template-columns:minmax(0,1fr);cursor:default}
       <button type="button" class="btn" id="ac-pass">Schimbă parola</button>
       <button type="button" class="btn" id="ac-rights" hidden>Utilizatori și drepturi</button>
       <button type="button" class="btn" id="ac-firma" hidden>Date firmă (antet, conturi)</button>
+      <button type="button" class="btn" id="ac-proba" hidden>Intră în modul de probă</button>
+      <button type="button" class="btn" id="ac-pbout" hidden>Ieși din modul de probă</button>
+      <button type="button" class="btn danger" id="ac-pbnew" hidden>Șterge proba și ia o copie nouă</button>
       <button type="button" class="btn danger" id="ac-out">Ieși din cont</button>
       <button type="button" class="btn ver" id="ac-ver">Versiunea</button>
       <p class="who ac-vmsg" id="ac-vmsg" hidden></p>
@@ -2497,8 +2529,11 @@ const DW_QTY = 'Calcule la dictare: „plus”, „minus”, „ori”, „împ�
 const LS_ROWS = 'inv_rows_v1', LS_DRAFT = 'inv_draft', LS_EXP = 'inv_last_export';
 
 /* ---------- small helpers ---------- */
-function lsGet(k){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; }catch(e){ return null; } }
-function lsSet(k, v){ try{ if(v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
+const PROBA = (() => { try{ return localStorage.getItem('proba_on') === '1'; }catch(e){ return false; } })();
+// the same for both: phone or PC version, hidden buttons, the BNR rates, the version before an update; the rest (drafts, sync marks) apart
+const PB_SAME = new Set(['inv_view', 'inv_hidden_chips', 'q_view', 'fx_bnr', 'app_ver_from']), lsKey = k => PROBA && !PB_SAME.has(k) ? 'proba.' + k : k;
+function lsGet(k){ try{ const v = localStorage.getItem(lsKey(k)); return v ? JSON.parse(v) : null; }catch(e){ return null; } }
+function lsSet(k, v){ try{ k = lsKey(k); if(v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DIAC = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
 const up = s => String(s == null ? '' : s).toLocaleUpperCase('ro-RO');
@@ -2604,7 +2639,154 @@ const FB_CONFIG = {
 const FB_VER = '13.4.0';
 const LS_WM = 'fb_wm', LS_PEND = 'fb_pending', LS_MIG = 'fb_migrated';
 const ROW_F = ['seria', 'brand', 'buc', 'loc', 'obs'];
-const FB = window.__FB_ADAPTER || firebaseAdapter();
+const PB_N = 1e6;   // the numbers of the trial, inside
+/* ---------- the trial mode (v42): the whole app on a copy of the data kept only on this device ----------
+   PROBA is read once, when the app opens. In the trial the app gets this store in place of Firebase (which is not even loaded), so
+   nothing done here can reach the shared stock, the documents or their numbers. The numbers of the trial start again from 000001 in
+   their own series; inside they are counted from a million, so they stay apart from the copied documents and after them. */
+const PB_DB = {
+  open(){ return this.p || (this.p = new Promise((res, rej) => { const r = indexedDB.open('inventar-proba', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('date'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); })); },
+  async get(k){ const d = await this.open(); return new Promise((res, rej) => { const q = d.transaction('date').objectStore('date').get(k); q.onsuccess = () => res(q.result === undefined ? null : q.result); q.onerror = () => rej(q.error); }); },
+  async all(){ const d = await this.open(); return new Promise((res, rej) => { const out = [], q = d.transaction('date').objectStore('date').openCursor();
+    q.onsuccess = () => { const c = q.result; if(c){ out.push([c.key, c.value]); c.continue(); } else res(out); }; q.onerror = () => rej(q.error); }); },
+  // all of them or none: a copy that could not be written whole leaves the trial from before as it was
+  async put(list, clear){ const d = await this.open(); return new Promise((res, rej) => { const t = d.transaction('date', 'readwrite'), s = t.objectStore('date');
+    if(clear) s.clear(); list.forEach(([k, v]) => s.put(v, k)); t.oncomplete = () => res(); t.onerror = t.onabort = () => rej(t.error || new Error('idb')); }); },
+};
+const pbClone = x => x === undefined ? null : JSON.parse(JSON.stringify(x));
+function probaAdapter(){
+  const S_ = {}, subs = new Set(), plain = x => !!x && typeof x === 'object' && !Array.isArray(x) && !x.__inc && !x.__st;
+  let meta = null, last = 0, seq = 0, bc = null;
+  const col = c => S_[c] || (S_[c] = {}), tick = () => { last = Math.max(Date.now(), last + 1); return last; };
+  const deep = (a, b) => { const r = Object.assign({}, a); Object.entries(b).forEach(([k, v]) => { r[k] = v && v.__inc ? (+r[k] || 0) + v.q : v && v.__st ? Date.now() : plain(v) && plain(r[k]) ? deep(r[k], v) : v; }); return r; };
+  const tell = ch => setTimeout(() => subs.forEach(f => { try{ f(ch); }catch(e){ console.error(e); } }), 0);
+  // the writes, as Firestore does them: whole documents, or merged field by field; pieces are added or taken away
+  function apply(ops){
+    const ch = [];
+    ops.forEach(o => {
+      const id = o.id || 'p' + Date.now() + '-' + (++seq), old = col(o.col)[id], d = Object.assign({}, o.data); delete d.su; delete d.st;
+      const x = pbClone(deep(o.merge && old ? old : {}, d)); x.suMs = tick(); col(o.col)[id] = x; ch.push([o.col, id, x]);
+    });
+    return ch;
+  }
+  const keep = ch => { if(bc) try{ bc.postMessage({ch}); }catch(e){} tell(ch); return PB_DB.put(ch.map(([c, id, x]) => [c + '/' + id, x])); };
+  const listen = (c, since, cb) => {
+    const f = ch => { const x = ch.filter(y => y[0] === c); if(x.length) cb(x.map(y => ({id:y[1], data:pbClone(y[2]), pending:false})), {fromCache:false}); };
+    setTimeout(() => cb(Object.entries(col(c)).filter(([, d]) => (d.suMs || 0) > since).map(([id, d]) => ({id, data:pbClone(d), pending:false})), {fromCache:false}), 0);
+    subs.add(f); return () => subs.delete(f);
+  };
+  const watch = (c, id, cb) => { const f = ch => { if(ch.some(y => y[0] === c && y[1] === id)) cb(pbClone(col(c)[id] || null)); }; setTimeout(() => cb(pbClone(col(c)[id] || null)), 0); subs.add(f); return () => subs.delete(f); };
+  const cached = async c => Object.entries(col(c)).map(([id, d]) => ({id, data:pbClone(d)}));
+  const histIn = o => Object.entries(col('istoric')).map(([id, d]) => Object.assign({id}, d)).filter(d => (!o.from || d.t >= o.from) && (!o.to || d.t < o.to) && (!o.seria || d.seria === o.seria))
+    .sort((a, b) => b.t - a.t || (a.id < b.id ? 1 : -1));
+  const no = async () => { throw Object.assign(new Error('proba'), {code:'proba'}); };
+  return {
+    async init(){
+      const all = await PB_DB.all(); meta = (all.find(x => x[0] === '_meta') || [])[1]; if(!meta) throw Object.assign(new Error('proba'), {code:'proba-gol'});
+      PBM.meta = meta;
+      all.forEach(([k, v]) => { if(k === '_meta') return; const i = k.indexOf('/'); col(k.slice(0, i))[k.slice(i + 1)] = v; if((v.suMs || 0) > last) last = v.suMs; });
+      try{ bc = new BroadcastChannel('inventar-proba'); bc.onmessage = e => { const m = e.data || {}; if(m.nou){ location.reload(); return; } (m.ch || []).forEach(([c, id, x]) => { col(c)[id] = x; if(x.suMs > last) last = x.suMs; }); tell(m.ch || []); }; }catch(e){ bc = null; }
+    },
+    serverTime(){ return {__st:1}; }, inc(q){ return {__inc:1, q}; },
+    currentUser(){ return meta && meta.user; }, onAuth(cb){ setTimeout(() => cb(meta.user), 0); return () => {}; },
+    signIn:no, signOut:no, setName:no, changePassword:no, resetPassword:no,
+    cachedRows(){ return cached('rulmenti'); }, listenRows(since, cb){ return listen('rulmenti', since, cb); },
+    commit(ops){ return keep(apply(ops)); }, async waitPending(){},
+    async history(o){
+      if(o.rids && o.rids.length){ const s = new Set(o.rids); return {items:pbClone(histIn({}).filter(d => s.has(d.rid)).slice(0, o.max)), last:null, fromCache:false}; }
+      let l = histIn(o); if(o.after) l = l.slice(l.findIndex(d => d.id === o.after) + 1);
+      l = l.slice(0, o.max); return {items:pbClone(l), last:l.length ? l[l.length - 1].id : null, fromCache:false};
+    },
+    async histCount(from, to){ return histIn({from, to}).length; }, async histFirst(){ const l = histIn({}); return l.length ? l[l.length - 1].t : null; },
+    cachedCol(c){ return cached(c); }, listenCol(c, since, cb){ return listen(c, since, cb); }, watchDoc(c, id, cb){ return watch(c, id, cb); },
+    async putDoc(c, id, data, merge){ await keep(apply([{col:c, id, data, merge}])); },
+    async issue(kind, build, guard){
+      for(const g of [].concat(guard || [])) if(!g.ok(pbClone(col(g.col)[g.id] || null))) throw Object.assign(new Error('changed'), {code:'state'});
+      const n = (+(col('setari').numere || {})[kind] || PB_N) + 1, ops = build(n);
+      await keep(apply([{col:'setari', id:'numere', data:{[kind]:n}, merge:true}].concat(ops))); return n;
+    },
+    watchRights(em, cb){ return watch('drepturi', em, cb); }, async listRights(){ return Object.entries(col('drepturi')).map(([email, v]) => Object.assign({email}, pbClone(v))); },
+    async setRights(em, data){ await keep(apply([{col:'drepturi', id:em, data, merge:true}])); }, async adminProbe(){ return true; },
+  };
+}
+/* going in and out: only for administrators; the app starts again each time, so the two never mix */
+const PBM = {meta:null, busy:false};
+const pbWhen = t => { const d = new Date(t || 0); return hDate(t) + ', ' + p2(d.getHours()) + ':' + p2(d.getMinutes()); };
+const pbSes = (k, v) => { try{ if(v === undefined) return sessionStorage.getItem(k); if(v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); }catch(e){} return null; };
+const pbFlag = on => { try{ if(on) localStorage.setItem('proba_on', '1'); else localStorage.removeItem('proba_on'); return !on || localStorage.getItem('proba_on') === '1'; }catch(e){ return false; } };
+function pbWait(on, txt){ const e = $('#pb-wait'); e.hidden = !on; if(txt) $('#pb-wait-t').textContent = txt; }
+function pbBand(){
+  const e = $('#pb'); e.hidden = !PROBA; document.body.classList.toggle('pb-on', PROBA); if(!PROBA) return;
+  const f = () => document.documentElement.style.setProperty('--pbh', Math.round(e.getBoundingClientRect().bottom) + 'px'); f(); window.addEventListener('resize', f); setTimeout(f, 300);
+}
+// what is still open and not saved would be lost when the app starts again
+function pbOpenWork(){ const e = FX.page === 'ed' ? FX.ed : null; return e && e.mode === 'edit' ? 'Aveți deschis un document modificat și nesalvat. Salvați-l sau renunțați la modificări, apoi încercați din nou.' : ''; }
+async function pbEnter(){
+  if(PROBA || !RT.admin || PBM.busy) return;
+  $('#acct').hidden = true;
+  if(C.pending > 0){ toast(`${C.pending === 1 ? 'O modificare nu a ajuns' : C.pending + ' modificări nu au ajuns'} încă în stocul comun. Așteptați să se trimită, apoi intrați în probă.`, 'err'); return; }
+  const w = pbOpenWork(); if(w){ toast(w, 'err'); return; }
+  let m = null; try{ m = await PB_DB.get('_meta'); }catch(e){}
+  if(m && (!m.user || lowEm(m.user.email) !== lowEm(me().em))) m = null;
+  fxAsk('Intrați în modul de probă?', '<p>Lucrați pe o copie a stocului, a clienților și a documentelor, păstrată doar pe acest aparat. Nimic din ce faceți în probă nu ajunge în datele reale.</p>' +
+    '<p>Documentele de probă au serii separate, de la 000001 (de exemplu „PROBĂ CJ 000001”), iar pe PDF scrie „PROBĂ – FĂRĂ VALOARE”.</p>' +
+    (m ? `<p>Aveți o probă începută din datele de la ${esc(pbWhen(m.at))}. O probă nouă o șterge pe cea veche.</p>` : ''),
+    (m ? [{l:'Continuă proba începută', fn:pbGo}, {l:'Probă nouă, cu datele de acum', fn:() => { pbCopy(); }}] : [{l:'Intră în modul de probă', fn:() => { pbCopy(); }}]).concat([{l:'Înapoi'}]));
+}
+function pbGo(){ if(!pbFlag(true)){ toast('Acest aparat nu păstrează date pentru probă (fereastră privată?).', 'err'); return; } pbSes('proba_vazut', '1'); location.reload(); }
+// the copy: what the app has in memory now, after the server answered (or, without internet, the copy on this device)
+async function pbCopy(){
+  if(PROBA || PBM.busy) return; PBM.busy = true; pbWait(true, 'Se face copia datelor pentru probă…');
+  const fail = t => { PBM.busy = false; pbSes('proba_nou', null); pbWait(false); toast(t, 'err'); };
+  try{
+    if(!RT.admin) for(let i = 0; i < 40 && !RT.admin; i++) await new Promise(r => setTimeout(r, 250));
+    if(!RT.admin){ fail('Modul de probă e doar pentru administratori.'); return; }
+    fxEnsure();
+    const has = () => C.ready && FX.ready && FX.bready, sure = () => has() && !C.fromCache && ['documente', 'bonuri', 'clienti', 'firma'].every(k => FX.syn[k]), t0 = Date.now();
+    while(!sure() && Date.now() - t0 < (navigator.onLine ? 20000 : 3000)) await new Promise(r => setTimeout(r, 150));
+    if(!has() || C.error || FX.err === 'net'){ fail('Datele nu s-au încărcat încă. Verificați internetul și încercați din nou.'); return; }
+    const now = Date.now(), m = me(), out = [['_meta', {user:{email:m.em, displayName:m.nm}, at:now, ver:APP_VER}]], put = (c, id, d) => out.push([c + '/' + id, Object.assign({suMs:now}, pbClone(d))]);
+    Object.entries(docsMap).forEach(([id, r]) => { const d = Object.assign({}, r, {n:numOrNull(r.buc)}); delete d.buc; put('rulmenti', id, d); });
+    Object.entries(FX.docs).forEach(([id, d]) => put('documente', id, d));
+    Object.entries(FX.bons).forEach(([id, d]) => put('bonuri', id, d));
+    Object.entries(FX.clients).forEach(([id, d]) => put('clienti', id, d));
+    if(FX.firma) put('setari', 'firma', FX.firma);
+    put('setari', 'numere', Object.fromEntries(Object.keys(SERIE).map(k => [k, PB_N])));
+    put('drepturi', lowEm(m.em), {admin:true, nm:m.nm});
+    await PB_DB.put(out, true);
+    try{ Object.keys(localStorage).filter(k => k.startsWith('proba.')).forEach(k => localStorage.removeItem(k)); localStorage.setItem('proba.' + LS_ADM, JSON.stringify(lowEm(m.em))); }catch(e){}
+    try{ const b = new BroadcastChannel('inventar-proba'); b.postMessage({nou:1}); b.close(); }catch(e){}
+    pbSes('proba_nou', null); PBM.busy = false; pbGo(); if(!PROBA && !pbSes('proba_vazut')) pbWait(false);
+  }catch(e){ console.error('proba', e); fail('Copia pentru probă nu s-a putut face pe acest aparat. Datele reale nu au fost atinse.'); }
+}
+const pbLeave = () => { pbFlag(false); pbSes('proba_vazut', null); location.reload(); };
+function pbOut(){
+  $('#acct').hidden = true;
+  fxAsk('Ieșiți din modul de probă?', '<p>Reveniți la datele reale. Proba rămâne pe acest aparat și o puteți continua din butonul cu numele dumneavoastră.</p>', [{l:'Ieși din probă', fn:pbLeave}, {l:'Înapoi'}]);
+}
+function pbNew(){
+  $('#acct').hidden = true;
+  fxAsk('Luați proba de la capăt?', '<p>Tot ce ați făcut în probă se șterge și se ia o copie nouă a datelor reale. Datele reale nu se schimbă.</p>',
+    [{l:'Șterge proba și ia o copie nouă', cls:'danger', fn:() => { pbSes('proba_nou', '1'); pbLeave(); }}, {l:'Înapoi'}]);
+}
+// opened again later: said once, so that nobody works in the trial thinking it is the real one (or the other way round)
+function pbStart(){
+  if(!PROBA){ if(pbSes('proba_nou')) pbCopy(); return; }
+  if(pbSes('proba_vazut')) return;
+  fxAsk('Sunteți în modul de probă', `<p>Aplicația e deschisă pe o copie din ${esc(pbWhen(PBM.meta && PBM.meta.at))}. Ce faceți aici nu ajunge în datele reale.</p>`,
+    [{l:'Continuă proba', fn:() => { pbSes('proba_vazut', '1'); }}, {l:'Ieși din probă', fn:pbLeave}]);
+}
+function bindProba(){
+  pbBand();
+  $('#ac-proba').addEventListener('click', pbEnter);
+  ['#pb-out', '#ac-pbout'].forEach(x => $(x).addEventListener('click', pbOut));
+  ['#pb-new', '#ac-pbnew'].forEach(x => $(x).addEventListener('click', pbNew));
+  if(PROBA) ['#ac-name', '#ac-pass', '#ac-out'].forEach(x => { $(x).hidden = true; });
+  ['#ac-pbout', '#ac-pbnew'].forEach(x => { $(x).hidden = !PROBA; });
+  if(!PROBA && pbSes('proba_nou')) pbWait(true, 'Se ia o copie nouă a datelor reale…');
+}
+const FB = PROBA ? probaAdapter() : window.__FB_ADAPTER || firebaseAdapter();
 const C = {ready:false, user:null, fromCache:true, error:'', pending:+(lsGet(LS_PEND) || 0), unsub:null};
 let docsMap = {}, sortedCache = null;
 
@@ -2836,6 +3018,7 @@ function importRows(list, replace, note, adds){
 
 function syncState(){
   if(C.error) return {cls:'err', txt:C.error};
+  if(PROBA) return {cls:'pbs', txt:'Probă · copie din ' + (PBM.meta ? pbWhen(PBM.meta.at) : '')};
   if(!C.ready) return {cls:'', txt:'Se încarcă stocul comun…'};
   const off = !navigator.onLine || C.fromCache;
   if(C.pending > 0) return off
@@ -3868,6 +4051,7 @@ function buildWorkbook(rows){
   XLSX.utils.book_append_sheet(wb, ws, 'Stoc rulmenti');
   return XLSX.write(wb, {bookType:'xlsx', type:'array'});
 }
+const pbName = n => PROBA ? 'PROBA - ' + n : n;
 function downloadBlob(blob, name){
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = name; a.rel = 'noopener';
@@ -3881,7 +4065,7 @@ function exportXlsx(){
   if(!window.XLSX){ toast('Modulul Excel nu s-a încărcat. Redeschide aplicația.', 'err'); return; }
   let buf;
   try{ buf = buildWorkbook(rows); }catch(e){ toast('Nu am putut crea fișierul Excel.', 'err'); return; }
-  const name = 'inventar-rulmenti-' + ymd() + '.xlsx';
+  const name = pbName('inventar-rulmenti-' + ymd() + '.xlsx');
   const type = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
   const blob = new Blob([buf], {type});
   let file = null;
@@ -4245,19 +4429,21 @@ async function lgSubmit(){
 }
 async function startCloud(){
   try{ await FB.init(FB_CONFIG); }
-  catch(e){ showLogin('fail', 'Nu pot porni legătura cu stocul comun. La prima deschidere, aplicația are nevoie de internet.'); return; }
+  catch(e){ if(PROBA){ pbLeave(); return; } showLogin('fail', 'Nu pot porni legătura cu stocul comun. La prima deschidere, aplicația are nevoie de internet.'); return; }
   FB.onAuth(user => {
     C.user = user;
+    if(!user && pbSes('proba_nou')){ pbSes('proba_nou', null); pbWait(false); }
     if(!user){ stopRows(); stopRights(); stopFact(); docsMap = {}; invalidate(); showLogin('login'); return; }
     startRows(); startRights(); startFact();
     if(!user.displayName) showLogin('name'); else enterApp();
+    pbStart();
   });
 }
 function acErr(msg){ const e = $('#ac-err'); e.hidden = !msg; e.textContent = msg || ''; }
 function openAcct(){ AC.mode = 'main'; AC.outArm = false; renderAcct(); $('#acct').hidden = false; }
 function renderAcct(){
   const m = me(), main = AC.mode === 'main', name = AC.mode === 'name';
-  $('#ac-who').textContent = (m.nm && m.nm !== m.em ? m.nm + ' · ' : '') + m.em;
+  $('#ac-who').textContent = (m.nm && m.nm !== m.em ? m.nm + ' · ' : '') + m.em + (PROBA && PBM.meta ? ' · mod de probă, copie din ' + pbWhen(PBM.meta.at) : '');
   $('#ac-main').hidden = !main; $('#ac-form').hidden = main;
   $('#ac-out').textContent = AC.outArm ? 'Confirmă ieșirea din cont' : 'Ieși din cont';
   $('#ac-out').classList.toggle('armed', AC.outArm);
@@ -4298,7 +4484,7 @@ async function acOut(){
 
 /* ---------- app version: shown in the account window; a tap checks the site for a newer one and restarts into it ---------- */
 // keep the same number in sw.js (const VERSION); every update goes up by one: 1.0, 2.0, 3.0 ...
-const APP_VER = '41.0', LS_VER = 'app_ver_from';
+const APP_VER = '42.0', LS_VER = 'app_ver_from';
 let verBusy = false;
 const verNum = v => parseFloat(v) || 0;
 function verMsg(msg){ const e = $('#ac-vmsg'); e.hidden = !msg; e.textContent = msg || ''; }
@@ -4554,8 +4740,8 @@ const HDB = {
       r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
     }));
   },
-  async get(k){ const d = await this.open(); return new Promise(res => { const q = d.transaction('luni').objectStore('luni').get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); },
-  async put(k, v){ const d = await this.open(); return new Promise(res => { const t = d.transaction('luni', 'readwrite'); t.objectStore('luni').put(v, k); t.oncomplete = t.onerror = () => res(); }); },
+  async get(k){ if(PROBA) return null; const d = await this.open(); return new Promise(res => { const q = d.transaction('luni').objectStore('luni').get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); },
+  async put(k, v){ if(PROBA) return; const d = await this.open(); return new Promise(res => { const t = d.transaction('luni', 'readwrite'); t.objectStore('luni').put(v, k); t.oncomplete = t.onerror = () => res(); }); },
 };
 async function fetchRange(from, to){
   const out = []; let after = null;
@@ -4621,6 +4807,7 @@ function histSheet(list){
   return ws;
 }
 function deliverXlsx(buf, name, extra){
+  name = pbName(name);
   extra = extra || '';
   const type = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', blob = new Blob([buf], {type});
   let file = null;
@@ -5369,7 +5556,7 @@ function applyRights(){
   const set = (sel, show) => { const e = $(sel); if(e) e.hidden = !show; };
   set('#hm-import', imp); set('#dk-imp', imp);
   set('#hm-inv', inv); set(".dk-nav [data-v='nv']", inv);
-  set('#ac-rights', RT.admin && RT.mode === 'on');
+  set('#ac-rights', RT.admin && RT.mode === 'on' && !PROBA); set('#ac-proba', RT.admin && !PROBA);
   const fct = can('fact') || can('bon');
   set('#hm-fact', fct); set(".dk-nav [data-v='fc']", fct); set('#ac-firma', RT.admin && RT.mode === 'on');
   if(!fct){
@@ -5686,15 +5873,21 @@ function partyLines(p, seller, lg){
   return out;
 }
 // a big diagonal word over each page: PREVIZUALIZARE (nothing issued) or ANULATĂ
-function pdfMark(pdf, text, col, W, H, size){
+// the trial: over each page and written once more at the bottom, so that it also shows on a copy
+function pdfProba(pdf, W, H, two){
+  pdfMark(pdf, 'PROBĂ – FĂRĂ VALOARE', [107, 63, 160], W, H, two ? 48 : 58, two ? 30 : 0, 0.24);
+  for(let p = 1; p <= pdf.getNumberOfPages(); p++){ pdf.setPage(p); pdf.setFont('Bw', 'bold'); pdf.setFontSize(10); pdf.setTextColor(107, 63, 160); pdf.text('PROBĂ – FĂRĂ VALOARE', 12, H - 6); }
+}
+function pdfMark(pdf, text, col, W, H, size, sh, op){
+  sh = sh || 0;
   const pages = pdf.getNumberOfPages();
   for(let p = 1; p <= pages; p++){
     pdf.setPage(p);
     let gs = false;
-    try{ pdf.setGState(new pdf.GState({opacity:0.13})); gs = true; }catch(e){}
+    try{ pdf.setGState(new pdf.GState({opacity:op || 0.13})); gs = true; }catch(e){}
     pdf.setFont('Bw', 'bold'); pdf.setFontSize(size); pdf.setTextColor(...(gs ? col : [232, 232, 232]));
     const w = pdf.getTextWidth(text), k = Math.SQRT1_2;
-    pdf.text(text, W / 2 - w / 2 * k + size * 0.12, H / 2 + w / 2 * k + size * 0.12, {angle:45});
+    pdf.text(text, W / 2 - w / 2 * k + size * 0.12 - sh, H / 2 + w / 2 * k + size * 0.12 - sh, {angle:45});
     if(gs) try{ pdf.setGState(new pdf.GState({opacity:1})); }catch(e){}
   }
 }
@@ -6008,6 +6201,7 @@ async function docPDFd(d, firma, o, lv){
     const ro = d.tip === 'FC' ? 'ANULATĂ' : 'ANULAT';
     pdfMark(pdf, L(ro, 'CANCELLED'), [190, 30, 30], W, H, BI ? 58 : 110);
   }
+  if(PROBA) pdfProba(pdf, W, H, o.mark || d.stare === 'anulata');
   return {blob:pdf.output('blob'), pages, y};
 }
 
@@ -6163,6 +6357,7 @@ async function bonPDF(b, P, o){
     pdf.text('Bon de comandă ' + b.serie + ' ' + b.nr + ' · doar pentru depozit · pagina ' + pg + ' din ' + pages, W - M, H - 6, {align:'right'});
   }
   if(o.mark) pdfMark(pdf, o.mark, [90, 98, 108], W, H, 64);
+  if(PROBA) pdfProba(pdf, W, H, !!o.mark);
   return pdf.output('blob');
 }
 /* ---------- Ofertare / Facturare ---------- */
@@ -6175,11 +6370,13 @@ async function bonPDF(b, P, o){
 // Bonuri de comandă (VAD BC): what the warehouse prepares, with shelves; ticked in the app by whoever prepares.
 // A line of a document is one product for the client; inside it keeps where its pieces come from (sur: one or
 // more shelves, or other bearings that replace it). Shelves and replacements show only in the app and on the bon.
-const SERIE = {OF:'VAD OF', PF:'VAD PF', FC:'VAD CJ', EX:'VAD EX', AV:'VAD AV', BC:'VAD BC'};
+const SERIE = PROBA ? {OF:'PROBĂ OF', PF:'PROBĂ PF', FC:'PROBĂ CJ', EX:'PROBĂ EX', AV:'PROBĂ AV', BC:'PROBĂ BC'}
+  : {OF:'VAD OF', PF:'VAD PF', FC:'VAD CJ', EX:'VAD EX', AV:'VAD AV', BC:'VAD BC'};
+const nrOf = n => String(n > PB_N ? n - PB_N : n).padStart(6, '0');
 const abroad = c => ((c && c.tara) || 'RO') !== 'RO';
 // the counter of a document: its type; an invoice to a client abroad has its own
 const serK = (tip, c) => tip === 'FC' && abroad(c) ? 'EX' : tip;
-const docK = d => d.tip === 'FC' && d.serie === SERIE.EX ? 'EX' : d.tip;
+const docK = d => d.tip === 'FC' && String(d.serie || '').endsWith(' EX') ? 'EX' : d.tip;
 const TIPN = {
   OF:{t:'Ofertă', a:'Oferta', art:'oferta', nou:'Ofertă nouă', em:'Emite oferta', pl:'Oferte'},
   PF:{t:'Proformă', a:'Proforma', art:'proforma', nou:'Proformă nouă', em:'Emite proforma', pl:'Proforme'},
@@ -6289,7 +6486,7 @@ const COUNTRIES = {RO:'România', AT:'Austria', BE:'Belgia', BG:'Bulgaria', CY:'
   MD:'Republica Moldova', UA:'Ucraina', RS:'Serbia', TR:'Turcia', GB:'Regatul Unit', CH:'Elveția', NO:'Norvegia', US:'Statele Unite', CN:'China'};
 const CLI_F = ['den', 'cui', 'rc', 'tvai', 'adr', 'loc', 'jud', 'cp', 'tara', 'tel', 'email'];
 const LS_WMD = 'fb_wm_documente', LS_WMC = 'fb_wm_clienti', LS_WMB = 'fb_wm_bonuri', LS_FXED = 'fx_draft';
-const FX = {docs:{}, clients:{}, bons:{}, firma:null, err:'', berr:'', ready:false, bready:false, un:[], cliOn:false, firmaOn:false, gen:0, nums:null, numsOn:false, bnr:'',
+const FX = {docs:{}, clients:{}, bons:{}, firma:null, err:'', berr:'', ready:false, bready:false, syn:{}, un:[], cliOn:false, firmaOn:false, gen:0, nums:null, numsOn:false, bnr:'',
   page:'list', ser:'', yr:'', mon:'', todo:'', monq:null, mo:false, more:'', anc:'', anci:-1, q:'', show:100, sel:'', bsel:'', bfrom:'', ed:null, edBuilt:false, busy:false, lw:null, pick:'', bdirty:false};
 
 /* dates: working days in Romania (weekends and legal holidays), for the 5 working days to send an invoice to SPV */
@@ -6452,7 +6649,8 @@ function syncCol(col, key, store, after, onErr){
     let wm = +(lsGet(key) || 0);
     if(!Object.keys(store).length) wm = 0;
     after();
-    return FB.listenCol(col, Math.max(0, wm - 60000), changes => {
+    return FB.listenCol(col, Math.max(0, wm - 60000), (changes, meta) => {
+      if(!(meta && meta.fromCache)) FX.syn[col] = true;
       let max = +(lsGet(key) || 0);
       changes.forEach(({id, data, pending}) => { store[id] = data; if(!pending && data.suMs > max) max = data.suMs; });
       lsSet(key, max); after();
@@ -6473,7 +6671,7 @@ function startFact(){
 function stopFact(){
   FX.gen++;
   FX.un.forEach(u => { try{ u(); }catch(e){} });
-  Object.assign(FX, {docs:{}, clients:{}, bons:{}, firma:null, err:'', berr:'', ready:false, bready:false, un:[], cliOn:false, firmaOn:false, nums:null, numsOn:false, bnr:'', page:'list', sel:'', bsel:'', bfrom:'', ed:null, edBuilt:false, busy:false, lw:null, pick:''});
+  Object.assign(FX, {docs:{}, clients:{}, bons:{}, firma:null, err:'', berr:'', ready:false, bready:false, syn:{}, un:[], cliOn:false, firmaOn:false, nums:null, numsOn:false, bnr:'', page:'list', sel:'', bsel:'', bfrom:'', ed:null, edBuilt:false, busy:false, lw:null, pick:''});
   rzReset();
 }
 function fxEnsure(){
@@ -6484,7 +6682,7 @@ function fxEnsure(){
   }
   if(!FX.firmaOn){
     FX.firmaOn = true;
-    try{ FX.un.push(FB.watchDoc('setari', 'firma', v => { if(gen !== FX.gen) return; FX.firma = v; if(FX.page === 'doc') fxRender(); }, () => {})); }catch(e){}
+    try{ FX.un.push(FB.watchDoc('setari', 'firma', v => { if(gen !== FX.gen) return; FX.firma = v; FX.syn.firma = true; if(FX.page === 'doc') fxRender(); }, () => {})); }catch(e){}
   }
   // the counters of the numbers: the editor shows the number a document will get (not reserved: a colleague may take it first)
   if(!FX.numsOn){
@@ -6492,7 +6690,7 @@ function fxEnsure(){
     try{ FX.un.push(FB.watchDoc('setari', 'numere', v => { if(gen !== FX.gen) return; FX.nums = v || {}; edNr(); }, () => {})); }catch(e){}
   }
 }
-const nextN = tip => FX.nums ? String(((+FX.nums[tip]) || 0) + 1).padStart(6, '0') : '';
+const nextN = tip => FX.nums ? nrOf(((+FX.nums[tip]) || 0) + 1) : '';
 const nextNr = tip => nextN(tip) ? SERIE[tip] + ' ' + nextN(tip) : '';
 /* the BNR exchange rate of a day, from cursbnr.ro (free, no key, at most 30 questions a minute): the last rate BNR
    published on or before that day (weekends and holidays: the one before). BNR publishes after 13:00 on banking days. */
@@ -6621,7 +6819,7 @@ const chipsHtml = d => fxChips(d).map(([k, l]) => `<span class="fst${k ? ' ' + k
 const isOff = d => ['anulata', 'transf', 'facturat', 'revenit', 'scazut'].includes(d.stare) || stoAll(d) || (d.tip === 'OF' && d.stare === 'activa' && (d.valab || '') < todayS());
 function fxMatch(d, q){
   const c = d.client || {};
-  return [c.den, c.cui, c.tvai, d.serie + d.nr, d.nr, String(d.n || ''), d.tloc, d.ord ? d.ord.serie + d.ord.nr : ''].some(v => compact(v).includes(q)) ||
+  return [c.den, c.cui, c.tvai, d.serie + d.nr, d.nr, String(+d.nr || ''), d.tloc, d.ord ? d.ord.serie + d.ord.nr : ''].some(v => compact(v).includes(q)) ||
     (d.linii || []).some(l => compact(l.den).includes(q) || (l.seria && compact(l.seria).startsWith(q)) || lineSur(l).some(s => s.seria && compact(s.seria).startsWith(q)));
 }
 const partyName = d => d.tip === 'AV' && d.motiv === 'T' ? 'Transfer spre ' + (d.tloc || '') : ((d.client && d.client.den) || '–');
@@ -6732,7 +6930,7 @@ function regNote(it){
   return '';
 }
 const regWho = it => isBonIt(it) ? (it.d.client && it.d.client.den) || 'Fără client' : partyName(it.d);
-const shortNr = d => String(+d.n || d.nr || '').padStart(3, '0');
+const shortNr = d => (PROBA && String(d.serie).startsWith('PROBĂ') ? 'P' : '') + String(+d.nr || d.nr || '').padStart(3, '0');
 const itAttr = it => isBonIt(it) ? `data-bcard="${esc(it.id)}"` : `data-doc="${esc(it.id)}"`;
 const itOff = it => regOff(it);
 function regTiles(v){
@@ -6789,7 +6987,7 @@ const offNote = s => s.off ? `<small> · ${s.off === 1 ? '1 anulat' + (FX.ser ==
 function regTable(v){
   const rows = v.list.slice(0, FX.show), s = regSum(v.list), k = FX.todo === 'avf' ? 'AV' : FX.todo === 'bon' ? 'BC' : FX.todo ? 'FC' : FX.ser;
   const cur = c => s.curs.length > 1 || (s.curs[0] && s.curs[0] !== 'RON') || c !== 'RON' ? ' ' + esc(c) : '';
-  const nr = it => esc(FX.todo ? it.d.serie + ' ' + it.d.nr : it.d.nr), st = it => { const x = regSt(it); return `<td class="dr-s ${x[0]}">${regDot(x[0], x[1])}${esc(x[1])}</td>`; };
+  const nr = it => esc(FX.todo || PROBA ? it.d.serie + ' ' + it.d.nr : it.d.nr), st = it => { const x = regSt(it); return `<td class="dr-s ${x[0]}">${regDot(x[0], x[1])}${esc(x[1])}</td>`; };
   const cl = it => { const n = regNote(it); return `<td class="dr-c"><b>${esc(regWho(it))}</b>${n ? ` <span>· ${esc(n)}</span>` : ''}</td>`; };
   const money = it => { const m = regMoney(it); return m ? `<td class="num p2">${m2(m.b)}${cur(m.mon)}</td><td class="num p2">${m2(m.t)}${cur(m.mon)}</td><td class="num tt">${m2(m.s)}${cur(m.mon)}</td>` : '<td></td><td></td><td></td>'; };
   const H = {BC:'<th>Din</th><th class="num">Poziții</th><th class="num">Bucăți</th><th>Stare</th>', AV:'<th class="num">Bucăți</th><th class="num">Fără TVA</th><th>Stare</th>'}[k] ||
@@ -6922,7 +7120,7 @@ function orderChain(id){
 function chainHtml(id){
   if(!fxCan()) return '';
   const c = orderChain(id); if(c.length < 2) return '';
-  const sh = !D.on && c.length > 2, nm = it => (sh ? {OF:'Of.', PF:'Pf.', BC:'Bon', AV:'Av.', FC:it.d.sto ? 'Storno' : 'F.', EX:it.d.sto ? 'Storno EX' : 'F. EX'}[it.k] : kindLab(it) + (it.k === 'EX' ? ' EX' : '')) + ' ' + (+it.d.n || esc(it.d.nr));
+  const sh = !D.on && c.length > 2, nm = it => (sh ? {OF:'Of.', PF:'Pf.', BC:'Bon', AV:'Av.', FC:it.d.sto ? 'Storno' : 'F.', EX:it.d.sto ? 'Storno EX' : 'F. EX'}[it.k] : kindLab(it) + (it.k === 'EX' ? ' EX' : '')) + ' ' + (+it.d.nr || esc(it.d.nr)) + (PROBA && !String(it.d.serie).startsWith('PROBĂ') ? ' (copie)' : '');
   return '<div class="dv-c"><span class="dv-cl">Aceeași comandă</span><span class="dv-cs">' + c.map((it, i) => {
     const on = it.id === id, off = regOff(it), t = `${kindLab(it)} ${it.d.serie} ${it.d.nr}${off ? ' (' + regSt(it)[1].toLowerCase() + ')' : ''}`;
     return (i ? `<i aria-hidden="true">${it.r !== c[i - 1].r ? '›' : '+'}</i>` : '') + `<button type="button" class="dv-s${on ? ' on' : ''}${off ? ' off' : ''}" ${isBonIt(it) ? 'data-bon' : 'data-go'}="${esc(it.id)}" title="${esc(t)}"${on ? ' aria-current="true"' : ''}>${nm(it)}</button>`;
@@ -8245,11 +8443,11 @@ const lineList = (d, sign) => (d.linii || []).flatMap(l => lineSur(l).filter(x =
   `<li>${esc(isSubst(l, x) ? prodName(x) + ' (în loc de ' + l.den + ')' : l.den)}${x.loc ? ' (' + esc(x.loc) + ')' : ''}: ${sign}${fmt(+x.q)} buc</li>`)).join('');
 function issueIntro(e, d){
   const key = serK(e.tip, d.client), n = nextNr(key), nr = (w, f) => n ? `${w} numărul <b>${esc(n)}</b>` : f;
-  if(e.tip === 'BC') return `Bonul ${nr('va primi', 'primește următorul număr din seria <b>VAD BC</b>')}. Se vede la toată echipa; cine pregătește marfa bifează în aplicație.`;
+  if(e.tip === 'BC') return `Bonul ${nr('va primi', 'primește următorul număr din seria <b>' + SERIE.BC + '</b>')}. Se vede la toată echipa; cine pregătește marfa bifează în aplicație.`;
   if(e.tip === 'FC') return `Factura ${nr('va primi', 'primește următorul număr din seria <b>' + SERIE[key] + '</b>')}. După emitere nu se mai poate modifica; până la trimiterea către client și în SPV se poate anula, după aceea se corectează prin stornare.`;
-  if(e.tip === 'PF') return `Proforma ${nr('va primi', 'primește următorul număr din seria <b>VAD PF</b>')}.`;
-  if(e.tip === 'AV') return `Avizul ${nr('va primi', 'primește următorul număr din seria <b>VAD AV</b>')}. După emitere nu se mai poate modifica, doar anula.`;
-  return `Oferta ${nr('va primi numărul intern', 'primește un număr intern din seria <b>VAD OF</b>')}. Numărul nu apare pe oferta trimisă clientului.`;
+  if(e.tip === 'PF') return `Proforma ${nr('va primi', 'primește următorul număr din seria <b>' + SERIE.PF + '</b>')}.`;
+  if(e.tip === 'AV') return `Avizul ${nr('va primi', 'primește următorul număr din seria <b>' + SERIE.AV + '</b>')}. După emitere nu se mai poate modifica, doar anula.`;
+  return `Oferta ${nr('va primi numărul intern', 'primește un număr intern din seria <b>' + SERIE.OF + '</b>')}. Numărul nu apare pe oferta trimisă clientului.`;
 }
 // a colleague issued first: the document got the next number; said in a window, so it is not missed
 function nrMoved(exp, got, what){
@@ -8400,7 +8598,7 @@ function issueErr(err, bon, ex){
 async function fxIssue(d0, exp, opt){
   let d = d0;
   const e = FX.ed; if(!e || FX.busy) return;
-  if(!navigator.onLine){ issueErr({code:'unavailable'}); return; }
+  if(!PROBA && !navigator.onLine){ issueErr({code:'unavailable'}); return; }
   FX.busy = true; edBar();
   const m = me(), now = Date.now(), kind = d.tip, key = serK(kind, d.client), src = e.src ? FX.docs[e.src] : null, c = docCalc(d);
   const T = kind === 'AV' && d.motiv === 'T', cl = T ? null : cliRec(d.client, e.cid), avize = (e.avize || []).slice();
@@ -8418,7 +8616,7 @@ async function fxIssue(d0, exp, opt){
   let made = null;
   try{
     await withTimeout(FB.issue(key, n => {
-      const nr = String(n).padStart(6, '0'), id = key + '-' + n, lab = TIPN[kind].a + ' ' + SERIE[key] + ' ' + nr;
+      const nr = nrOf(n), id = key + '-' + n, lab = TIPN[kind].a + ' ' + SERIE[key] + ' ' + nr;
       let so = {ops:[], local:[], creates:[]};
       if(kind === 'FC') so = stockOps(d, 'Factura ' + SERIE[key] + ' ' + nr + ' · ' + d.client.den + bnote, null, ret);
       else if(kind === 'AV' && d.motiv === 'R') so = stockOps(d, 'Retur la furnizor ' + SERIE.AV + ' ' + nr + ' · ' + d.client.den + bnote, 'aviz', ret);
@@ -8765,14 +8963,14 @@ function bindSto(){
 }
 async function fxIssueStorno(id, items, mot){
   const o = FX.docs[id]; if(!o || FX.busy) return;
-  if(!navigator.onLine){ issueErr({code:'unavailable'}); return; }
+  if(!PROBA && !navigator.onLine){ issueErr({code:'unavailable'}); return; }
   const m = me(), now = Date.now(), key = serK('FC', o.client), last = lastOf(key), sig = stoSig(o.stornata);
   const M = stoMake(o, id, items, mot, last && last.data > todayS() ? last.data : todayS()); if(!M) return;   // never before the last invoice
   FX.busy = true; fxRender();
   let made = null;
   try{
     await withTimeout(FB.issue(key, n => {
-      const nr = String(n).padStart(6, '0'), nid = key + '-' + n;
+      const nr = nrOf(n), nid = key + '-' + n;
       const doc = Object.assign({}, M.doc, {serie:SERIE[key], n, nr, stare:'emisa', src:null, dest:null, stornata:null, mfix:firma().mentFC || '', mfixEn:firma().mentFCen || '',
         spv:o.reg === 'S' ? {s:'nu'} : null, base:M.c.base, tva:M.c.tva, total:M.c.total, t:now, iem:m.em, inm:m.nm}, stamp());
       const up = Object.assign({stornata:stoMark(o, M, {id:nid, serie:SERIE[key], nr})}, stamp());
@@ -8816,7 +9014,7 @@ function fcCancelBonOps(d, id, back){
 }
 function fxFcCancel(id){
   const d = FX.docs[id]; if(!fcCanCancel(d)) return;
-  if(!navigator.onLine){ toast('Anularea facturii are nevoie de internet.', 'err'); return; }
+  if(!PROBA && !navigator.onLine){ toast('Anularea facturii are nevoie de internet.', 'err'); return; }
   const src = d.src && FX.docs[d.src.id], avs = (d.avize || []).filter(a => FX.docs[a.id]), ord = d.part && FX.docs[d.part.id], bon = d.bon && FX.bons[d.bon.id];
   const own = (d.linii || []).filter(l => !l.av), n = own.reduce((a, l) => a + (+l.cant > 0 ? surQ(l) : 0), 0);
   const what = [];
@@ -8917,6 +9115,7 @@ function fileName(d, ext, lg){
     ' ' + d.serie + ' ' + d.nr) + '.' + ext;
 }
 function deliverFile(blob, name, type){
+  name = pbName(name);
   let file = null;
   try{ file = new File([blob], name, {type}); }catch(e){}
   if(isIOS() && file && navigator.canShare && navigator.canShare({files:[file]})){
@@ -8939,6 +9138,13 @@ function fxXml(id, sure){
   if(!sure && d.data > todayS()){
     fxAsk('Factura are data ' + roDate(d.data), '<p>Data facturii e din viitor. Urcați fișierul în SPV începând cu ' + roDate(d.data) + '; înainte poate fi respins.</p>',
       [{l:'Descarcă oricum', fn:() => fxXml(id, true)}, {l:'Înapoi'}]);
+    return;
+  }
+  // in the trial the file is only tried out: a trial invoice must never reach SPV
+  if(PROBA){
+    let ok = false; try{ ok = !!efacturaXML(d, F); }catch(e){}
+    if(ok) fxAsk('Fișierul e-Factura nu se descarcă în probă', '<p>Fișierul se poate face: datele facturii sunt complete. În aplicația reală s-ar descărca acum și l-ați urca în SPV.</p><p class="who">În probă nu se descarcă, ca să nu ajungă din greșeală în SPV.</p>', [{l:'Am înțeles'}]);
+    else toast('Nu am putut crea fișierul e-Factura.', 'err');
     return;
   }
   try{ deliverFile(new Blob([efacturaXML(d, F)], {type:'application/xml'}), fileName(d, 'xml'), 'application/xml'); }
@@ -9328,7 +9534,7 @@ function bonOpen(id, from){
 const CK = ok => `<span class="bn-ck${ok ? ' on' : ''}" aria-hidden="true">${ok ? '✓' : ''}</span>`;
 /* what each person left in a bon (search, filter, place in the list): kept on this device for the account that is
    signed in, while the app stays open; never in the shared database, so colleagues do not see it */
-const BV_K = id => 'fx_bv_' + (me().em || '') + '_' + id;
+const BV_K = id => (PROBA ? 'proba.' : '') + 'fx_bv_' + (me().em || '') + '_' + id;
 function bvGet(id){ try{ return JSON.parse(sessionStorage.getItem(BV_K(id)) || 'null') || {}; }catch(e){ return {}; } }
 function bvSave(){ const v = FX.bv; if(!v || !v.id) return; try{ sessionStorage.setItem(BV_K(v.id), JSON.stringify({q:v.q || '', f:v.f || '', y:v.y || 0})); }catch(e){} }
 // the order of the rows to prepare: by shelf (the way through the depot) or by series; remembered for each person
@@ -9864,12 +10070,12 @@ function bonSaveEdit(keep){
 // a bon gets its number on the server, like the documents (it needs internet); ticks work offline
 async function bonIssue(d, exp){
   if(FX.busy) return;
-  if(!navigator.onLine){ issueErr({code:'unavailable'}, true); return; }
+  if(!PROBA && !navigator.onLine){ issueErr({code:'unavailable'}, true); return; }
   FX.busy = true; edBar();
   const m = me(), now = Date.now(); let made = null;
   try{
     await withTimeout(FB.issue('BC', n => {
-      const nr = String(n).padStart(6, '0'), id = 'BC-' + n;
+      const nr = nrOf(n), id = 'BC-' + n;
       const doc = Object.assign({}, d, {tip:'BC', serie:SERIE.BC, n, nr, stare:'deschis', fac:null, fin:null, bife:{}, cmd:{}, lipsa:{}, t:now, iem:m.em, inm:m.nm}, stamp());
       made = {id, doc};
       return [{col:'bonuri', id, data:doc}];
@@ -9903,7 +10109,7 @@ function fxBonFromDoc(id){
   const left = (d.linii || []).map((l, i) => ({l, i})).filter(x => !isServ(x.l) && +x.l.cant > 0).map(x => Object.assign(x, {left:Math.max(0, +x.l.cant - (pl.q.get(x.i) || 0))}));
   if(!left.length){ toast('Documentul nu are produse de pregătit în depozit.', 'err'); return; }
   const anyLeft = left.some(x => x.left > 0);
-  const intro = '<p class="who">Bonul primește un număr din seria <b>VAD BC</b>; crearea are nevoie de internet. Bucățile nu se rezervă a doua oară: le rezervă deja documentul.</p>';
+  const intro = '<p class="who">Bonul primește un număr din seria <b>' + SERIE.BC + '</b>; crearea are nevoie de internet. Bucățile nu se rezervă a doua oară: le rezervă deja documentul.</p>';
   if(!bs.length){
     fxAsk('Bon de comandă pentru depozit', '<p>Pregătiți toată comanda acum, sau doar o parte (livrare în etape)?</p><p class="who">La livrarea în etape, fiecare etapă are bonul ei, iar factura sau avizul se fac din bonul etapei.</p>' + intro,
       [{l:'Toată comanda', fn:() => bonFromDocIssue(id, null)}, {l:'O etapă', cls:'plain', fn:() => bonStageDlg(id)}, {l:'Înapoi'}]);
@@ -10596,6 +10802,7 @@ bindInv();
 bindRights();
 bindFact();
 bindNav();
+bindProba();
 const saved = lsGet(LS_DRAFT);
 if(saved && saved.d && hasContent(saved.d)){ S.draft = saved.d; S.fi = Math.min(Math.max(saved.fi | 0, 0), FIELDS.length - 1); S.ctx = 'new'; }
 renderInstall();

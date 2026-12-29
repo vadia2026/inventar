@@ -1,8 +1,8 @@
 INVENTAR RULMENȚI - stoc comun pentru echipă (Firebase)
-Versiunea 41.0
+Versiunea 42.0
 
 VERSIUNEA APLICAȚIEI
-- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 41.0”.
+- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 42.0”.
 - Fiecare actualizare primește numărul următor: 2.0, 3.0, 4.0 ...
 - Apasă butonul ca să verifici dacă pe site a apărut o versiune nouă. Dacă da, aplicația
   o instalează și repornește singură. Dacă nu, scrie „Ai ultima versiune.”
@@ -105,6 +105,26 @@ OBSERVAȚII LA ADĂUGAREA SAU SCĂDEREA BUCĂȚILOR (de la versiunea 38.0)
 - După operațiune bifa se scoate singură. Câmpul „Observații” al rulmentului e altceva și nu se schimbă.
 - Istoricul nu se poate modifica. Dacă ați greșit, „Anulează” din mesajul de jos aduce bucățile la loc, apoi refaceți
   operațiunea; în Istoric rămân ambele.
+
+MODUL DE PROBĂ (de la versiunea 42.0, doar pentru administratori)
+- Intrarea: butonul cu numele tău, apoi „Intră în modul de probă”. Aplicația face o copie a stocului, clienților,
+  documentelor, bonurilor și datelor firmei din acel moment și repornește pe ea.
+- Copia stă doar pe aparatul pe care ai intrat. Colegii și celelalte aparate nu văd ce faci în probă, iar cât ești în
+  probă nu vezi ce schimbă colegii în stocul real. În probă aplicația nu se leagă deloc de Firebase.
+- Cât ești în probă, sus rămâne o bandă mov: „MOD DE PROBĂ”, cu „Ieși din probă”.
+- Merg toate funcțiile: bon, bife, colet, finalizare cu scădere, factură, aviz, stornare, anulare, inventariere, istoric.
+  Istoricul din probă începe gol. Se poate lucra și fără internet.
+- Documentele de probă au seriile lor, de la 000001: PROBĂ CJ, PROBĂ EX, PROBĂ PF, PROBĂ OF, PROBĂ AV, PROBĂ BC.
+  Documentele copiate își păstrează numărul (de exemplu VAD CJ 000017) și se pot folosi la încercări: în realitate
+  rămân neschimbate. Numerele reale nu se consumă.
+- Pe fiecare pagină de PDF scrie mare „PROBĂ – FĂRĂ VALOARE”, iar fișierele (PDF, Excel) au numele cu „PROBA” în față.
+- Fișierul e-Factura (XML) nu se descarcă în probă, ca să nu ajungă din greșeală în SPV. Butonul verifică doar dacă
+  datele facturii sunt complete.
+- „Ieși din probă” te întoarce la datele reale. Proba rămâne pe aparat; la următoarea intrare alegi „Continuă proba
+  începută” sau „Probă nouă, cu datele de acum”.
+- De la capăt: „Șterge proba și ia o copie nouă”, în fereastra contului (pe PC și butonul „De la capăt” de sus).
+- Dacă închizi aplicația în probă, la următoarea deschidere te întreabă: „Continuă proba” sau „Ieși din probă”.
+- Nu se poate intra în probă cât timp ai modificări reale netrimise în stocul comun.
 
 PAGINA „DOCUMENTE” (de la versiunea 40.0)
 - Se deschide mereu la „Facturi România”, luna curentă. Cine are doar dreptul „Bonuri” vede bonurile.
@@ -587,7 +607,7 @@ VERSIUNEA PC / TABLETĂ
 ACTUALIZAREA PE GITHUB
 În depozit: „Add file” → „Upload files” → selectezi toate cele 8 fișiere din această arhivă
 (le înlocuiesc pe cele vechi) → „Commit changes”. Așteaptă 1–2 minute.
-La versiunile 40.0 și 41.0 regulile Firebase rămân cele din 39.0 (REGULI-FIREBASE-v39.txt); dacă le-ați publicat deja, nu e
+La versiunile 40.0, 41.0 și 42.0 regulile Firebase rămân cele din 39.0 (REGULI-FIREBASE-v39.txt); dacă le-ați publicat deja, nu e
 nimic de schimbat acolo.
 La versiunea 39.0: ÎNTÂI copiați în Firebase regulile din REGULI-FIREBASE-v39.txt (Publish), apoi urcați fișierele.
 Fără regulile noi, facturile pe VAD EX sunt respinse; cele pe VAD CJ merg.
