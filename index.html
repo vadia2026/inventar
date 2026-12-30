@@ -1003,6 +1003,124 @@ body.is-desk .fx-home{display:none}
 .bn-sx .bn-tb{width:48px;min-height:48px}
 .bn-sl{font:600 15px/1.1 var(--f-body)}
 .bn-up{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:8;min-height:46px;padding:0 18px;border:2px solid var(--line);border-radius:23px;background:var(--surface);color:var(--ink);font:700 17px/1 var(--f-display);box-shadow:0 6px 20px var(--shadow)}
+/* v44: pieces reserved / avizate, "Rând din stoc", a part moved to another shelf */
+:root{--chg:#FDF0C4;--rz:#B4540E;--rz-l:#CF6210;--rz-s:#FCEBDD;--av:#1F7A72;--av-l:#1F7A72;--av-s:#DDF0EC}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--rz:#F0A15E;--rz-l:#F0A15E;--rz-s:rgba(240,161,94,.14);--av:#6CC5B4;--av-l:#6CC5B4;--av-s:rgba(108,197,180,.14);--chg:var(--surface)}}
+:root[data-theme="dark"]{--rz:#F0A15E;--rz-l:#F0A15E;--rz-s:rgba(240,161,94,.14);--av:#6CC5B4;--av-l:#6CC5B4;--av-s:rgba(108,197,180,.14);--chg:var(--surface)}
+.oi{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.rzb{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 8px 0 9px;border:2px solid var(--rz-l);border-radius:9px;background:transparent;color:var(--rz);font:600 18px/1 var(--f-display);letter-spacing:.03em;white-space:nowrap;cursor:pointer}
+.rzb b{font:700 21px/1 var(--f-display);font-variant-numeric:tabular-nums}
+.rzb .oi{width:17px;height:17px}.rzb .oi.ch{width:14px;height:14px;opacity:.85}
+.rzb .rzw{margin-left:-1px}
+.sh-table .rzb .rzw,.sh-table .rzb .ch{display:none}.sh-table .rzb{padding:0 8px}
+.rzb:hover,.rzb:active{background:var(--rz-s)}
+.rzb.av{border-color:var(--av-l);color:var(--av)}.rzb.av:hover,.rzb.av:active{background:var(--av-s)}
+.rlz{display:flex;flex-wrap:wrap;align-items:center;gap:7px 9px;padding:0 12px 11px}
+.rl:has(+.rlz){min-height:42px;padding-bottom:7px}
+.rl.sp-rl.in + .rlz,.rl.in + .rlz{background:var(--ok-soft)}
+.rwl .rlz{padding:0 10px 9px}
+.rz-f{color:var(--muted);font-size:15px}
+.rzs{display:flex;gap:7px}
+.dk-t td.c-rz{padding-top:3px;padding-bottom:3px;vertical-align:middle}
+.dk-t th.c-rz,.sh-table th.c-rz{white-space:nowrap}
+.sh-table td.c-rz{padding-top:3px;padding-bottom:3px}
+table.no-rz .c-rz{display:none}
+table:not(.no-rz) td.b{white-space:nowrap}
+#dp-rz,#rv-rz{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;background:none}
+#dp-rz[hidden],#rv-rz[hidden]{display:none}
+/* the windows */
+.ow{position:fixed;inset:0;z-index:30;background:var(--scrim);display:grid;place-items:center;padding:calc(12px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+.ow[hidden]{display:none}
+#mvd{z-index:32}#rzw{z-index:34}
+.ow *{box-sizing:border-box}
+.ow-b{width:100%;max-width:640px;max-height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden;background:var(--surface);border-radius:18px;box-shadow:0 18px 60px var(--shadow);outline:0}
+.ow-h,.ow-f{flex:none}
+.ow-h{position:relative;padding:18px 22px 12px}
+.ow-e{margin:0;font:600 14px/1 var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.ow-h h3{margin:7px 0 0;font:700 30px/1.08 var(--f-display);overflow-wrap:anywhere}
+.ow-h p:last-of-type{margin:5px 0 0;font-size:15px;line-height:1.35;color:var(--muted)}
+.ow-m{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 22px 14px;display:flex;flex-direction:column;gap:9px}
+.ow-m > *{flex:none}
+.ow-f{border-top:2px solid var(--line);padding:14px 22px 18px;display:flex;flex-direction:column;gap:10px}
+.ow-f p{margin:0;font-size:17px;line-height:1.35;font-weight:600;text-align:center}
+.ow-f .wb{min-height:58px;font-size:21px;width:100%;padding:0 8px;min-width:0}
+.ow-f .p2{display:grid;grid-template-columns:1fr 1.25fr;gap:10px}
+.wb{min-height:50px;min-width:140px;padding:0 15px;border:2px solid var(--steel);border-radius:10px;background:var(--steel-soft);color:var(--steel);font:600 19px/1.1 var(--f-display);letter-spacing:.03em;text-transform:uppercase;display:inline-flex;align-items:center;justify-content:center;gap:9px;text-align:center;cursor:pointer}
+.wb:active{transform:translateY(1px)}
+.wb:disabled{cursor:default}
+.wb.plain{background:var(--surface);border-color:var(--line);color:var(--ink)}
+.wb.go{background:var(--signal);border-color:var(--signal);color:var(--on-signal)}
+.wb.add{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);min-width:0}
+.wb.sub{background:var(--err-soft);border-color:var(--err);color:var(--err);min-width:0}
+.wb.on{background:var(--steel);border-color:var(--steel);color:var(--surface)}
+.wb:focus-visible,.rzb:focus-visible,.rw-l button:focus-visible{outline:3px solid var(--steel);outline-offset:2px}
+.ow-w,.wn,.we{margin:0;font-size:16px;line-height:1.4}
+.ow-w{padding:10px 13px;border-radius:10px;background:var(--warn-soft);color:var(--ink);border-left:5px solid var(--warn)}
+.wn{color:var(--muted)}.wn b{color:var(--ink);font-family:var(--f-mono)}
+.we{color:var(--err);font-weight:600}
+.rc{border:2px solid var(--line);border-radius:12px;padding:9px 10px 9px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;margin:0}
+.rc .l{display:block;font-size:15px;line-height:1.25;color:var(--muted);font-weight:500}
+.rc .v{display:block;font:700 21px/1.25 var(--f-mono);overflow-wrap:anywhere}
+.rc .v.e{color:var(--muted);font:500 18px/1.35 var(--f-body)}
+.rc .was{display:block;font-size:16px;line-height:1.35;color:var(--warn);font-weight:600;overflow-wrap:anywhere}
+.rc .was s{font-family:var(--f-mono)}
+.rc .wv{display:flex;flex-wrap:wrap;align-items:center;gap:6px 11px}.rc .wv > b{font:700 29px/1.2 var(--f-display)}
+.rc .wq{display:flex;gap:9px}
+.rc.off,.rw-o.off{opacity:.42}
+.rc.ch{border-color:var(--signal);background:var(--chg);box-shadow:inset 5px 0 0 var(--signal)}.rc.ch .l{color:var(--ink)}
+.rc.ed{border:3px solid var(--steel);padding:12px 14px 14px;grid-template-columns:minmax(0,1fr);gap:9px}
+.rc.ed > .l{color:var(--ink);font-size:18px;font-weight:600}
+#rw-x{display:flex;flex-direction:column;gap:9px}#rw-x:empty{display:none}
+.wi{width:100%;min-width:0;height:58px;border:2px solid var(--steel);border-radius:10px;background:var(--bg);color:var(--ink);font:700 24px/1 var(--f-mono);padding:0 14px;outline:0}
+.wi:focus{box-shadow:0 0 0 4px var(--steel-soft)}
+.wi::placeholder{font:500 18px/1 var(--f-body);color:var(--muted)}
+.wi{text-transform:uppercase}.wi::placeholder{text-transform:none}
+[data-c="obs"] .wi{font:500 20px/1 var(--f-body)}
+.wr2{display:grid;grid-template-columns:1fr 1.5fr;gap:10px}.wr2 .wb{min-width:0;width:100%}
+.mv-n{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;gap:10px}.mv-n .wb{min-width:0;height:58px;padding:0;font-size:32px}.mv-n .wi{text-align:center}
+.mv-q{margin:4px 0 0;font-size:18px;font-weight:600;line-height:1.3}
+.mv-s{display:grid;grid-template-columns:1fr 1fr;gap:9px}.mv-s .wb{min-width:0}.mv-s .wb:disabled{opacity:.45}
+.mv-r{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center;font-size:16px;line-height:1.3;color:var(--muted)}
+.mv-r > div{min-width:0;overflow-wrap:anywhere}.mv-r b{display:block;font:700 25px/1.2 var(--f-display);color:var(--ok)}.mv-r .oi{width:24px;height:24px}
+.rw-c{margin:0;text-align:center;font:700 24px/1.25 var(--f-display)}.rw-c b{color:var(--ok)}.rw-c b.bad{color:var(--err)}
+.rw-l{max-height:184px;overflow-y:auto;border:2px solid var(--line);border-radius:10px;overscroll-behavior:contain}
+.rw-l button{display:block;width:100%;min-height:46px;padding:8px 14px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);text-align:left;font:600 18px/1.2 var(--f-mono);cursor:pointer}
+.rw-l button:first-child{border-top:0}.rw-l button:hover,.rw-l button:active{background:var(--steel-soft)}
+.rw-k{border-radius:10px;background:var(--warn-soft);padding:11px 13px;display:flex;flex-direction:column;gap:10px}.rw-k p{margin:0;font-size:17px;font-weight:600;line-height:1.35}
+.rw-o{display:flex;flex-direction:column;gap:6px;padding-top:3px;font-size:16px;font-weight:600;line-height:1.3}.rw-o small{font-weight:400;font-size:15px;color:var(--muted)}
+.rw-o textarea{width:100%;min-height:62px;resize:vertical;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:10px 14px;font:500 18px/1.35 var(--f-body);outline:0}
+.rw-o textarea:focus{border-color:var(--steel);box-shadow:0 0 0 4px var(--steel-soft)}
+/* for whom the pieces are kept */
+.rz-n{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:7px}
+.rz-n div{min-width:0;height:48px;border:1px solid var(--line);border-radius:9px;background:var(--bg);display:flex;align-items:center;justify-content:center;gap:9px;font-size:16px;line-height:1;color:var(--muted)}
+.rz-n b{font:700 24px/1 var(--f-display);color:var(--ink);font-variant-numeric:tabular-nums}
+.rz-n .kz b{color:var(--rz)}.rz-n .kv b{color:var(--av)}
+.rz-g{margin:5px 0 -2px;display:flex;align-items:center;gap:8px;font:600 18px/1.2 var(--f-display);letter-spacing:.03em}
+.rz-g.kz{color:var(--rz)}.rz-g.kv{color:var(--av)}
+.rz-c{border:2px solid var(--line);border-radius:12px;padding:11px 12px 11px 17px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;align-items:center}
+.rz-c.kz{box-shadow:inset 5px 0 0 var(--rz-l)}.rz-c.kv{box-shadow:inset 5px 0 0 var(--av-l)}
+.rz-c .c{font:700 23px/1.15 var(--f-display);overflow-wrap:anywhere}.rz-c .q{font:700 23px/1.15 var(--f-display);text-align:right;white-space:nowrap}
+.rz-c .d{font-size:16px;line-height:1.35;color:var(--muted)}.rz-c .d b{color:var(--ink);font-weight:600}.rz-c .d:last-child{grid-column:1 / -1}
+.rz-st{display:inline-block;margin-top:8px;font:600 16px/1.2 var(--f-display);letter-spacing:.03em;padding:6px 11px;border-radius:8px;background:var(--steel-soft);color:var(--steel)}
+.rz-kv{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 16px;font-size:17px;line-height:1.3}.rz-kv dt{color:var(--muted)}.rz-kv dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.rz-l{border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.rz-l > div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:11px 14px;border-top:1px solid var(--line)}.rz-l > div:first-child{border-top:0}
+.rz-l b{font:700 18px/1.3 var(--f-mono);overflow-wrap:anywhere}.rz-l b + b{text-align:right;white-space:nowrap}
+.rz-l small{font-size:15px;line-height:1.3;color:var(--muted)}.rz-l small + small{text-align:right}
+.rz-l .me{background:var(--steel-soft);box-shadow:inset 5px 0 0 var(--rz-l)}
+@media (max-width:560px){
+  .ow{place-items:end center;padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px));padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+  .ow-h{padding:14px 16px 9px}.ow-h h3{font-size:26px}.ow-m{padding:2px 12px 12px;gap:8px}.ow-f{padding:12px 12px 14px}
+  .ow-f .p2{grid-template-columns:1fr}.ow-f .p2 .go{order:-1}.ow-f .wb{min-height:56px;font-size:20px}
+  .wb{min-width:0;padding:0 11px;font-size:18px}
+  .rc{padding:8px 8px 8px 12px}.rc.ed{padding:11px 12px 12px}.rc .v{font-size:19px}.rc .v.e{font-size:17px}.rc .wv > b{font-size:27px}
+  .rc.pq:not(.ch){grid-template-columns:minmax(0,1fr)}.rc.pq .wq .wb{flex:1}
+  .rz-n div{height:52px;flex-direction:column;gap:3px;font-size:14px}.rz-n b{order:-1;font-size:22px}
+  .rz-c .c,.rz-c .q{font-size:21px}
+}
+/* the phone's keyboard is open: the field gets the room */
+.ow.kb .ow-e,.ow.kb .ow-h p,.ow.kb .ow-f:not(:has(button)){display:none}.ow.kb .ow-h{padding:8px 16px 6px}.ow.kb .ow-h h3{margin:0;font-size:22px}
+body.pb-on>.ow{top:var(--pbh,60px)}
 /* v43: "Selecție produse" */
 .spwin{position:fixed;inset:0;z-index:29;background:var(--bg)}
 .sp-box{box-sizing:border-box;height:100%;display:flex;flex-direction:column;gap:9px;padding:calc(10px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
@@ -1746,6 +1864,7 @@ body:not(.is-desk) #pb-new{display:none}   /* phone: in the account window */
     </div>
     <p class="rv-hint" id="rv-hint" hidden>Ce vrei să modifici? Atinge caseta.</p>
     <div class="rv-cards" id="rv-cards"></div>
+    <div id="rv-rz" hidden></div>
     <p class="dup" id="rv-dup" hidden></p>
     <div class="rv-actions" id="rv-act-new">
       <button type="button" class="btn" id="rv-mod">Modifică</button>
@@ -1847,6 +1966,7 @@ body:not(.is-desk) #pb-new{display:none}   /* phone: in the account window */
           <th><span class="colbadge">A</span>Seria</th>
           <th><span class="colbadge">B</span>Brand</th>
           <th><span class="colbadge">C</span>Buc.</th>
+          <th class="c-rz">Rez. / aviz.</th>
           <th><span class="colbadge">D</span>Localizare</th>
           <th><span class="colbadge">G</span>Observații</th>
         </tr></thead>
@@ -1919,6 +2039,7 @@ body:not(.is-desk) #pb-new{display:none}   /* phone: in the account window */
               <th data-k="seria"><span class="colbadge">A</span> Seria</th>
               <th data-k="brand"><span class="colbadge">B</span> Brand</th>
               <th data-k="buc"><span class="colbadge">C</span> Buc.</th>
+              <th class="c-rz">Rezervate / avizate</th>
               <th data-k="loc"><span class="colbadge">D</span> Localizare</th>
               <th data-k="obs"><span class="colbadge">G</span> Observații</th>
               <th data-k="u">Ultima modificare</th>
@@ -2042,7 +2163,7 @@ body:not(.is-desk) #pb-new{display:none}   /* phone: in the account window */
       </div>
       <div class="dup" id="dp-dup" hidden></div>
       <p class="dp-meta" id="dp-meta"></p>
-      <p class="fx-rznote" id="dp-rz" hidden></p>
+      <div id="dp-rz" hidden></div>
       <button type="button" class="btn danger" id="dp-del">Șterge rândul</button>
     </aside>
   </div>
@@ -2220,6 +2341,9 @@ body:not(.is-desk) #pb-new{display:none}   /* phone: in the account window */
   </div>
   <datalist id="sp-dl"></datalist>
 </div>
+<div id="rw" class="ow" role="dialog" aria-modal="true" aria-labelledby="rw-t" hidden><div class="ow-b" tabindex="-1"></div></div>
+<div id="mvd" class="ow" role="dialog" aria-modal="true" aria-labelledby="mvd-t" hidden><div class="ow-b" tabindex="-1"></div></div>
+<div id="rzw" class="ow" role="dialog" aria-modal="true" aria-labelledby="rzw-t" hidden><div class="ow-b" tabindex="-1"></div></div>
 <div id="qsh" class="qsh" role="dialog" aria-modal="true" aria-labelledby="qs-t" hidden>
   <div class="qs-h"><h3 id="qs-t"></h3><span id="qs-n"></span><button type="button" class="iconbtn" id="qs-c" aria-label="Închide">✕</button></div>
   <input class="qc-q" id="qs-q" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Caută brand" aria-label="Caută brand">
@@ -3257,6 +3381,7 @@ function go(name){
   navGuard();
 }
 function onData(){
+  owData();
   if(D.on){ dkRender(); return; }
   if(S.screen === 'home') renderHome();
   else if(S.screen === 'sheet') renderSheet();
@@ -3268,7 +3393,7 @@ function onData(){
   else if(S.screen === 'review') renderReview();
   else if(S.screen === 'field') renderSugg();
 }
-function toast(msg, kind, act){
+function toast(msg, kind, act, ms){
   const t = $('#toast');
   t.textContent = '';
   const m = document.createElement('span'); m.textContent = msg; t.appendChild(m);
@@ -3279,7 +3404,7 @@ function toast(msg, kind, act){
   }
   t.className = 'toast' + (kind ? ' ' + kind : '') + ((!D.on && (S.screen === 'field' || S.screen === 'search')) ? ' top' : '');
   t.hidden = false;
-  clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, act ? 6000 : 3500);
+  clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, ms || (act ? 6000 : 3500));
 }
 
 /* ---------- home ---------- */
@@ -3529,6 +3654,16 @@ function fieldOK(){
     S.rv = {mode:'new', modify:false, delArm:false};
     leaveField(); showReview(); return;
   }
+  const mr = f.k === 'loc' && S.rv.mode === 'row' && S.draft.id ? getRow(S.draft.id) : null;
+  if(mvNeed(mr, v)){
+    leaveField();
+    mvAsk(mr, v, n => {
+      if(!n) commitRow();
+      else { const m = movePart(mr.id, v, n, ''); S.draft = getRow(mr.id); if(m) mvToast(m, n, bucN(S.draft)); }
+      S.rv.modify = false; showReview();
+    }, () => { S.draft.loc = mr.loc; showReview(); });
+    return;
+  }
   commitRow();
   S.rv.modify = false;
   leaveField(); showReview();
@@ -3630,6 +3765,7 @@ function renderReview(){
     dup.hidden = false; dup.innerHTML = html;
   } else dup.hidden = true;
   $('#rv-act-new').hidden = rowMode;
+  { const h = rowMode && d.id ? rezBtns(d.id) : '', z = $('#rv-rz'); z.innerHTML = h; z.hidden = !h; }
   $('#rv-act-sheet').hidden = !rowMode;
   $('#rv-backsheet').textContent = {search:'Înapoi la rezultate', hist:'Înapoi la istoric'}[S.rv.from] || 'Înapoi la stoc';
   for(const id of ['#rv-mod']){
@@ -3914,9 +4050,9 @@ const qViewHtml = () => ['r', 'c'].map(v => `<button type="button" class="${qVie
 function qRowsHtml(res){
   const L = res.flatMap(g => g.rows), MAX = 500, more = L.length > MAX ? `<p class="q-more">… și încă ${deN(L.length - MAX, 'rând', 'rânduri')}. Scrie mai mult ca să restrângi căutarea.</p>` : '';
   if(!D.on) return '<div class="rwl">' + L.slice(0, MAX).map(r => `<button type="button" class="rl rw" data-id="${esc(r.id)}"><span class="rw-s"><b>${esc(r.seria)}</b><small>${esc(r.brand || 'fără brand')}</small></span>` +
-    `<span class="rl-l${r.loc ? '' : ' none'}">${esc(r.loc || 'fără locație')}</span><span class="rl-q">${r.buc ? esc(r.buc) + ' buc' : '–'}${rezTag(r.id)}</span></button>`).join('') + '</div>' + more;
-  return '<div class="dk-tw auto qt"><table class="dk-t"><thead><tr><th>Seria</th><th>Brand</th><th>Buc.</th><th>Localizare</th><th>Observații</th></tr></thead><tbody>' +
-    L.slice(0, MAX).map(r => `<tr data-id="${esc(r.id)}"${r.id === D.sel ? ' class="sel"' : ''} tabindex="0"><td class="b">${esc(r.seria)}</td><td>${esc(r.brand)}</td><td class="num">${esc(r.buc)}${rezTag(r.id)}</td><td class="mono">${esc(r.loc)}</td><td class="obs">${esc(r.obs)}</td></tr>`).join('') + '</tbody></table></div>' + more;
+    `<span class="rl-l${r.loc ? '' : ' none'}">${esc(r.loc || 'fără locație')}</span><span class="rl-q">${r.buc ? esc(r.buc) + ' buc' : '–'}</span></button>${rezLine(r.id)}`).join('') + '</div>' + more;
+  return `<div class="dk-tw auto qt"><table class="dk-t${rezAny(L.slice(0, MAX).map(r => r.id)) ? '' : ' no-rz'}">` + '<thead><tr><th>Seria</th><th>Brand</th><th>Buc.</th><th class="c-rz">Rezervate / avizate</th><th>Localizare</th><th>Observații</th></tr></thead><tbody>' +
+    L.slice(0, MAX).map(r => `<tr data-id="${esc(r.id)}"${r.id === D.sel ? ' class="sel"' : ''} tabindex="0"><td class="b">${esc(r.seria)}</td><td>${esc(r.brand)}</td><td class="num">${esc(r.buc)}</td>${rezTd(r.id)}<td class="mono">${esc(r.loc)}</td><td class="obs">${esc(r.obs)}</td></tr>`).join('') + '</tbody></table></div>' + more;
 }
 
 /* the phone: "Brand" and "Raft" open a page over the search */
@@ -3978,7 +4114,7 @@ function bindDkQ(){
   const f = e => { const z = e.target.closest('[data-mz]'), b = e.target.closest('[data-f]'); if(z){ S.q.zone = z.dataset.mz; dkFiltersDraw(); } else if(b){ S.q.zone = S.q.map ? qZone() : ''; qToggle(b.dataset.f, b.dataset.v); renderSearch(); } };
   $('#dk-map').addEventListener('click', f);
   $('#dk-qview').addEventListener('click', e => { const b = e.target.closest('[data-qv]'); if(b) qViewSet(b.dataset.qv); });
-  $('#dk-qres').addEventListener('keydown', e => { const t = e.target.closest && e.target.closest('tr[data-id]'); if(t && e.key === 'Enter') dkOpenPanel(t.dataset.id); });
+  $('#dk-qres').addEventListener('keydown', e => { const t = e.target.closest && e.target.closest('tr[data-id]'); if(t && e.key === 'Enter' && !e.target.closest('[data-rz]')) dkOpenPanel(t.dataset.id); });
 }
 function runSearch(){
   const toks = parseQuery(qinp.value), fb = S.q.brands, fl = S.q.locs, idx = searchIndex();
@@ -4075,7 +4211,7 @@ function groupHtml(g){
     `<span class="rg-t"><small>total</small>${fmt(g.pcs)} buc</span></div>` +
     g.rows.map(r => `<button type="button" class="rl" data-id="${esc(r.id)}">` +
       (r.loc ? `<span class="rl-l">${esc(r.loc)}</span>` : '<span class="rl-l none">fără locație</span>') +
-      `<span class="rl-o">${esc(r.obs || '')}</span><span class="rl-q">${r.buc ? esc(r.buc) + ' buc' : '–'}${rezTag(r.id)}</span>${RL_CHEV}</button>`).join('') +
+      `<span class="rl-o">${esc(r.obs || '')}</span><span class="rl-q">${r.buc ? esc(r.buc) + ' buc' : '–'}</span>${RL_CHEV}</button>${rezLine(r.id)}`).join('') +
     '</div>';
 }
 function renderFilters(){
@@ -4189,10 +4325,10 @@ function renderSheet(){
     if(q && rowScore(toks, k) < 0) return;
     shown++;
     html += `<tr data-id="${esc(r.id)}"><td class="n">${i + 1}</td>` +
-      `<td class="mono b">${esc(r.seria)}</td><td>${esc(r.brand)}</td><td class="num">${esc(r.buc)}${rezTag(r.id)}</td>` +
+      `<td class="mono b">${esc(r.seria)}</td><td>${esc(r.brand)}</td><td class="num">${esc(r.buc)}</td>${rezTd(r.id)}` +
       `<td class="mono">${esc(r.loc)}</td><td class="obs">${esc(r.obs)}</td></tr>`;
   });
-  $('#sh-body').innerHTML = html;
+  $('#sh-body').innerHTML = html; $('#sh-body').parentNode.classList.toggle('no-rz', !$('#sh-body .rzb'));
   $('#sh-sum').textContent = `${fmt(all.length)} ${all.length === 1 ? 'rând' : 'rânduri'} · ${fmt(pcs)} bucăți` + (q ? ` · ${fmt(shown)} găsite` : '');
   const empty = $('#sh-empty');
   if(!all.length){ empty.hidden = false; empty.textContent = 'Stocul e gol. Apasă „Adaugă în stoc” ca să pui primul rulment.'; }
@@ -4420,6 +4556,7 @@ function bind(){
     const b = e.target.closest('.rl[data-id]'); if(!b) return;
     const r = getRow(b.dataset.id); if(!r) return;
     qinp.blur();
+    if(rwMode()){ rwOpen(r.id); return; }
     S.draft = r;
     S.rv = {mode:'row', from:'search', modify:false, delArm:false};
     showReview();
@@ -4538,6 +4675,7 @@ function bind(){
   $('#sh-body').addEventListener('click', e => {
     const tr = e.target.closest('tr[data-id]'); if(!tr) return;
     const r = getRow(tr.dataset.id); if(!r) return;
+    if(rwMode()){ $('#sh-search').blur(); rwOpen(r.id); return; }
     S.draft = r;
     S.rv = {mode:'row', from:'sheet', modify:false, delArm:false};
     showReview();
@@ -4649,7 +4787,7 @@ async function acOut(){
 
 /* ---------- app version: shown in the account window; a tap checks the site for a newer one and restarts into it ---------- */
 // keep the same number in sw.js (const VERSION); every update goes up by one: 1.0, 2.0, 3.0 ...
-const APP_VER = '43.0', LS_VER = 'app_ver_from';
+const APP_VER = '44.0', LS_VER = 'app_ver_from';
 let verBusy = false;
 const verNum = v => parseFloat(v) || 0;
 function verMsg(msg){ const e = $('#ac-vmsg'); e.hidden = !msg; e.textContent = msg || ''; }
@@ -4759,7 +4897,7 @@ function migrate(){
 }
 
 /* ---------- history ---------- */
-const ACT = {add:['Adăugat', 'k-add'], edit:['Modificat', 'k-edit'], qty:['Bucăți', 'k-qty'], del:['Șters', 'k-del'],
+const ACT = {add:['Adăugat', 'k-add'], mv:['Mutat pe alt raft', 'k-qty'], edit:['Modificat', 'k-edit'], qty:['Bucăți', 'k-qty'], del:['Șters', 'k-del'],
   merge:['Unit', 'k-merge'], import:['Import', 'k-import'], restore:['Restaurat', 'k-restore'], raft:['Raft redenumit', 'k-edit'],
   impadd:['Import', 'k-import'], repl:['Șters la înlocuire', 'k-del'], fact:['Factură', 'k-qty'], aviz:['Aviz', 'k-qty'], bon:['Bon de comandă', 'k-qty'], furn:['De la furnizor', 'k-import']};
 const FLABEL = {seria:'Seria', brand:'Brand', buc:'Bucăți', loc:'Localizare', obs:'Observații'};
@@ -4878,7 +5016,7 @@ function renderHist(){
     const d = hDay(x.t);
     if(d !== day){ day = d; html += `<p class="hs-day">${esc(d)}</p>`; }
     const [al, ak] = ACT[x.act] || [x.act || '–', 'k-edit'];
-    const row = x.rid ? docsMap[x.rid] : null, canRestore = !!(row && row.del), canOpen = !!(row && !row.del);
+    const row = x.rid ? docsMap[x.rid] : null, ro = rwMode(), canRestore = !!(row && row.del && !ro), canOpen = !!(row && !row.del && !ro);
     const tag = canOpen || canRestore ? 'button' : 'div', del = x.act === 'del' || x.act === 'repl';
     html += `<${tag}${tag === 'button' ? ' type="button"' : ''} class="he" data-rid="${esc(x.rid || '')}">` +
       `<span class="he-h"><span class="he-a ${ak}">${esc(al)}</span><span class="he-u">${esc(x.nm || x.em || '')}</span><span class="he-t">${hTime(x.t)}</span></span>` +
@@ -4886,7 +5024,7 @@ function renderHist(){
       (x.ch && x.ch.length ? '<span class="he-c">' + x.ch.map(c => `<span>${esc(FLABEL[c.f] || c.f)}: ` +
         (del ? `<b>${esc(c.o)}</b>` : (c.o ? `<s>${esc(c.o)}</s> → ` : '') + `<b>${c.n ? esc(c.n) : '(gol)'}</b>`) + '</span>').join('') + '</span>' : '') +
       (x.note ? `<span class="he-n">${esc(x.note)}</span>` : '') +
-      (canRestore ? '<span class="he-x">Rând șters · atinge ca să-l restaurezi</span>' : '') +
+      (canRestore ? '<span class="he-x">Rând șters · atinge ca să-l restaurezi</span>' : row && row.del ? '<span class="he-n">Rând șters</span>' : '') +
       `</${tag}>`;
   });
   if(HS.more) html += '<button type="button" class="btn ghost" id="hs-more">Arată mai multe</button>';
@@ -5032,7 +5170,7 @@ function bindCloud(){
   $('#hs-list').addEventListener('click', e => {
     if(e.target.closest('#hs-more')){ loadHist(true); return; }
     const b = e.target.closest('button.he[data-rid]'); if(!b) return;
-    const id = b.dataset.rid, row = docsMap[id]; if(!row) return;
+    const id = b.dataset.rid, row = docsMap[id]; if(!row || rwMode()) return;
     if(row.del){
       confirmDlg('Restaurezi rândul?', `${row.seria || '–'} · ${row.brand || 'fără brand'} · ${row.loc || 'fără locație'}${row.buc ? ' · ' + row.buc + ' buc' : ''} a fost șters. Îl pui înapoi în stoc?`,
         'Restaurează', () => { putRow(id, row); toast('Rândul a fost restaurat.'); renderHist(); });
@@ -5104,9 +5242,10 @@ function dkRenderTable(){
   $('#dk-tsum').textContent = `${fmt(list.length)} ${list.length === 1 ? 'rând' : 'rânduri'} · ${fmt(pcs)} buc` + (toks.length ? ` · din ${fmt(all.length)}` : '');
   $('#dk-tbody').innerHTML = list.length ? list.slice(0, MAX).map(x => { const r = x.r;
     return `<tr data-id="${esc(r.id)}"${r.id === D.sel ? ' class="sel"' : ''}><td class="n">${x.i + 1}</td><td class="b">${esc(r.seria)}</td><td>${esc(r.brand)}</td>` +
-      `<td class="num">${esc(r.buc)}${rezTag(r.id)}</td><td class="mono">${esc(r.loc)}</td><td class="obs">${esc(r.obs)}</td><td class="mut">${esc(r.nm || '')}${r.u ? ' · ' + whenStr(r.u) : ''}</td></tr>`; }).join('') +
-    (list.length > MAX ? `<tr><td colspan="7" class="sh-empty">… și încă ${fmt(list.length - MAX)} rânduri. Filtrează ca să le vezi.</td></tr>` : '')
-    : `<tr><td colspan="7" class="sh-empty">${all.length ? 'Nimic găsit pentru acest filtru.' : 'Stocul e gol. Începe din Adaugă în stoc.'}</td></tr>`;
+      `<td class="num">${esc(r.buc)}</td>${rezTd(r.id)}<td class="mono">${esc(r.loc)}</td><td class="obs">${esc(r.obs)}</td><td class="mut">${esc(r.nm || '')}${r.u ? ' · ' + whenStr(r.u) : ''}</td></tr>`; }).join('') +
+    (list.length > MAX ? `<tr><td colspan="8" class="sh-empty">… și încă ${fmt(list.length - MAX)} rânduri. Filtrează ca să le vezi.</td></tr>` : '')
+    : `<tr><td colspan="8" class="sh-empty">${all.length ? 'Nimic găsit pentru acest filtru.' : 'Stocul e gol. Începe din Adaugă în stoc.'}</td></tr>`;
+  $('#dk-tbody').parentNode.classList.toggle('no-rz', !$('#dk-tbody .rzb'));
 }
 
 // search: same rules as on the phone; filters on the left, results in columns
@@ -5203,11 +5342,11 @@ function dkRenderHist(){
   if(!list.length){ body.innerHTML = `<tr><td colspan="9" class="sh-empty">${HS.loading ? 'Se încarcă…' : 'Nicio modificare ' + (HS.seria ? 'pentru această serie.' : 'în perioada aleasă.')}</td></tr>`; return; }
   body.innerHTML = list.map(x => {
     const [al, ak] = ACT[x.act] || [x.act || '–', 'k-edit'];
-    const row = x.rid ? docsMap[x.rid] : null, clk = !!row, del = x.act === 'del' || x.act === 'repl';
+    const row = x.rid ? docsMap[x.rid] : null, clk = !!row && !rwMode(), del = x.act === 'del' || x.act === 'repl';
     const ch = (x.ch || []).map(c => `${esc(FLABEL[c.f] || c.f)}: ` + (del ? `<b>${esc(c.o)}</b>` : (c.o ? `<s>${esc(c.o)}</s> → ` : '') + `<b>${c.n ? esc(c.n) : '(gol)'}</b>`)).join('<br>');
     return `<tr${clk ? ` data-rid="${esc(x.rid)}" class="clk${x.rid === D.sel ? ' sel' : ''}"` : ''}><td class="mut">${hDate(x.t)}</td><td class="mut">${hTime(x.t)}</td><td>${esc(x.nm || x.em || '')}</td>` +
       `<td><span class="he-a ${ak}">${esc(al)}</span></td><td class="b">${esc(x.seria || '')}</td><td>${esc(x.brand || '')}</td><td class="mono">${esc(x.loc || '')}</td>` +
-      `<td class="chg">${ch}</td><td class="obs">${esc(x.note || '')}${row && row.del ? (x.note ? '<br>' : '') + '<b>rând șters · click ca să-l restaurezi</b>' : ''}</td></tr>`;
+      `<td class="chg">${ch}</td><td class="obs">${esc(x.note || '')}${row && row.del ? (x.note ? '<br>' : '') + '<b>rând șters' + (clk ? ' · click ca să-l restaurezi' : '') + '</b>' : ''}</td></tr>`;
   }).join('');
 }
 
@@ -5215,12 +5354,13 @@ function dkRenderHist(){
 function dkQmsg(msg, err){ const m = $('#dp-qmsg'); m.hidden = !msg; m.textContent = msg || ''; m.className = 'dp-qmsg' + (err ? ' err' : ''); }
 function dkOpenPanel(id){
   if(!getRow(id)) return;
+  if(rwMode()){ rwOpen(id); return; }
   D.sel = id; D.dirty = false; D.delArm = false; $('#dp-n').value = ''; obReset('dp'); dkQmsg('');
   dkRender();
 }
 function dkClosePanel(){ D.sel = ''; D.dirty = false; dkRender(); }
 function dkRenderPanel(){
-  const r = D.sel ? getRow(D.sel) : null, pane = $('#dk-panel');
+  const r = D.sel && !rwMode() ? getRow(D.sel) : null, pane = $('#dk-panel');
   if(!r) D.sel = '';
   $('#desk').classList.toggle('with-panel', !!r); pane.hidden = !r;
   if(!r) return;
@@ -5229,7 +5369,7 @@ function dkRenderPanel(){
   $('#dp-cur').textContent = fmt(parseInt(r.buc, 10) || 0);
   $('#dp-save').disabled = !D.dirty;
   $('#dp-meta').textContent = r.nm ? `Ultima modificare: ${r.nm}${r.u ? ', ' + whenStr(r.u) : ''}` : '';
-  fxRzNote('#dp-rz', r.id);
+  { const h = rezBtns(r.id), z = $('#dp-rz'); z.innerHTML = h; z.hidden = !h; }
   const same = (a, b) => sameKey(a) === sameKey(b);
   const twin = sortedRows().find(x => x.id !== r.id && same(x.seria, r.seria) && same(x.brand, r.brand) && same(x.loc, r.loc));
   const dup = $('#dp-dup');
@@ -5317,7 +5457,7 @@ function bindDesk(){
   $('#dk-hmore').addEventListener('click', () => loadHist(true));
   $('#dk-hbody').addEventListener('click', e => {
     const tr = e.target.closest('tr[data-rid]'); if(!tr) return;
-    const id = tr.dataset.rid, row = docsMap[id]; if(!row) return;
+    const id = tr.dataset.rid, row = docsMap[id]; if(!row || rwMode()) return;
     if(row.del){
       confirmDlg('Restaurezi rândul?', `${row.seria || '–'} · ${row.brand || 'fără brand'} · ${row.loc || 'fără locație'}${row.buc ? ' · ' + row.buc + ' buc' : ''} a fost șters. Îl pui înapoi în stoc?`,
         'Restaurează', () => { putRow(id, row); toast('Rândul a fost restaurat.'); });
@@ -5334,10 +5474,14 @@ function bindDesk(){
     const v = {seria:normalize(FIELDS[0], $('#dp-seria').value), brand:normalize(FIELDS[1], $('#dp-brand').value),
       loc:normalize(FIELDS[3], $('#dp-loc').value), obs:normalize(FIELDS[4], $('#dp-obs').value)};
     if(!v.seria){ toast('Seria e obligatorie.', 'err'); $('#dp-seria').focus(); return; }
-    D.dirty = false;
-    putRow(r.id, Object.assign({}, r, v));
-    toast('Modificările au fost salvate.');
-    dkRender();
+    const all = () => { D.dirty = false; putRow(r.id, Object.assign({}, r, v)); toast('Modificările au fost salvate.'); dkRender(); };
+    if(!mvNeed(r, v.loc)){ all(); return; }
+    mvAsk(r, v.loc, n => {
+      if(!n){ all(); return; }
+      D.dirty = false; putRow(r.id, Object.assign({}, getRow(r.id) || r, v, {loc:r.loc}));
+      const m = movePart(r.id, v.loc, n, ''); if(m) mvToast(m, n, bucN(getRow(r.id)));
+      dkRender();
+    });
   });
   $('#dp-add').addEventListener('click', () => dkPieces(1));
   $('#dp-sub').addEventListener('click', () => dkPieces(-1));
@@ -5764,6 +5908,7 @@ function applyRights(){
     if(D.on && D.view === 'nv') dkShow('caut');
   }
   if(!can('inv')) ['#ivc', '#ivm', '#ivf', '#ivr'].forEach(x => { const e = $(x); if(e) e.hidden = true; });
+  if(rwOn() && !rwMode()) rwClose();
   if(!imp){ const e = $('#imp'); if(e && !e.hidden){ e.hidden = true; pendingImport = null; } }
 }
 function noRight(d){ toast(d === 'inv' ? 'Contul tău nu are acces la Inventariere. Cere-l unui administrator.' : d === 'fact' ? 'Contul tău nu are acces la Documente. Cere-l unui administrator.' : 'Contul tău nu are acces aici. Cere-l unui administrator.', 'err'); }
@@ -6823,11 +6968,6 @@ function rezQ(rid, except, kind){
   return e.by.reduce((a, x) => a + (ex.includes(x.id) || (kind && x.k !== kind) ? 0 : x.q), 0);
 }
 const avQ = (rid, except) => rezQ(rid, except, 'av');
-function rezTag(rid){
-  const r = rezQ(rid, null, 'rz'), v = avQ(rid);
-  return (r ? `<small class="rz" title="Rezervate în oferte, proforme sau bonuri de comandă">${fmt(r)} rez.</small>` : '') +
-    (v ? `<small class="rz av" title="Avizate: au plecat de pe raft, se scad la factură">${fmt(v)} aviz.</small>` : '');
-}
 function docRef(d){
   return ({OF:'oferta ', PF:'proforma ', FC:'factura ', AV:'avizul ', BC:'bonul '}[d.tip] || '') + d.serie + ' ' + d.nr;
 }
@@ -10670,7 +10810,7 @@ function bindFact(){
   // stock picker and the line window
   $('#fxp-q').addEventListener('input', fxPickRender);
   $('#fxp-ok').addEventListener('click', fxPickClose);
-  bindLineWin(); bindReqWin(); bindSto(); bindSp();
+  bindLineWin(); bindReqWin(); bindSto(); bindSp(); bindRz(); bindMv(); bindRw();
   $('#fxp-res').addEventListener('click', e => { const b = e.target.closest('[data-pid]'); if(b) fxAddStock(b.dataset.pid); });
   // company data
   $('#fxf-no').addEventListener('click', () => { $('#fxf').hidden = true; });
@@ -10740,8 +10880,8 @@ function fxPickRender(){
     `<span class="rg-t"><small>total</small>${fmt(x.pcs)} buc</span></div>` +
     x.rows.map(r => `<button type="button" class="rl${inDoc.has(r.id) ? ' in' : ''}" data-pid="${esc(r.id)}">` +
       (r.loc ? `<span class="rl-l">${esc(r.loc)}</span>` : '<span class="rl-l none">fără locație</span>') +
-      `<span class="rl-o">${esc(r.obs || '')}</span><span class="rl-q">${r.buc ? esc(r.buc) + ' buc' : '–'}${rezTag(r.id)}</span>` +
-      `<span class="rl-add">${inDoc.has(r.id) ? (sub ? 'Ales' : 'Pe document') : (sub ? 'Alege' : 'Adaugă')}</span></button>`).join('') + '</div>').join('');
+      `<span class="rl-o">${esc(r.obs || '')}</span><span class="rl-q">${r.buc ? esc(r.buc) + ' buc' : '–'}</span>` +
+      `<span class="rl-add">${inDoc.has(r.id) ? (sub ? 'Ales' : 'Pe document') : (sub ? 'Alege' : 'Adaugă')}</span></button>${rezLine(r.id)}`).join('') + '</div>').join('');
 }
 function fxAddStock(id){
   const r = getRow(id), ed = FX.ed; if(!r || !ed) return;
@@ -11095,7 +11235,7 @@ function spRes(){
   st.textContent = g.length ? `${fmt(g.length)} ${g.length === 1 ? 'rulment găsit' : 'rulmenți găsiți'}.` + (rb && compact(g[0].brand || '') === rb && g.length > 1 ? ' Brandul cerut e primul.' : '') : 'Nu există în stoc. Apăsați „Comandă furnizor”.';
   box.innerHTML = g.slice(0, 60).map(x => `<div class="rg"><div class="rg-h"><span class="rg-s">${esc(x.seria)}</span>` + (x.brand ? `<span class="rg-b">${esc(x.brand)}</span>` : '<span class="rg-b none">fără brand</span>') +
     `<span class="rg-t"><small>total</small>${fmt(x.pcs)} buc</span></div>` + x.rows.map(y => `<button type="button" class="rl sp-rl" data-pid="${esc(y.id)}" aria-pressed="false">` +
-      (y.loc ? `<span class="rl-l">${esc(y.loc)}</span>` : '<span class="rl-l none">fără locație</span>') + `<span class="rl-o">${esc(y.obs || '')}</span><span class="rl-q">${y.buc ? esc(y.buc) + ' buc' : '–'}${rezTag(y.id)}</span><span class="sp-ck" aria-hidden="true">✓</span></button>`).join('') + '</div>').join('') +
+      (y.loc ? `<span class="rl-l">${esc(y.loc)}</span>` : '<span class="rl-l none">fără locație</span>') + `<span class="rl-o">${esc(y.obs || '')}</span><span class="rl-q">${y.buc ? esc(y.buc) + ' buc' : '–'}</span><span class="sp-ck" aria-hidden="true">✓</span></button>${rezLine(y.id)}`).join('') + '</div>').join('') +
     (g.length > 60 ? '<p class="fl-hint">Mai sunt și altele: scrieți mai exact.</p>' : '');
   spTicks();
 }
@@ -11469,6 +11609,372 @@ function furnEdit(b, linii, rn){
     if(to.has(k)) trz[to.get(k)] = t; else if(r) ops.push(furnH(b, r, -(+t.q || r.q), 'scos de pe bon'));
   });
   return {ops, trz};
+}
+/* ---------- v44: pieces reserved and avizate ----------
+   In the lists they are two buttons of their own, next to the pieces in stock (never the total). Pressed, a window
+   says for whom: the client, the pieces, the document; from there the document opens, to be read. An employee sees
+   the first window only. */
+const IC = {
+  lk:'<svg class="oi" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  tr:'<svg class="oi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7z"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg>',
+  ch:'<svg class="oi ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+  pe:'<svg class="oi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>',
+  pl:'<svg class="oi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  mi:'<svg class="oi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>'
+};
+const bucN = r => r ? parseInt(r.buc, 10) || 0 : 0;
+function rezN(rid){ const r = rezQ(rid, null, 'rz'), v = avQ(rid), b = bucN(getRow(rid)); return {r, v, b, f:b - r - v}; }
+const rzW = n => n === 1 ? 'rezervată' : 'rezervate', avW = n => n === 1 ? 'avizată' : 'avizate';
+function rezBtns(rid){
+  const n = rezN(rid);
+  return (n.r ? `<button type="button" class="rzb" data-rz="${esc(rid)}" title="Pentru cine sunt rezervate">${IC.lk}<b>${fmt(n.r)}</b><span class="rzw"> ${rzW(n.r)}</span>${IC.ch}</button>` : '') +
+    (n.v ? `<button type="button" class="rzb av" data-rz="${esc(rid)}" title="Plecate cu aviz, încă nefacturate">${IC.tr}<b>${fmt(n.v)}</b><span class="rzw"> ${avW(n.v)}</span>${IC.ch}</button>` : '');
+}
+const rzFree = n => n.f < 0 ? 'cu ' + fmt(-n.f) + ' mai multe decât în stoc' : fmt(n.f) + (n.f === 1 ? ' liberă' : ' libere');
+// under a shelf (cards, phone): the buttons and the pieces that are free
+function rezLine(rid){ const b = rezBtns(rid); return b ? `<div class="rlz">${b}<span class="rz-f">${rzFree(rezN(rid))}</span></div>` : ''; }
+const rezTd = rid => `<td class="c-rz"><span class="rzs">${rezBtns(rid)}</span></td>`;
+const rezAny = ids => ids.some(id => rezMap().has(id));
+
+const RZW = {rid:'', doc:''};
+const rzOn = () => !$('#rzw').hidden;
+function rzOpen(rid){ if(!getRow(rid) || !rezMap().has(rid)) return; RZW.rid = rid; RZW.doc = ''; $('#rzw').hidden = false; rzDraw(); owVV(); const b = $('#rzw .ow-b'); if(b) b.focus({preventScroll:true}); }
+function rzClose(){ $('#rzw').hidden = true; RZW.rid = RZW.doc = ''; owVV(); }
+// who may open the document from here: an employee never; a bon, who sees the bonuri; the others, who sees documents
+const rzMay = id => !isAN() && (FX.docs[id] ? fxSee() : !!FX.bons[id] && fxAny());
+const rzName = d => (TIPN[d.tip] || {t:'Document'}).t + ' ' + d.serie + ' ' + d.nr;
+const rzVezi = d => ({BC:'Vezi bonul', OF:'Vezi oferta', PF:'Vezi proforma', AV:'Vezi avizul'}[d.tip] || 'Vezi actul');
+function rzDraw(){
+  if(!rzOn()) return;
+  const box = $('#rzw .ow-b'), r = getRow(RZW.rid), e = rezMap().get(RZW.rid);
+  if(RZW.doc){ if(FX.docs[RZW.doc] || FX.bons[RZW.doc]){ rzDrawAct(box); return; } RZW.doc = ''; }
+  if(!r || !e){ rzClose(); return; }
+  const n = rezN(r.id), by = {rz:new Map(), av:new Map()};
+  e.by.forEach(x => by[x.k].set(x.id, (by[x.k].get(x.id) || 0) + x.q));
+  const card = (k, id, q) => {
+    const d = FX.docs[id] || FX.bons[id] || {serie:'', nr:''}, who = d.inm || d.nm || '';
+    const l2 = [d.data ? roDate(d.data) : '', d.tip === 'OF' && d.valab ? 'valabilă până la ' + roDate(d.valab) : who, d.tip === 'AV' && d.motiv === 'P' ? 'la prelucrare sau reparație' : ''].filter(Boolean).join(' · ');
+    return `<div class="rz-c ${k === 'rz' ? 'kz' : 'kv'}"><div class="c">${esc((d.client && d.client.den) || 'Fără client')}</div><div class="q">${fmt(q)} buc</div>` +
+      `<div class="d"><b>${esc(rzName(d))}</b><br>${esc(l2)}</div>` + (rzMay(id) ? `<button type="button" class="wb" data-rza="${esc(id)}">${rzVezi(d)}</button>` : '') + '</div>';
+  };
+  const part = (k, h) => by[k].size ? `<p class="rz-g ${k === 'rz' ? 'kz' : 'kv'}">${h}</p>` + [...by[k]].sort((a, b) => b[1] - a[1]).map(([id, q]) => card(k, id, q)).join('') : '';
+  box.innerHTML = `<div class="ow-h"><p class="ow-e">${n.r && n.v ? 'Rezervate și avizate' : n.v ? 'Bucăți avizate' : 'Bucăți rezervate'}</p><h3 id="rzw-t">${esc(r.seria)}${r.brand ? ' · ' + esc(r.brand) : ''}</h3><p>${esc(r.loc || 'fără locație')}</p></div>` +
+    `<div class="ow-m"><div class="rz-n"><div>În stoc <b>${fmt(n.b)}</b></div>${n.r ? `<div class="kz">Rezervate <b>${fmt(n.r)}</b></div>` : ''}${n.v ? `<div class="kv">Avizate <b>${fmt(n.v)}</b></div>` : ''}<div>Libere <b>${fmt(Math.max(0, n.f))}</b></div></div>` +
+    (n.f < 0 ? `<p class="ow-w">Sunt cu ${fmt(-n.f)} buc mai multe decât în stoc.</p>` : '') +
+    part('rz', IC.lk + 'Rezervate') + part('av', IC.tr + 'Avizate: plecate, încă nefacturate') + '</div>' +
+    '<div class="ow-f"><button type="button" class="wb plain" data-rza="x">Închide</button></div>';
+}
+function rzDrawAct(box){
+  const id = RZW.doc, d = FX.docs[id] || FX.bons[id], bon = !FX.docs[id];
+  const st = bon ? bonStateText(d) : ((fxChips(d)[0] || [])[1] || ''), kv = [];
+  if(d.client && d.client.den) kv.push(['Client', d.client.den]);
+  if(bon && (d.dprep || d.oprep)) kv.push(['Gata până la', [roDate(d.dprep), d.oprep ? 'ora ' + d.oprep : ''].filter(Boolean).join(', ')]);
+  if(d.tip === 'OF' && d.valab) kv.push(['Valabilă până la', roDate(d.valab)]);
+  if(d.ord) kv.push(['Pentru', cap1(docRef(d.ord))]);
+  if(d.nint) kv.push([bon ? 'Observații' : 'Notă internă', d.nint]);
+  const rows = (d.linii || []).filter(l => !isServ(l)).map(l => {
+    const sur = lineBits(l).flatMap(p => p === l ? lineSur(l) : p.sur || []), me_ = sur.some(x => x.rid === RZW.rid);
+    const nm = prodName(l) || l.den || '', wh = [...new Set(sur.map(x => { const y = getRow(x.rid), o = prodName(x), s = o && sameKey(o) !== sameKey(nm) && !(l.seria && !isSubst(l, x)) ? o + ', ' : ''; return s + ((y && y.loc) || x.loc || 'fără locație') + (sur.length > 1 ? ' (' + fmt(+x.q || 0) + ' buc)' : ''); }))];
+    return `<div class="${me_ ? 'me' : ''}"><b>${esc(nm)}</b><b>${qf(+l.cant || 0)} ${esc((UM[l.um] || UM.buc)[0])}</b><small>${esc(wh.join(' · ') || 'de comandat')}</small>${me_ ? '<small>acest rulment</small>' : ''}</div>`;
+  });
+  const busy = FX.page === 'ed' && !!FX.ed, chg = rwOn() && rwDirty();
+  box.innerHTML = `<div class="ow-h"><p class="ow-e">${esc((TIPN[d.tip] || {t:'Document'}).t)}</p><h3 id="rzw-t">${esc(d.serie + ' ' + d.nr)}</h3><p>${esc([roDate(d.data), d.inm || d.nm ? 'făcut de ' + (d.inm || d.nm) : ''].filter(Boolean).join(' · '))}</p>${st ? `<span class="rz-st">${esc(st)}</span>` : ''}</div>` +
+    `<div class="ow-m"><dl class="rz-kv">${kv.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl><div class="rz-l">${rows.join('')}</div></div>` +
+    `<div class="ow-f">${busy || chg ? `<p>${chg ? 'Terminați întâi modificările din „Rând din stoc” ca să deschideți actul în Documente.' : 'Aveți un document început. Terminați-l ca să deschideți actul în Documente.'}</p>` : ''}<div class="${busy || chg ? '' : 'p2'}"><button type="button" class="wb plain" data-rza="b">Înapoi</button>${busy || chg ? '' : '<button type="button" class="wb" data-rza="go">Deschide în Documente</button>'}</div></div>`;
+}
+function rzGo(){
+  const id = RZW.doc; if(!id || !rzMay(id)) return;
+  rzClose(); rwClose(); qinp.blur();
+  openFact(); fxAim(id); regOpen(id);
+}
+function bindRz(){
+  // before the row under it hears the press
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-rz]'); if(!b) return; e.preventDefault(); e.stopPropagation(); rzOpen(b.dataset.rz); }, true);
+  $('#rzw').addEventListener('click', e => {
+    const b = e.target.closest('[data-rza]'); if(!b) return;
+    const a = b.dataset.rza;
+    if(a === 'x') rzClose(); else if(a === 'b'){ RZW.doc = ''; rzDraw(); } else if(a === 'go') rzGo(); else if(rzMay(a)){ RZW.doc = a; rzDraw(); $('#rzw .ow-m').scrollTop = 0; }
+  });
+  document.addEventListener('keydown', e => {
+    if(e.key !== 'Escape') return;
+    if(rzOn()){ e.stopPropagation(); if(RZW.doc){ RZW.doc = ''; rzDraw(); } else rzClose(); }
+    else if(!$('#mvd').hidden){ e.stopPropagation(); mvEnd(null); }
+    else if(rwOn()){ e.stopPropagation(); if(!RW.ed && !rwDirty()) rwClose(); }
+  }, true);
+}
+// on the phone the keyboard covers the bottom of the page: the open window keeps to what is left
+function owVV(){
+  const v = window.visualViewport; if(!v) return;
+  const kb = !D.on && v.height < window.innerHeight - 90;
+  document.querySelectorAll('.ow').forEach(o => { o.style.height = kb && !o.hidden ? v.height + 'px' : ''; o.style.top = kb && !o.hidden ? v.offsetTop + 'px' : ''; o.style.bottom = kb && !o.hidden ? 'auto' : ''; o.classList.toggle('kb', kb && !o.hidden); });
+  const a = document.activeElement; if(kb && a && a.closest && a.closest('.ow') && a.scrollIntoView) a.scrollIntoView({block:'center'});
+}
+
+/* ---------- v44: a part of the pieces moved to another shelf ----------
+   Asked whenever the shelf of a row with more pieces is changed. The pieces that are reserved or avizate stay on
+   their shelf; all of them moved = the row changes its shelf, with its reservations. */
+const mvMax = (r, dq) => { const n = rezN(r.id), b = bucN(r) + (dq || 0); return Math.max(0, Math.min(b - 1, b - n.r - n.v)); };
+const mvTwin = (id, x) => sortedRows().find(r => r.id !== id && sameKey(r.seria) === sameKey(x.seria) && sameKey(r.brand) === sameKey(x.brand) && sameKey(r.loc) === sameKey(x.loc));
+function movePart(id, loc, n, note){
+  if(stocNo()) return null;
+  const old = docsMap[id]; if(!old || old.del || !(n > 0)) return null;
+  const tw = mvTwin(id, Object.assign({}, old, {loc})), tid = tw ? tw.id : newId(), m = me(), now = Date.now();
+  const from = old.loc || 'fără locație', a = bucN(old), b = bucN(tw), s0 = Object.assign({}, old), t0 = tw ? Object.assign({}, docsMap[tid]) : null, to = tw ? tw.loc : loc, why = note ? ' · ' + note : '';
+  docsMap[id] = Object.assign({}, old, {buc:String(a - n)});
+  docsMap[tid] = tw ? Object.assign({}, t0, {buc:String(b + n)}) : {seria:old.seria || '', brand:old.brand || '', buc:String(n), loc, obs:old.obs || '', del:false, t:now, u:now, em:m.em, nm:m.nm};
+  const t = docsMap[tid]; invalidate(); onData();
+  send([{col:'rulmenti', id, data:Object.assign({n:FB.inc(-n)}, stamp()), merge:true},
+    tw ? {col:'rulmenti', id:tid, data:Object.assign({n:FB.inc(n)}, stamp()), merge:true}
+      : {col:'rulmenti', id:tid, data:Object.assign({}, stamp(), {del:false, seria:t.seria, brand:t.brand, n, loc, obs:t.obs, t:now}), merge:false},
+    hist('mv', id, old, [{f:'buc', o:String(a), n:String(a - n)}], `−${n} buc · mutate pe ${to}${why}`),
+    hist('mv', tid, t, [{f:'buc', o:tw ? String(b) : '', n:String(b + n)}], `+${n} buc · mutate de pe ${from}${why}`)],
+    () => { docsMap[id] = s0; if(t0) docsMap[tid] = t0; else delete docsMap[tid]; invalidate(); onData(); });
+  return {tid, neu:!tw, to, undo:() => moveBack(id, tid, n, !tw)};
+}
+function moveBack(id, tid, n, neu){
+  const s = docsMap[id], t = docsMap[tid]; if(!s || !t || stocNo()) return;
+  const a = bucN(s), b = bucN(t), gone = neu && b - n <= 0 && !rezMap().has(tid), s0 = Object.assign({}, s), t0 = Object.assign({}, t);
+  docsMap[id] = Object.assign({}, s, {buc:String(a + n)}); docsMap[tid] = Object.assign({}, t, {buc:String(b - n)}, gone ? {del:true} : null);
+  invalidate(); onData();
+  send([{col:'rulmenti', id, data:Object.assign({n:FB.inc(n)}, stamp()), merge:true},
+    {col:'rulmenti', id:tid, data:Object.assign({n:FB.inc(-n)}, gone ? {del:true} : null, stamp()), merge:true},
+    hist('mv', id, s, [{f:'buc', o:String(a), n:String(a + n)}], `+${n} buc · mutare anulată`),
+    hist('mv', tid, t, [{f:'buc', o:String(b), n:String(b - n)}], `−${n} buc · mutare anulată`)],
+    () => { docsMap[id] = s0; docsMap[tid] = t0; invalidate(); onData(); });
+}
+// the question itself, in the window of the row and in its own window: t = {all: true | false | null, n: text}
+function mvHtml(r, to, t, tot, max){
+  const w = [], n = rezN(r.id); if(n.r) w.push(fmt(n.r) + ' ' + rzW(n.r)); if(n.v) w.push(fmt(n.v) + ' ' + avW(n.v));
+  return `<p class="mv-q">Mutați toate bucățile sau doar o parte?</p><div class="mv-s"><button type="button" class="wb plain${t.all === true ? ' on' : ''}" data-mv="all" aria-pressed="${t.all === true}">Toate (${fmt(tot)})</button>` +
+    `<button type="button" class="wb plain${t.all === false ? ' on' : ''}" data-mv="some" aria-pressed="${t.all === false}"${max < 1 ? ' disabled' : ''}>Doar o parte</button></div>` +
+    (t.all === false ? `<div class="mv-n"><button type="button" class="wb plain" data-mv="-" aria-label="Mai puține">−</button><input class="wi" data-mvn inputmode="numeric" autocomplete="off" value="${esc(t.n)}" placeholder="câte" aria-label="Câte bucăți mutați"><button type="button" class="wb plain" data-mv="+" aria-label="Mai multe">+</button></div>` +
+      `<div class="mv-r"><div>${esc(r.loc || 'fără locație')}<b data-mv1></b></div>${IC.ch}<div>${esc(to)}<b data-mv2></b></div></div>` : '') +
+    (w.length ? `<p class="wn">${max < 1 ? 'Toate bucățile sunt rezervate sau avizate, deci se poate muta doar tot rândul, cu rezervările lui.' : t.all === true ? `Pleacă și cele ${w.join(' și ')}, cu rezervările lor.` : `Cele ${w.join(' și ')} rămân pe raftul de acum. Se pot muta cel mult ${fmt(max)}.`}</p>` : '');
+}
+const mvNum = t => { const q = qtyResult(t.n, ''); return q.value ? parseInt(q.value, 10) : 0; };
+function mvUpd(root, t, tot, max){
+  const a = root.querySelector('[data-mv1]'), b = root.querySelector('[data-mv2]'); if(!a) return;
+  const n = mvNum(t), ok = n > 0 && n <= max;
+  a.textContent = n ? (ok ? 'rămân ' + fmt(tot - n) : '–') : 'rămân ?'; b.textContent = n ? (ok ? (n === 1 ? 'vine 1' : 'vin ' + fmt(n)) : '–') : 'vin ?';
+}
+function mvStep(root, t, a, max){ t.n = String(Math.min(Math.max(1, max), Math.max(1, mvNum(t) + (a === '+' ? 1 : -1)))); root.querySelector('[data-mvn]').value = t.n; }
+const mvErr = (t, max) => { if(t.all == null) return 'Alegeți: toate bucățile sau doar o parte.'; if(t.all) return ''; const n = mvNum(t); return !(n > 0) ? 'Scrieți câte bucăți mutați.' : n > max ? `Se pot muta cel mult ${fmt(max)} buc.` : ''; };
+// its own window: the panel on the PC and the row on the phone (done(0) = all, done(n) = a part)
+const MV = {r:null, to:'', t:null, done:null, no:null};
+const mvNeed = (r, loc) => !!r && !!r.loc && !!loc && sameKey(r.loc) !== sameKey(loc) && bucN(r) > 1;
+function mvAsk(r, to, done, no){ Object.assign(MV, {r, to, t:{all:null, n:''}, done, no}); $('#mvd').hidden = false; mvDraw(); }
+function mvDraw(err){
+  const r = MV.r, tot = bucN(r), max = mvMax(r);
+  $('#mvd .ow-b').innerHTML = `<div class="ow-h"><p class="ow-e">Schimbarea raftului</p><h3 id="mvd-t">${esc(r.seria)}${r.brand ? ' · ' + esc(r.brand) : ''}</h3><p>${esc(r.loc)} → <b>${esc(MV.to)}</b></p></div>` +
+    `<div class="ow-m">${mvHtml(r, MV.to, MV.t, tot, max)}${err ? `<p class="we">${esc(err)}</p>` : ''}</div><div class="ow-f"><div class="p2"><button type="button" class="wb plain" data-mv="no">Renunță</button><button type="button" class="wb go" data-mv="ok">Mută</button></div></div>`;
+  mvUpd($('#mvd'), MV.t, tot, max); owVV();
+}
+function mvEnd(n){ const {done, no} = MV; $('#mvd').hidden = true; MV.done = MV.no = MV.r = null; owVV(); if(n == null){ if(no) no(); } else if(done) done(n); }
+function bindMv(){
+  const box = $('#mvd'), ok = () => { const e = mvErr(MV.t, mvMax(MV.r)); if(e){ mvDraw(e); return; } mvEnd(MV.t.all ? 0 : mvNum(MV.t)); };
+  box.addEventListener('click', e => {
+    const b = e.target.closest('[data-mv]'); if(!b || !MV.r) return;
+    const a = b.dataset.mv, tot = bucN(MV.r), max = mvMax(MV.r);
+    if(a === 'no') mvEnd(null); else if(a === 'ok') ok();
+    else if(a === 'all' || a === 'some'){ MV.t.all = a === 'all'; mvDraw(); if(a === 'some') box.querySelector('[data-mvn]').focus(); }
+    else { mvStep(box, MV.t, a, max); mvUpd(box, MV.t, tot, max); }
+  });
+  box.addEventListener('input', e => { if(e.target.matches('[data-mvn]')){ MV.t.n = e.target.value; mvUpd(box, MV.t, bucN(MV.r), mvMax(MV.r)); } });
+  box.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.matches('[data-mvn]')){ e.preventDefault(); ok(); } });
+}
+const mvToast = (m, n, left) => toast(`${fmt(n)} buc mutate pe ${m.to}. Au rămas ${fmt(left)} buc.`, '', {label:'Anulează', fn:m.undo}, 10000);
+
+/* ---------- v44: "Rând din stoc" for Supervizor and Contabilitate ----------
+   One thing at a time: a field opens with "Modifică" and closes with "Gata" or "Renunță", meanwhile the others wait.
+   Nothing is written until "Confirmă modificările". It cannot delete or join rows. */
+const rwMode = () => RT.mode === 'on' && !RT.admin && (RT.rol === 'SV' || RT.rol === 'CT');
+const RW = {id:'', ch:{}, dq:0, mv:0, ed:'', t:{}, note:'', msg:''};
+const RWF = {seria:{l:'Seria', q:'Schimbați seria', w:'seria', i:0}, brand:{l:'Brand', q:'Schimbați brandul', w:'brandul', i:1}, loc:{l:'Localizare', q:'Schimbați raftul', w:'raftul', i:3}, obs:{l:'Observații despre produs', q:'Schimbați observațiile', w:'observațiile', i:4}};
+const RWE = {brand:'fără brand', loc:'fără locație', obs:'fără observații', seria:'–'};
+const rwOn = () => !$('#rw').hidden;
+const rwDirty = () => Object.keys(RW.ch).length > 0 || RW.dq !== 0;
+function rwOpen(id){
+  if(!getRow(id)) return;
+  Object.assign(RW, {id, ch:{}, dq:0, mv:0, ed:'', t:{}, note:'', msg:''});
+  $('#rw').hidden = false; rwDraw(); $('#rw .ow-m').scrollTop = 0; $('#rw .ow-b').focus({preventScroll:true});
+}
+function rwClose(){ if(!rwOn()) return; $('#rw').hidden = true; Object.assign(RW, {id:'', ch:{}, dq:0, mv:0, ed:'', t:{}, note:'', msg:''}); owVV(); }
+const rwList = k => { const ix = searchIndex(); return k === 'brand' ? [...new Set(ix.brands.concat(BRANDS))] : ix.locs.map(l => ix.locLab.get(l)); };
+const rwNew = r => Object.assign({}, r, RW.ch, RW.mv ? {loc:r.loc} : null);   // the row as it will be
+// what is worth knowing before confirming; it does not stop anyone
+function rwWarns(r, ch, dq, mv){
+  const out = [], n = rezN(r.id), x = Object.assign({}, r, ch, mv ? {loc:r.loc} : null);
+  if(['seria', 'brand', 'loc'].some(k => sameKey(x[k]) !== sameKey(r[k]))){
+    const t = mvTwin(r.id, x); if(t) out.push(`Există deja un rând identic pe ${esc(t.loc || 'același loc')}, cu ${fmt(bucN(t))} buc. Rămân două rânduri; le poate uni un administrator.`);
+  }
+  if(dq < 0 && n.r + n.v > 0 && n.b + dq < n.r + n.v){
+    const e = rezMap().get(r.id), who = [...new Set((e ? e.by : []).map(y => { const d = FX.docs[y.id] || FX.bons[y.id] || {}; return d.client && d.client.den; }).filter(Boolean))];
+    out.push(`Scădeți și din bucățile ${n.v && !n.r ? 'avizate' : n.v ? 'rezervate sau avizate' : 'rezervate'}${who.length ? ' (' + esc(who.join(', ')) + ')' : ''}. ${n.f > 0 ? 'Libere sunt doar ' + fmt(n.f) + ' buc.' : 'Nu este nicio bucată liberă.'}`);
+  }
+  return out.map(t => `<p class="ow-w">${t}</p>`).join('');
+}
+function rwDraw(){
+  if(!rwOn()) return;
+  const r = getRow(RW.id), box = $('#rw .ow-b'); if(!r){ rwClose(); toast('Rândul nu mai este în stoc.', 'err'); return; }
+  const old = $('#rw .ow-m'), y = old ? old.scrollTop : 0, lock = RW.ed ? ' disabled' : '', off = RW.ed ? ' off' : '', q = bucN(r);
+  const fld = k => {
+    const f = RWF[k], was = r[k] || '';
+    if(RW.ed === k) return rwEdit(k, r);
+    if(!(k in RW.ch)) return `<div class="rc${off}" data-c="${k}"><div><span class="l">${f.l}</span><span class="v${was ? '' : ' e'}">${esc(was || RWE[k])}</span></div><button type="button" class="wb" data-rw="ed" data-k="${k}"${lock} aria-label="Modifică ${f.w}">${IC.pe}Modifică</button></div>`;
+    const v = RW.ch[k], pt = k === 'loc' && RW.mv;
+    return `<div class="rc ch${off}" data-c="${k}"><div><span class="l">${f.l}</span><span class="v${v ? '' : ' e'}">${pt ? `${fmt(RW.mv)} buc → ` : ''}${esc(v || RWE[k])}</span>` +
+      `<span class="was">${pt ? `rămân ${fmt(q + RW.dq - RW.mv)} buc pe ${esc(was)}` : `era: <s>${esc(was || RWE[k])}</s>`}</span></div><button type="button" class="wb plain" data-rw="undo" data-k="${k}"${lock} aria-label="Anulează schimbarea: ${f.w}">Anulează</button></div>`;
+  };
+  const chips = rezBtns(r.id), pcs = RW.ed === 'add' || RW.ed === 'sub' ? rwEdit(RW.ed, r)
+    : `<div class="rc pq${RW.dq ? ' ch' : ''}${off}" data-c="buc"><div><span class="l">Bucăți în stoc</span><span class="wv"><b>${fmt(q + RW.dq)} buc</b>${chips}</span>${RW.dq ? `<span class="was">era: ${fmt(q)} buc (${RW.dq > 0 ? '+' : '−'}${fmt(Math.abs(RW.dq))})</span>` : ''}</div>` +
+      (RW.dq ? `<button type="button" class="wb plain" data-rw="undo" data-k="buc"${lock} aria-label="Anulează schimbarea: bucățile">Anulează</button>`
+        : `<div class="wq"><button type="button" class="wb add" data-rw="ed" data-k="add"${lock}>${IC.pl}Adaugă</button><button type="button" class="wb sub" data-rw="ed" data-k="sub"${lock}${q > 0 ? '' : ' disabled'}>${IC.mi}Scade</button></div>`) + '</div>';
+  const nch = Object.keys(RW.ch).length + (RW.dq ? 1 : 0), dirty = nch > 0;
+  box.innerHTML = `<div class="ow-h"><p class="ow-e">Rând din stoc</p><h3 id="rw-t">${esc(r.seria || '–')}${r.brand ? ' · ' + esc(r.brand) : ''}</h3><p>${r.nm ? `Ultima modificare: ${esc(r.nm)}${r.u ? ', ' + whenStr(r.u) : ''}` : esc(r.loc || '')}</p></div>` +
+    `<div class="ow-m">${['seria', 'brand', 'loc', 'obs'].map(fld).join('')}${pcs}` +
+    `<label class="rw-o${off}"><span>Observații la această modificare <small>(opțional)</small></span><textarea id="rw-note" rows="2" maxlength="300" placeholder="Scrieți aici, de exemplu motivul. Se vede în Istoric."${lock}>${esc(RW.note)}</textarea></label>` +
+    `<p class="wn" id="rw-nh"${RW.note.trim() && !dirty && !RW.ed ? '' : ' hidden'}>Observația se salvează împreună cu o modificare.</p>${!RW.ed && dirty ? rwWarns(r, RW.ch, RW.dq, RW.mv) : ''}${RW.msg ? `<p class="we">${esc(RW.msg)}</p>` : ''}</div>` +
+    '<div class="ow-f">' + (RW.ed ? `<p>Terminați întâi ${RWF[RW.ed] ? RWF[RW.ed].w : 'bucățile'}: apăsați „Gata” sau „Renunță”.</p>`
+      : dirty ? `<p>${nch === 1 ? 'O modificare, încă nesalvată' : fmt(nch) + ' modificări, încă nesalvate'}</p><div class="p2"><button type="button" class="wb plain" data-rw="drop">Renunță la modificări</button><button type="button" class="wb go" data-rw="save">Confirmă modificările</button></div>`
+      : '<button type="button" class="wb plain" data-rw="x">Închide</button>') + '</div>';
+  $('#rw .ow-m').scrollTop = y;
+  if(RW.ed) rwX();
+}
+// the field that is open
+function rwEdit(k, r){
+  const act = '<div id="rw-x"></div><p class="we" id="rw-e" hidden></p><div class="wr2"><button type="button" class="wb plain" data-rw="no">Renunță</button><button type="submit" class="wb go">Gata</button></div>';
+  if(k === 'add' || k === 'sub') return `<form class="rc ed" data-c="buc" novalidate><label class="l" for="rw-i">${k === 'add' ? 'Câte bucăți adăugați?' : 'Câte bucăți scădeți?'}</label>` +
+    `<div class="mv-n"><button type="button" class="wb plain" data-rw="-" aria-label="Mai puține">−</button><input class="wi" id="rw-i" inputmode="numeric" autocomplete="off" placeholder="câte" value="${esc(RW.t.v || '')}"><button type="button" class="wb plain" data-rw="+" aria-label="Mai multe">+</button></div>${act}</form>`;
+  const f = RWF[k], v = RW.t.v == null ? r[k] || '' : RW.t.v, cap = k === 'obs' ? 'sentences' : 'characters';
+  return `<form class="rc ed" data-c="${k}" novalidate autocomplete="off"><label class="l" for="rw-i">${f.q}</label><input class="wi" id="rw-i" autocapitalize="${cap}" autocorrect="off" spellcheck="false" enterkeyhint="done" value="${esc(v)}">${act}</form>`;
+}
+function rwErr(t){ const e = $('#rw-e'); if(e){ e.hidden = !t; e.textContent = t || ''; } }
+// under the field: the list to choose from, the question about the pieces, the result
+function rwX(){
+  const x = $('#rw-x'), r = getRow(RW.id), k = RW.ed, T = RW.t; if(!x || !r) return;
+  const q = bucN(r), raw = $('#rw-i').value;
+  if(k === 'add' || k === 'sub'){
+    const z = qtyResult(raw, ''), n = z.value ? parseInt(z.value, 10) : 0, res = k === 'add' ? q + n : q - n;
+    x.innerHTML = `<p class="rw-c">${fmt(q)} ${k === 'add' ? '+' : '−'} ${n ? fmt(n) : '?'} = <b class="${res < 0 ? 'bad' : ''}">${!n ? '?' : res < 0 ? 'prea multe' : (res === 1 ? 'rămâne 1 buc' : (k === 'add' ? 'vor fi ' : 'rămân ') + fmt(res) + ' buc')}</b></p>` + (n && k === 'sub' && res >= 0 ? rwWarns(r, {}, -n, 0) : '');
+    return;
+  }
+  const v = normalize(FIELDS[RWF[k].i], raw);
+  if(k === 'seria' || k === 'obs'){
+    x.innerHTML = `<p class="wn">Acum în stoc: <b>${esc(r[k] || RWE[k])}</b>.${k === 'seria' && q > 1 ? ` Se schimbă pentru toate cele ${fmt(q)} buc din acest rând.` : ''}</p>` + (k === 'seria' && v ? rwWarns(r, Object.assign({}, RW.ch, {seria:v}), 0, RW.mv) : '');
+    return;
+  }
+  const cur = r[k] || '', key = compact(v), all = rwList(k), exact = v && all.some(a => compact(a) === key), same = sameKey(v) === sameKey(cur);
+  let h = '';
+  if(T.ask) h = `<div class="rw-k"><p>„${esc(v)}” nu este în listă. Este scris corect?</p><div class="wr2"><button type="button" class="wb plain" data-rw="fix">Corectez</button><button type="button" class="wb" data-rw="sure">Da, este corect</button></div></div>`;
+  else if(!exact || same){
+    const f = T.typed && !same ? key : '', st = a => compact(a).startsWith(f);
+    const L = all.filter(a => sameKey(a) !== sameKey(cur) && (!f || compact(a).includes(f)));
+    if(f) L.sort((a, b) => st(b) - st(a)); 
+    h = L.length ? `<div class="rw-l" role="listbox" aria-label="Alegeți din listă">${L.slice(0, 300).map(a => `<button type="button" role="option" aria-selected="false" data-rwv="${esc(a)}">${esc(a)}</button>`).join('')}</div>` : f ? '<p class="wn">Nu este în listă. Dacă este scris corect, apăsați „Gata”.</p>' : '';
+  }
+  if(k === 'loc' && !T.ask && v && !same && (exact || T.sure) && cur && q + RW.dq > 1) h += mvHtml(r, v, T, q + RW.dq, mvMax(r, RW.dq));
+  if(v && !same && (exact || T.sure) && !(k === 'loc' && T.all === false)) h += rwWarns(r, Object.assign({}, RW.ch, {[k]:v}), 0, k === 'loc' ? 0 : RW.mv);
+  x.innerHTML = h; mvUpd(x, T, q + RW.dq, mvMax(r, RW.dq));
+}
+function rwStart(k){
+  RW.ed = k; RW.t = {all:null, n:''}; RW.msg = ''; rwDraw();
+  const i = $('#rw-i'), c = $('#rw .rc.ed'); if(!i) return;
+  i.focus(); if(k === 'brand' || k === 'loc') i.select(); else i.setSelectionRange(i.value.length, i.value.length);
+  if(c && c.scrollIntoView) c.scrollIntoView({block:'nearest'});
+}
+function rwEnd(){ RW.ed = ''; RW.t = {}; const a = document.activeElement; if(a && a.id === 'rw-i') a.blur(); rwDraw(); $('#rw .ow-b').focus({preventScroll:true}); }
+function rwOk(){
+  const k = RW.ed, r = getRow(RW.id), T = RW.t; if(!k || !r) return;
+  const q = bucN(r), raw = $('#rw-i').value;
+  if(k === 'add' || k === 'sub'){
+    const z = qtyResult(raw, ''), n = z.value ? parseInt(z.value, 10) : 0;
+    if(z.err){ rwErr(z.err); return; }
+    if(!(n > 0)){ rwErr('Scrieți câte bucăți.'); return; }
+    if(k === 'sub' && n > q){ rwErr(`Nu se pot scădea ${fmt(n)} buc: în stoc sunt ${fmt(q)}.`); return; }
+    const dq = k === 'add' ? n : -n;
+    if(RW.mv && RW.mv > mvMax(r, dq)){ rwErr(`Ați ales să mutați ${fmt(RW.mv)} buc pe alt raft. După scădere nu mai ajung: anulați întâi mutarea.`); return; }
+    RW.dq = dq; rwEnd(); return;
+  }
+  let v = normalize(FIELDS[RWF[k].i], raw);
+  if(k === 'seria' && !v){ rwErr('Seria este obligatorie.'); return; }
+  if(k === 'loc' && !v){ rwErr('Scrieți sau alegeți raftul.'); return; }
+  const cur = r[k] || '';
+  if(v === cur){ delete RW.ch[k]; if(k === 'loc') RW.mv = 0; rwEnd(); return; }
+  if((k === 'brand' || k === 'loc') && v && sameKey(v) !== sameKey(cur)){
+    const hit = rwList(k).find(a => a === v) || rwList(k).find(a => compact(a) === compact(v));
+    if(!hit && !T.sure){ T.ask = true; rwErr(''); rwX(); return; }
+    if(hit && k === 'loc') v = hit;   // a shelf keeps the spelling it has
+    if(k === 'loc'){
+      const tot = q + RW.dq, max = mvMax(r, RW.dq);
+      if(cur && tot > 1){
+        const e = mvErr(T, max); if(e){ if(!$('#rw-x .mv-s')) rwX(); rwErr(e); const c = $('#rw-e'); if(c.scrollIntoView) c.scrollIntoView({block:'nearest'}); return; }
+        RW.mv = T.all ? 0 : mvNum(T);
+      } else RW.mv = 0;
+    }
+  } else if(k === 'loc') RW.mv = 0;
+  RW.ch[k] = v; rwEnd();
+}
+function rwUndo(k){
+  if(k === 'buc') RW.dq = 0; else { delete RW.ch[k]; if(k === 'loc') RW.mv = 0; }
+  RW.msg = ''; const r = getRow(RW.id);
+  if(r && RW.mv && RW.mv > mvMax(r, RW.dq)){ RW.mv = 0; delete RW.ch.loc; RW.msg = 'Mutarea pe alt raft a fost anulată și ea: nu mai ajung bucățile libere.'; }
+  rwDraw();
+}
+function rwSave(){
+  const r = getRow(RW.id); if(!r || !rwDirty()) return;
+  const note = RW.note.replace(/\s+/g, ' ').trim(), {dq, mv} = RW, ch = Object.assign({}, RW.ch), to = ch.loc, id = RW.id;
+  // a colleague may have changed the pieces meanwhile
+  if(bucN(r) + dq < 0 || (mv && mv > mvMax(r, dq))){ RW.msg = `Între timp stocul s-a schimbat: acum sunt ${fmt(bucN(r))} buc. Verificați bucățile și confirmați din nou.`; rwDraw(); return; }
+  if(mv) delete ch.loc;
+  const was = {}; Object.keys(ch).forEach(k => { was[k] = r[k] || ''; });
+  rwClose();
+  if(Object.keys(ch).length) putRow(id, Object.assign({}, r, ch), {note});
+  if(dq) addPieces(id, dq, {note});
+  const m = mv ? movePart(id, to, mv, note) : null;
+  toast('Modificările au fost salvate.', '', {label:'Anulează', fn:() => {
+    if(m) m.undo();
+    if(dq) addPieces(id, -dq, {note:'anulare'});
+    const c = getRow(id); if(c && Object.keys(was).length) putRow(id, Object.assign({}, c, was), {note:'anulare'});
+    toast('Modificările au fost anulate.');
+  }}, 10000);
+}
+function bindRw(){
+  const box = $('#rw');
+  box.addEventListener('click', e => {
+    const p = e.target.closest('[data-rwv]');
+    if(p){ const i = $('#rw-i'); i.value = p.dataset.rwv; RW.t = {all:null, n:'', typed:true, v:i.value}; rwErr(''); rwX(); if(!D.on) i.blur(); return; }
+    const m = e.target.closest('[data-mv]');
+    if(m && RW.ed === 'loc'){
+      const r = getRow(RW.id), a = m.dataset.mv, tot = bucN(r) + RW.dq, max = mvMax(r, RW.dq), x = $('#rw-x'); rwErr('');
+      if(a === 'all' || a === 'some'){ RW.t.all = a === 'all'; rwX(); if(a === 'some') x.querySelector('[data-mvn]').focus(); const c = $('#rw .rc.ed .wr2:last-child'); if(c.scrollIntoView) c.scrollIntoView({block:'nearest'}); }
+      else { mvStep(x, RW.t, a, max); mvUpd(x, RW.t, tot, max); }
+      return;
+    }
+    const b = e.target.closest('[data-rw]'); if(!b || b.disabled) return;
+    const a = b.dataset.rw;
+    if(a === 'x') rwClose();
+    else if(a === 'ed') rwStart(b.dataset.k);
+    else if(a === 'no') rwEnd();
+    else if(a === 'undo') rwUndo(b.dataset.k);
+    else if(a === 'drop'){ Object.assign(RW, {ch:{}, dq:0, mv:0, note:'', msg:''}); rwDraw(); }
+    else if(a === 'save') rwSave();
+    else if(a === 'fix'){ RW.t.ask = false; rwX(); $('#rw-i').focus(); }
+    else if(a === 'sure'){ RW.t.ask = false; RW.t.sure = true; rwX(); if(!$('#rw-x .mv-s')) rwOk(); }
+    else if(a === '+' || a === '-'){ const i = $('#rw-i'), r = getRow(RW.id), n = mvNum({n:i.value}) + (a === '+' ? 1 : -1); i.value = RW.t.v = String(Math.max(1, RW.ed === 'sub' ? Math.min(bucN(r), n) : n)); rwErr(''); rwX(); }
+  });
+  box.addEventListener('submit', e => { e.preventDefault(); rwOk(); });
+  box.addEventListener('input', e => {
+    const t = e.target;
+    if(t.id === 'rw-note'){ RW.note = t.value; $('#rw-nh').hidden = !(RW.note.trim() && !rwDirty()); }
+    else if(t.id === 'rw-i'){ RW.t = {all:null, n:'', typed:true, v:t.value}; rwErr(''); rwX(); }
+    else if(t.matches('[data-mvn]')){ const r = getRow(RW.id); RW.t.n = t.value; rwErr(''); mvUpd($('#rw-x'), RW.t, bucN(r) + RW.dq, mvMax(r, RW.dq)); }
+  });
+  if(window.visualViewport){ window.visualViewport.addEventListener('resize', owVV); window.visualViewport.addEventListener('scroll', owVV); }
+}
+// the stock or the documents changed (a colleague, another device): the open windows follow, but what is being written stays
+function owData(){
+  if(rzOn()) rzDraw();
+  if(rwOn()){ if(!rwMode() && RT.mode === 'on') rwClose(); else if(!RW.ed && document.activeElement !== $('#rw-note')) rwDraw(); }
 }
 /* ---------- back by swiping (phone) ----------
    From the left edge of the screen to the right = the back button at the top of the page (where something written

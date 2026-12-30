@@ -1,8 +1,8 @@
 INVENTAR RULMENȚI - stoc comun pentru echipă (Firebase)
-Versiunea 43.0
+Versiunea 44.0
 
 VERSIUNEA APLICAȚIEI
-- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 43.0”.
+- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 44.0”.
 - Fiecare actualizare primește numărul următor: 2.0, 3.0, 4.0 ...
 - Apasă butonul ca să verifici dacă pe site a apărut o versiune nouă. Dacă da, aplicația
   o instalează și repornește singură. Dacă nu, scrie „Ai ultima versiune.”
@@ -22,7 +22,7 @@ Ce e nou față de versiunea fără cont
   când revine semnalul. Pe pagina principală vezi câte modificări așteaptă.
 - Butonul ISTORIC: fiecare modificare, cu data, ora, utilizatorul și valoarea veche → nouă.
   Filtre: Azi / 7 zile / 30 de zile, după utilizator, după serie. Export în Excel.
-  Un rând șters se poate restaura atingându-l în istoric.
+  Un rând șters se poate restaura atingându-l în istoric (din 44.0, nu și de Supervizor și Contabilitate).
 - Butonul cu numele tău (sus, în dreapta): schimbi numele sau parola, ieși din cont.
 
 ÎNAPOI PRIN GLISARE (de la versiunea 18.0, pe telefon)
@@ -105,6 +105,40 @@ OBSERVAȚII LA ADĂUGAREA SAU SCĂDEREA BUCĂȚILOR (de la versiunea 38.0)
 - După operațiune bifa se scoate singură. Câmpul „Observații” al rulmentului e altceva și nu se schimbă.
 - Istoricul nu se poate modifica. Dacă ați greșit, „Anulează” din mesajul de jos aduce bucățile la loc, apoi refaceți
   operațiunea; în Istoric rămân ambele.
+
+FEREASTRA „RÂND DIN STOC” PENTRU SUPERVIZOR ȘI CONTABILITATE (de la versiunea 44.0)
+- Se deschide la apăsarea pe un rând din Caută în stoc, Vezi stocul și din rândurile abia salvate în Adaugă în stoc.
+  Adminul are în continuare panoul de până acum, cu „Șterge rândul” și „Unește rândurile”.
+- Se face câte o operațiune pe rând: „Modifică” la capătul chenarului (serie, brand, raft, observații despre produs),
+  apoi „Gata” sau „Renunță”. Cât un chenar e deschis, celelalte așteaptă.
+- Bucățile: „Adaugă” sau „Scade”; rezultatul se vede înainte de „Gata” (23 − 4 = rămân 19 buc).
+- Ce s-a schimbat apare cu margine galbenă, cu valoarea veche dedesubt și „Anulează” la fiecare.
+- Jos: „Închide” dacă nu s-a schimbat nimic; altfel „Renunță la modificări” și „Confirmă modificările”. Se salvează
+  abia la confirmare. După salvare, „Anulează” rămâne pe ecran 10 secunde.
+- „Observații la această modificare” este mereu activ; textul apare în Istoric. Singur nu se salvează: are nevoie de
+  o modificare.
+- Brandul și raftul se aleg din listă sau se scriu; la unul care nu e în listă, aplicația întreabă dacă e scris corect.
+- Avertismente (nu opresc lucrul): se scade din bucăți rezervate sau avizate; există deja un rând identic.
+- Fereastra nu are ștergere. Un rând ajuns la 0 bucăți rămâne în listă; îl șterge un administrator.
+- Istoricul se vede, dar nu se deschide și nu se restaurează nimic din el.
+
+MUTAREA PE ALT RAFT: TOATE BUCĂȚILE SAU DOAR O PARTE (de la versiunea 44.0)
+- Când schimbați raftul unui rând cu mai multe bucăți, aplicația întreabă: „Mutați toate bucățile sau doar o parte?”.
+  La toți cei care modifică stocul: Admin, Contabilitate, Supervizor și colegii fără profil.
+- O parte: bucățile se scad de pe raftul vechi și se adună la rândul aceluiași rulment de pe raftul nou; dacă nu
+  există, se face un rând nou. În Istoric apar amândouă, ca „Mutat pe alt raft”.
+- Bucățile rezervate sau avizate rămân pe raftul lor când mutați doar o parte. Când mutați tot rândul, pleacă și ele,
+  cu rezervările lor.
+- „Anulează” din mesajul de jos le aduce înapoi.
+
+BUCĂȚILE REZERVATE ȘI AVIZATE: PENTRU CINE SUNT (de la versiunea 44.0)
+- Lângă bucățile din stoc apar două chenare: „8 rezervate” (portocaliu, cu lacăt) și „2 avizate” (verde-petrol, cu
+  mașină). Totalul rămâne scris separat. Le găsiți în Caută în stoc, Vezi stocul, în „Rând din stoc” și când alegeți
+  produse pentru bon sau documente. În tabelul de pe telefon apar scurt, doar cu semnul și numărul.
+- La apăsare: câte bucăți sunt în stoc, rezervate, avizate și libere, apoi fiecare client, cu bucățile și actul lui.
+- „Vezi bonul”, „Vezi oferta”, „Vezi proforma”, „Vezi avizul” deschid actul doar pentru citire; de acolo, „Deschide în
+  Documente”. Dacă aveți un document început, butonul așteaptă până îl terminați.
+- Angajatul vede doar prima fereastră: clienții și bucățile, fără să poată deschide actele.
 
 „SELECȚIE PRODUSE” PE BONUL DE COMANDĂ (de la versiunea 43.0)
 - Pe bon, „+ Adaugă” sau apăsarea pe un produs deschide fereastra „Selecție produse”, cu tot ce ați ales până atunci.
@@ -256,7 +290,7 @@ PRODUS SOLICITAT: CE CERE CLIENTUL ȘI CE ÎI DAȚI (de la versiunea 27.0)
 - Moneda și TVA-ul se aleg singure după țara clientului: România → lei, TVA 21%; client din UE cu cod de TVA →
   euro, 0% livrare intracomunitară; client din afara UE → euro, 0% export. Se pot schimba de mână.
   Pe documentele cu 0% apare mențiunea de scutire din Codul fiscal (art. 294).
-- Stocul: oferta și proforma doar rezervă bucățile (în Caută în stoc și Vezi stocul apare „2 rez.”);
+- Stocul: oferta și proforma doar rezervă bucățile (în Caută în stoc și Vezi stocul apare „2 rezervate”);
   stocul scade abia la factură. O ofertă rezervă până la data de valabilitate; după aceea apare „Expirată”
   și se poate prelungi. O proformă rezervă până devine factură sau o anulați.
 - Pe un document: „Descarcă PDF” (cu antetul firmei), „Fă proformă din ofertă”, „Fă factură din ...”,
@@ -606,7 +640,7 @@ BONURI DE COMANDĂ PENTRU DEPOZIT (de la versiunea 17.0)
 AVIZE DE ÎNSOȚIRE A MĂRFII (de la versiunea 15.0)
 - „Nou” → „Aviz” → motivul: Vânzare, Transfer între depozite, Prelucrare sau reparație, Retur la furnizor.
   Seria VAD AV, de la 000001, cu numărul dat de server (are nevoie de internet). Avizul nu se trimite în SPV.
-- Vânzare: bucățile primesc statusul „avizat” (în Caută în stoc și Vezi stocul apare „3 aviz.”) și se scad din
+- Vânzare: bucățile primesc statusul „avizat” (în Caută în stoc și Vezi stocul apare „3 avizate”) și se scad din
   stoc abia la factură. Din aviz: „Fă factură din aviz”; în factură se pot bifa și alte avize ale aceluiași
   client. Factura le menționează (și în e-Factura). Până atunci avizul e „Nefacturat”, cu termenul 15 ale lunii
   următoare și avertisment pe pagina principală. Pe aviz apar prețurile.
@@ -659,6 +693,7 @@ VERSIUNEA PC / TABLETĂ
 ACTUALIZAREA PE GITHUB
 În depozit: „Add file” → „Upload files” → selectezi toate cele 8 fișiere din această arhivă
 (le înlocuiesc pe cele vechi) → „Commit changes”. Așteaptă 1–2 minute.
+La versiunea 44.0 regulile Firebase rămân cele din 43.0: dacă le-ați publicat, nu e nimic de schimbat acolo.
 La versiunea 43.0: ÎNTÂI copiați în Firebase regulile din REGULI-FIREBASE-v43.txt (Publish), apoi urcați fișierele, apoi
 actualizați toate aparatele și abia după aceea alegeți profilurile colegilor. Regulile v43 le cuprind și pe cele din v39.
 La versiunile 40.0, 41.0 și 42.0 au rămas regulile din 39.0.
