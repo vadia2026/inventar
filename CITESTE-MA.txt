@@ -1,8 +1,8 @@
 INVENTAR RULMENȚI - stoc comun pentru echipă (Firebase)
-Versiunea 42.0
+Versiunea 43.0
 
 VERSIUNEA APLICAȚIEI
-- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 42.0”.
+- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 43.0”.
 - Fiecare actualizare primește numărul următor: 2.0, 3.0, 4.0 ...
 - Apasă butonul ca să verifici dacă pe site a apărut o versiune nouă. Dacă da, aplicația
   o instalează și repornește singură. Dacă nu, scrie „Ai ultima versiune.”
@@ -57,7 +57,7 @@ INVENTARIERE (numărarea periodică, raft cu raft)
 - „Redenumește raftul” (pe ecranul raftului): toate seriile de pe raft primesc numele nou dintr-o dată.
   Dacă raftul nou există deja, aplicația întreabă; rulmenții care ar ajunge de două ori îi poți uni.
 
-DREPTURI PE CONT (de la versiunea 11.0)
+DREPTURI PE CONT (versiunile 11.0–42.0; din 43.0 vezi „PROFILURILE COLEGILOR”)
 - Administratorii (cei din lista admin() din regulile Firebase) au toate drepturile și văd, în fereastra
   contului, butonul „Utilizatori și drepturi”. Acolo bifează pentru fiecare coleg „Import” și „Inventariere”.
 - Cine nu are „Import” nu vede Importă; cine nu are „Inventariere” nu vede meniul Inventariere.
@@ -68,7 +68,7 @@ DREPTURI PE CONT (de la versiunea 11.0)
 - De la versiunea 17.0 există și dreptul „Bonuri”: cine îl are (de exemplu colegul din depozit) vede în
   Documente doar bonurile de comandă; le face, le bifează și le finalizează, dar nu face și nu schimbă
   oferte, proforme, facturi sau avize. Cine are „Facturare” lucrează și cu bonurile, fără alt drept.
-- Regulile Firebase sunt în fișierul trimis separat (REGULI-FIREBASE-v39.txt). Nu-l urcați pe GitHub.
+- Regulile Firebase sunt în fișierul trimis separat (REGULI-FIREBASE-v43.txt). Nu-l urcați pe GitHub.
 
 MENIURI (de la versiunea 14.0)
 - Ordinea, la fel pe telefon și pe PC: Caută în stoc · Adaugă în stoc · Inventariere · Vezi stocul ·
@@ -105,6 +105,57 @@ OBSERVAȚII LA ADĂUGAREA SAU SCĂDEREA BUCĂȚILOR (de la versiunea 38.0)
 - După operațiune bifa se scoate singură. Câmpul „Observații” al rulmentului e altceva și nu se schimbă.
 - Istoricul nu se poate modifica. Dacă ați greșit, „Anulează” din mesajul de jos aduce bucățile la loc, apoi refaceți
   operațiunea; în Istoric rămân ambele.
+
+„SELECȚIE PRODUSE” PE BONUL DE COMANDĂ (de la versiunea 43.0)
+- Pe bon, „+ Adaugă” sau apăsarea pe un produs deschide fereastra „Selecție produse”, cu tot ce ați ales până atunci.
+  Se poate reveni oricând, până la emiterea bonului și la „Modifică”.
+- În stânga, două butoane jos: „Din stoc” (căutați și bifați raftul de unde luați rulmentul) și „Comandă furnizor”
+  (serie, brand, U.M., cantitate, preț, discount, observații, apoi „Confirmă”).
+- În dreapta, ce ați ales: „Din stoc” și „De comandat”, cu U.M., cantitate, preț fără TVA, discount, observații și ✕.
+  Pe telefon se trece între „Alege” și „Alese”.
+- Același rulment de pe două rafturi e un singur produs, cu un preț; bucățile se scriu pe fiecare raft.
+- Sus, opțional, „Produs solicitat”: ce cere clientul (serie, brand, bucăți, mențiune). Aplicația arată câte bucăți
+  mai lipsesc. „+ Alt produs solicitat” adaugă încă unul. Lăsat gol, produsele merg direct pe bon.
+- Prețul vine completat cu ultimul oferit acelui client, în orice document (ofertă, proformă, factură, aviz sau bon cu
+  prețuri); dacă nu există, cu ultimul oferit oricui. Fără discount. Documentele anulate și stornările nu se iau în
+  seamă. Prețul se poate schimba sau șterge. Bifa „Cu prețuri” nu mai există.
+- Moneda și TVA-ul bonului se aleg după țara clientului și se pot schimba pe pagina bonului.
+- Observațiile se văd pe bon și pe PDF-ul pentru depozit, nu pe factură.
+- Oferta, proforma, factura și avizul făcute direct își păstrează ferestrele de până acum.
+
+DOCUMENTELE FĂCUTE DIN BON: DENUMIRI ȘI CUMULARE (de la versiunea 43.0)
+- Dacă pe bon e completat „Produs solicitat”, avizul, factura și proforma arată numele cerut de client, câte o linie
+  pentru fiecare preț (la același preț, o singură linie). Pe un aviz fără prețuri iese o singură linie. Oferta rămâne
+  cu rândul „SOLICITAT”. Din stoc se scad exact bucățile bifate; în aplicație vedeți sub linie ce se livrează.
+- „Pe document apare …”, la produsul solicitat: debifat, documentul arată denumirile produselor date.
+- Dacă dați alt brand sau altă serie decât s-a cerut, aplicația vă avertizează înainte de emitere. Documentul trebuie
+  să arate marfa livrată de fapt (art. 319 alin. (20) lit. h) din Codul fiscal).
+- „Cumulează”: apare când două linii au aceeași denumire, serie, brand, U.M., preț și discount. „Desparte liniile”
+  le pune la loc. Stocul se scade corect de pe fiecare raft.
+- „Altă denumire pe document”: bifa de sub fiecare linie. Numele scris apare pe PDF și în e-Factura; în stoc și în
+  Istoric rămâne seria reală.
+
+PRODUSELE DE LA FURNIZOR ÎN ISTORIC (de la versiunea 43.0)
+- Când bifați „Ajuns”, în Istoric apare intrarea („De la furnizor”, +2 buc), iar când pleacă la client, ieșirea
+  (−2 buc), cu bonul și documentul. La fel la „Finalizează și scade din stoc”. Bucățile de pe rafturi nu se schimbă.
+- La anularea sau stornarea totală a documentului apare și revenirea. La o stornare parțială nu se scrie nimic.
+- Dacă anulați un bon cu produse deja ajunse și ele rămân în depozit, adăugați-le din „Adaugă în stoc”.
+
+PROFILURILE COLEGILOR (de la versiunea 43.0; înlocuiesc bifele Import, Inventariere, Facturare, Bonuri)
+- Le alege un administrator: butonul cu numele → „Utilizatori și drepturi”. Până atunci colegul își păstrează
+  drepturile de dinainte. Un coleg adăugat acum pornește ca Angajat.
+- ADMIN: tot. Se stabilește doar în regulile din Firebase, ca până acum.
+- CONTABILITATE: oferte, proforme, facturi, avize și bonuri, cu prețuri. Modifică stocul. Vede Inventariere și Istoric.
+  Fără Import.
+- SUPERVIZOR: vede toate documentele și bonurile, cu prețuri, și descarcă PDF-urile; nu emite, nu modifică. Modifică
+  stocul. Vede Inventariere și Istoric. Fără Import.
+- ANGAJAT: caută și vede stocul, fără să îl modifice. Face bonuri fără prețuri, le pregătește și le finalizează, cu sau
+  fără scădere din stoc. Schimbă și anulează doar bonul lui, până la finalizare. Descarcă avizul fără prețuri făcut din
+  bon. Nu are Istoric, Import, Excel și nici lista de clienți. Cu bifa „Numără la inventariere” numără rafturile,
+  corectează bucățile, mută și adaugă rulmenții găsiți.
+- Redenumirea rafturilor: doar administratorul.
+- Prețurile sunt ascunse angajatului în aplicație, nu și în baza de date.
+- Regulile din Firebase s-au schimbat: publicați textul din REGULI-FIREBASE-v43 înainte de a urca fișierele.
 
 MODUL DE PROBĂ (de la versiunea 42.0, doar pentru administratori)
 - Intrarea: butonul cu numele tău, apoi „Intră în modul de probă”. Aplicația face o copie a stocului, clienților,
@@ -179,6 +230,7 @@ OFERTARE / FACTURARE (de la versiunea 14.0)
   de comandă ori o factură sau un aviz parțial din ea nu își mai schimbă ordinea (butonul e inactiv, cu explicația).
 
 PRODUS SOLICITAT: CE CERE CLIENTUL ȘI CE ÎI DAȚI (de la versiunea 27.0)
+(La bon, de la versiunea 43.0, se completează în fereastra „Selecție produse”; mai jos, cum merge la ofertă.)
 - Doar la ofertă și la bonul de comandă. „+ Adaugă” deschide chenarul „Produs solicitat”: Serie / produs
   (6319), Brand (URB; opțional, vă propune brandurile din aplicație), Bucăți (5) și Mențiune (opțional, de
   exemplu „orice brand”). Sub chenar: „+ Din stoc” (căutarea pornește cu seria cerută și arată toate brandurile;
@@ -509,20 +561,20 @@ BONURI DE COMANDĂ PENTRU DEPOZIT (de la versiunea 17.0)
   arată „în proforma …”, iar „Fă factură” de pe ea face factura din bon, cu aceleași poziții și prețuri.
   La un bon făcut dintr-o ofertă sau proformă, factura sau avizul din bon iau prețurile ei și scad ce mai e
   de livrat pe ea. Anulați factura sau avizul: pozițiile lor revin în Colet, bucățile în stoc.
-- Prețuri pe bon (de la versiunea 29.0, opțional): în fereastra bonului (nou sau „Modifică”), secțiunea „Prețuri
-  (opțional)” → bifa „Cu prețuri”. O văd doar cei cu „Facturare” și nu apare la bonul făcut dintr-o ofertă sau
-  proformă (acolo prețurile sunt ale ei). Bifată: moneda, ca la ofertă (Lei, Euro, Euro cu plata în lei,
+- Prețuri pe bon (opționale; din 43.0 fără bifa „Cu prețuri”): se scriu în „Selecție produse”. Le văd Admin,
+  Contabilitate și Supervizor; nu apar la bonul făcut dintr-o ofertă sau
+  proformă (acolo prețurile sunt ale ei). Pe pagina bonului: moneda, ca la ofertă (Lei, Euro, Euro cu plata în lei,
   „+ Curs valutar”) și TVA-ul (21%, 0% livrare UE, 0% export; se alege singur după țara clientului din listă);
   pe fiecare linie „Preț fără TVA” și „Discount %” (prețul propus: ultimul preț). Prețul nu e obligatoriu: o linie
   fără preț se completează la factură. Jos: totalurile. Fără discount pe tot documentul (se pune la factură).
   Cursul BNR de pe bon e cel din ziua bonului, doar pentru totaluri și „PDF cu prețuri”.
-- Cine are doar „Bonuri” lucrează pe bon ca până acum, fără prețuri; dacă modifică bonul, prețurile rămân.
-  Ecranul bonului și PDF-ul pentru depozit rămân fără prețuri.
+- Angajatul lucrează pe bon fără prețuri; dacă îl modifică, prețurile rămân. PDF-ul pentru depozit nu are prețuri.
+  Pe ecranul bonului, prețurile apar doar celor care au voie să le vadă.
 - Factura, avizul cu prețuri, oferta și proforma făcute din bon iau prețurile, moneda și felul cursului de pe bon
   (le puteți schimba înainte de emitere); la cursul BNR, cursul zilei noului document; cursul fix rămâne același.
   Dacă pozițiile sunt deja pe o ofertă sau proformă făcută din bon, factura ia prețurile ei. Prețurile schimbate
   pe bon mai târziu se aplică doar documentelor următoare.
-- „Opțiuni” → „PDF cu prețuri” (doar la bonurile cu prețuri, doar pentru cei cu „Facturare”): „BON DE COMANDĂ”,
+- „Opțiuni” → „PDF cu prețuri” (doar la bonurile cu prețuri, nu și pentru Angajat): „BON DE COMANDĂ”,
   cu numărul și data bonului, pentru client: firma și clientul, rândurile „SOLICITAT”, prețuri, valori,
   TVA, totaluri și cursul, unde e cazul; fără rafturi și fără etapele de depozit. O linie fără preț apare cu „—”.
 - „Modifică” și „Anulează bonul” merg până se închide bonul. Se pot adăuga poziții și schimba cele fără factură
@@ -607,8 +659,9 @@ VERSIUNEA PC / TABLETĂ
 ACTUALIZAREA PE GITHUB
 În depozit: „Add file” → „Upload files” → selectezi toate cele 8 fișiere din această arhivă
 (le înlocuiesc pe cele vechi) → „Commit changes”. Așteaptă 1–2 minute.
-La versiunile 40.0, 41.0 și 42.0 regulile Firebase rămân cele din 39.0 (REGULI-FIREBASE-v39.txt); dacă le-ați publicat deja, nu e
-nimic de schimbat acolo.
+La versiunea 43.0: ÎNTÂI copiați în Firebase regulile din REGULI-FIREBASE-v43.txt (Publish), apoi urcați fișierele, apoi
+actualizați toate aparatele și abia după aceea alegeți profilurile colegilor. Regulile v43 le cuprind și pe cele din v39.
+La versiunile 40.0, 41.0 și 42.0 au rămas regulile din 39.0.
 La versiunea 39.0: ÎNTÂI copiați în Firebase regulile din REGULI-FIREBASE-v39.txt (Publish), apoi urcați fișierele.
 Fără regulile noi, facturile pe VAD EX sunt respinse; cele pe VAD CJ merg.
 La versiunea 38.0 regulile Firebase rămân cele din 19.0 (REGULI-FIREBASE-v19.txt); nu e nimic de schimbat acolo.
