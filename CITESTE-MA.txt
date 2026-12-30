@@ -1,8 +1,8 @@
 INVENTAR RULMENȚI - stoc comun pentru echipă (Firebase)
-Versiunea 44.0
+Versiunea 45.0
 
 VERSIUNEA APLICAȚIEI
-- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 44.0”.
+- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 45.0”.
 - Fiecare actualizare primește numărul următor: 2.0, 3.0, 4.0 ...
 - Apasă butonul ca să verifici dacă pe site a apărut o versiune nouă. Dacă da, aplicația
   o instalează și repornește singură. Dacă nu, scrie „Ai ultima versiune.”
@@ -150,6 +150,16 @@ BUCĂȚILE REZERVATE ȘI AVIZATE: PENTRU CINE SUNT (de la versiunea 44.0)
 - Același rulment de pe două rafturi e un singur produs, cu un preț; bucățile se scriu pe fiecare raft.
 - Sus, opțional, „Produs solicitat”: ce cere clientul (serie, brand, bucăți, mențiune). Aplicația arată câte bucăți
   mai lipsesc. „+ Alt produs solicitat” adaugă încă unul. Lăsat gol, produsele merg direct pe bon.
+- Din 45.0, produsele solicitate sunt și filtre (butoanele de sus):
+  - Filtru activ: în dreapta apar doar produsele alese pentru el, la „Din stoc” și la „De comandat”; în stânga, stocul
+    pentru seria cerută, cu brandul cerut primul. Puteți căuta și altă serie: ce bifați intră tot la filtrul activ.
+    „Comandă furnizor” vine completat cu seria, brandul și bucățile care mai lipsesc; ce ați scris de mână rămâne.
+  - „Toate (5)” sau încă o apăsare pe filtrul activ: se văd toate produsele de pe bon, iar căutarea e liberă. Produsele
+    „fără produs solicitat” se văd doar aici.
+  - Jos este totalul întregului bon. „Continuă” pune pe bon toate produsele, nu doar pe cele afișate. Dacă lipsește
+    ceva la un produs ascuns de filtru, aplicația vi-l arată.
+  - „Pentru”, schimbat la un produs, îl mută la celălalt filtru; aplicația spune unde, cu „Arată-l”.
+  - Un raft bifat pentru alt produs solicitat are scris lângă el pentru care și nu se poate scoate de acolo.
 - Prețul vine completat cu ultimul oferit acelui client, în orice document (ofertă, proformă, factură, aviz sau bon cu
   prețuri); dacă nu există, cu ultimul oferit oricui. Fără discount. Documentele anulate și stornările nu se iau în
   seamă. Prețul se poate schimba sau șterge. Bifa „Cu prețuri” nu mai există.
@@ -693,7 +703,7 @@ VERSIUNEA PC / TABLETĂ
 ACTUALIZAREA PE GITHUB
 În depozit: „Add file” → „Upload files” → selectezi toate cele 8 fișiere din această arhivă
 (le înlocuiesc pe cele vechi) → „Commit changes”. Așteaptă 1–2 minute.
-La versiunea 44.0 regulile Firebase rămân cele din 43.0: dacă le-ați publicat, nu e nimic de schimbat acolo.
+La versiunile 44.0 și 45.0 regulile Firebase rămân cele din 43.0: dacă le-ați publicat, nu e nimic de schimbat acolo.
 La versiunea 43.0: ÎNTÂI copiați în Firebase regulile din REGULI-FIREBASE-v43.txt (Publish), apoi urcați fișierele, apoi
 actualizați toate aparatele și abia după aceea alegeți profilurile colegilor. Regulile v43 le cuprind și pe cele din v39.
 La versiunile 40.0, 41.0 și 42.0 au rămas regulile din 39.0.

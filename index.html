@@ -1238,6 +1238,18 @@ body.pb-on>.ow{top:var(--pbh,60px)}
   .sp-g2:not(.np) .sp-ob{grid-column:1 / -2;grid-row:2}
   .sp-g2:not(.np) .sp-x{grid-column:-2 / -1;grid-row:2}
 }
+/* v45: the filter of "Selecție produse" */
+.sp-chs .sg{flex:none}
+.sp-chs .sg.all{font-weight:700}
+.sp-ot{grid-column:1 / -1;margin-top:-4px;font:600 14px/1.3 var(--f-body);color:var(--steel);text-align:left}
+.sp-ot:empty{display:none}
+.sp-rl.oth{background:var(--steel-soft)}
+.sp-rl.oth .sp-ck{border-color:var(--steel);color:var(--steel)}
+.sp-rl.oth + .rlz{background:var(--steel-soft)}
+.sp-mv{position:sticky;top:0;z-index:1;margin:0;padding:9px 12px;border-radius:9px;background:var(--steel-soft);font-size:15px;line-height:1.4}
+.sp-mv button{border:0;background:none;padding:4px 0;color:var(--steel);font:700 15px/1.2 var(--f-body);text-decoration:underline}
+.sp-c.er{border:2px solid var(--err)}
+@media (max-width: 899px){.sp-chs{max-height:80px;overflow-y:auto}}
 /* v43: a line of a document made from a bon; prices on the bon; profiles */
 .fl-w{display:flex;flex-direction:column;gap:6px}
 .fl-real{margin:0 4px;font-size:13.5px;line-height:1.35;color:var(--muted)}
@@ -4787,7 +4799,7 @@ async function acOut(){
 
 /* ---------- app version: shown in the account window; a tap checks the site for a newer one and restarts into it ---------- */
 // keep the same number in sw.js (const VERSION); every update goes up by one: 1.0, 2.0, 3.0 ...
-const APP_VER = '44.0', LS_VER = 'app_ver_from';
+const APP_VER = '45.0', LS_VER = 'app_ver_from';
 let verBusy = false;
 const verNum = v => parseFloat(v) || 0;
 function verMsg(msg){ const e = $('#ac-vmsg'); e.hidden = !msg; e.textContent = msg || ''; }
@@ -11148,6 +11160,8 @@ function spOpen(o){
   else if(D.on) setTimeout(() => { const f = $('#sp-q'); if(f){ f.focus(); f.select(); } }, 30);
 }
 function spAll(){ spReq(); spLeft(); spRight(); spView(); }
+const spIn = l => { const c = spCur(); return !c || (l.cr || '') === c; };          // is the line shown?
+const spCrN = id => { const r = crGet(FX.sp, id); return r && String(r.s).trim() ? crName(r) : ''; };
 function spClose(){ $('#sp').hidden = true; FX.sp = null; edDraft(); }
 // kept while the window is open, so a phone that restarts the app does not lose what was chosen
 function spDraft(){ const e = FX.ed, w = FX.sp; if(e && w && e.mode === 'new') lsSet(LS_FXED, Object.assign({}, e, {linii:w.linii, cer:w.cer.filter(r => String(r.s).trim())})); }
@@ -11176,14 +11190,25 @@ function spReqUpd(){
   const p = $('#sp-rqp'); p.textContent = c[0]; p.className = c[1];
   $('#sp-rqe').innerHTML = (c[0] ? `<em class="${c[1]}">${esc(c[0])}</em>` : has ? '' : '<small>Lăsat gol, produsele merg direct pe bon.</small>') + (r ? '<button type="button" class="sp-x" data-sp="rq-x" aria-label="Șterge produsul solicitat; produsele alese rămân">✕</button>' : '');
   // several requests on the same bon: one press goes from one to the other
-  const h = (list.length > 1 || (list.length && !has) ? list.map(x => { const y = spCov(x); return `<button type="button" class="sg${x.id === w.cur ? ' on' : ''}" data-spr="${esc(x.id)}">${esc(crName(x))}${y[0] ? ` <span class="${y[1]}">${qf(crQ(w, x.id))}/${qf(+x.q)}</span>` : ''}</button>`; }).join('') : '') +
-    (has ? '<button type="button" class="sg add" data-spr="">+ Alt produs solicitat</button>' : '');
-  const b = $('#sp-chs'); b.innerHTML = h; b.hidden = !h;
+  const h = (list.length ? `<button type="button" class="sg all${has ? '' : ' on'}" data-spr="*" aria-pressed="${!has}">Toate (${w.linii.length})</button>` + list.map(x => { const y = spCov(x); return `<button type="button" class="sg${x.id === w.cur ? ' on' : ''}" data-spr="${esc(x.id)}" aria-pressed="${x.id === w.cur}">${esc(crName(x))}${y[0] ? ` <span class="${y[1]}">${qf(crQ(w, x.id))}/${qf(+x.q)}</span>` : ''}</button>`; }).join('') : '') +
+    (list.length ? '<button type="button" class="sg add" data-spr="">+ Alt produs solicitat</button>' : '');
+  const b = $('#sp-chs'), sx = b.scrollLeft, sy = b.scrollTop; b.innerHTML = h; b.hidden = !h; b.scrollLeft = sx; b.scrollTop = sy;
 }
 function spReqGo(id){
-  const w = FX.sp; spReqClean(); w.cur = id; w.rqo = true;
-  const r = crGet(w, id); if(w.mode === 'stoc'){ w.q = w.qa = r ? String(r.s).trim() : ''; }
-  spAll(); if(!id){ const f = $('#sp-rq [data-rq="s"]'); if(f) f.focus(); }
+  const w = FX.sp, all = id === '*' || (!!id && id === spCur()); spReqClean(); w.msg = '';
+  // everything: the search is free again; what was written by hand in it stays
+  if(all){ w.cur = ''; w.rqo = false; if(w.q === w.qa) w.q = w.qa = ''; }
+  else { w.cur = crGet(w, id) ? id : ''; const r = crGet(w, w.cur); w.rqo = !r || !(+r.q > 0); w.q = w.qa = r ? String(r.s).trim() : ''; }
+  spFormFor(); spAll(); $('#sp-sel').scrollTop = 0;
+  if(!id){ const f = $('#sp-rq [data-rq="s"]'); if(f) f.focus(); }
+  else { const c = document.querySelector('#sp-chs .sg.on'); if(c && c.scrollIntoView) c.scrollIntoView({block:'nearest', inline:'nearest'}); }
+}
+// the product for the supplier: filled in from the active request, with the pieces still missing; what was written by hand stays
+function spFormFor(){
+  const w = FX.sp, f = w.f, r = crGet(w, spCur());
+  if(w.fe || !(f.pre || (!String(f.s).trim() && !String(f.b).trim() && !String(f.p).trim() && !String(f.o).trim()))) return;
+  w.f = spF0(); const n = r ? crNeed(w, r.id) : 0;
+  if(n > 0){ Object.assign(w.f, {s:String(r.s).trim(), b:String(r.b || '').trim(), q:numStr(n), pre:true}); if(w.mode === 'furn') spFormPrice(); }
 }
 // a request whose series was deleted: its products stay on the bon, on their own
 function spReqClean(){
@@ -11191,11 +11216,13 @@ function spReqClean(){
   w.cer = w.cer.filter(r => !off.has(r.id)); w.linii.forEach(l => { if(off.has(l.cr)) l.cr = ''; }); if(off.has(w.cur)) w.cur = '';
 }
 function spReqIn(k, v){
-  const w = FX.sp; let r = crGet(w, w.cur);
+  const w = FX.sp, was = spCur(); let r = crGet(w, w.cur);
   if(!r){ if(!String(v).trim()) return; r = {id:crNew(w), s:'', b:'', q:0, m:''}; w.cer.push(r); w.cur = r.id; }
   if(k === 'q'){ r.q = num0(v); r.qt = v; } else r[k] = v;
   // the search follows the series asked, until something else is written in it
-  if(k === 's' && w.mode === 'stoc' && w.q === w.qa){ w.q = w.qa = v.trim(); const i = $('#sp-q'); if(i) i.value = w.q; spRes(); clrSync(); } else if(k === 'b') spRes();
+  if(k === 's' && w.mode !== 'stoc'){ if(w.q === w.qa) w.q = w.qa = v.trim(); }
+  else if(k === 's' && w.q === w.qa){ w.q = w.qa = v.trim(); const i = $('#sp-q'); if(i) i.value = w.q; spRes(); clrSync(); } else if(k === 'b' && w.mode === 'stoc') spRes();
+  if(spCur() !== was){ w.msg = ''; spRight(); spTicks(); }
   spReqUpd(); spUpd(); spDraft();
 }
 // products chosen before the request was written go under it, when their series begins with the one asked
@@ -11235,17 +11262,23 @@ function spRes(){
   st.textContent = g.length ? `${fmt(g.length)} ${g.length === 1 ? 'rulment găsit' : 'rulmenți găsiți'}.` + (rb && compact(g[0].brand || '') === rb && g.length > 1 ? ' Brandul cerut e primul.' : '') : 'Nu există în stoc. Apăsați „Comandă furnizor”.';
   box.innerHTML = g.slice(0, 60).map(x => `<div class="rg"><div class="rg-h"><span class="rg-s">${esc(x.seria)}</span>` + (x.brand ? `<span class="rg-b">${esc(x.brand)}</span>` : '<span class="rg-b none">fără brand</span>') +
     `<span class="rg-t"><small>total</small>${fmt(x.pcs)} buc</span></div>` + x.rows.map(y => `<button type="button" class="rl sp-rl" data-pid="${esc(y.id)}" aria-pressed="false">` +
-      (y.loc ? `<span class="rl-l">${esc(y.loc)}</span>` : '<span class="rl-l none">fără locație</span>') + `<span class="rl-o">${esc(y.obs || '')}</span><span class="rl-q">${y.buc ? esc(y.buc) + ' buc' : '–'}</span><span class="sp-ck" aria-hidden="true">✓</span></button>${rezLine(y.id)}`).join('') + '</div>').join('') +
+      (y.loc ? `<span class="rl-l">${esc(y.loc)}</span>` : '<span class="rl-l none">fără locație</span>') + `<span class="rl-o">${esc(y.obs || '')}</span><span class="rl-q">${y.buc ? esc(y.buc) + ' buc' : '–'}</span><span class="sp-ck" aria-hidden="true">✓</span><span class="sp-ot"></span></button>${rezLine(y.id)}`).join('') + '</div>').join('') +
     (g.length > 60 ? '<p class="fl-hint">Mai sunt și altele: scrieți mai exact.</p>' : '');
   spTicks();
 }
 function spTicks(){
-  const on = new Set(FX.sp.linii.flatMap(l => l.sur.map(x => x.rid)));
-  document.querySelectorAll('#sp-res .sp-rl').forEach(b => { const y = on.has(b.dataset.pid); b.classList.toggle('in', y); b.setAttribute('aria-pressed', String(y)); });
+  const on = new Map(); FX.sp.linii.forEach(l => l.sur.forEach(x => on.set(x.rid, l)));
+  document.querySelectorAll('#sp-res .sp-rl').forEach(b => {
+    const l = on.get(b.dataset.pid), y = !!l && spIn(l), z = !!l && !y;
+    b.classList.toggle('in', y); b.classList.toggle('oth', z); b.setAttribute('aria-pressed', String(y));
+    b.querySelector('.sp-ot').textContent = z ? 'Ales deja ' + (spCrN(l.cr) ? 'pentru ' + spCrN(l.cr) : 'fără produs solicitat') : '';
+  });
 }
 const spAuto = l => { if(!spPr()) return; const lp = lastPrice(l, spCtx()); if(lp){ l.pret = spP(lp.pret); l.pa = true; } };
 function spTick(rid){
   const w = FX.sp, had = w.linii.find(l => l.sur.some(x => x.rid === rid));
+  w.msg = null;
+  if(had && !spIn(had)){ w.msg = {t:`Raftul e ales deja ${spCrN(had.cr) ? 'pentru „' + spCrN(had.cr) + '”' : 'fără produs solicitat'}. De acolo se poate schimba.`, id:had.cr || '*'}; spRight(); $('#sp-sel').scrollTop = 0; if(!D.on) toast(w.msg.t); return; }
   if(had){
     const dl = spLock(had); if(dl){ toast('Produsul a plecat deja cu ' + docRef(dl) + '.', 'err'); return; }
     spDrop(had, rid);
@@ -11267,9 +11300,7 @@ function spDrop(l, rid){
 }
 // "Comandă furnizor": what is still missing of the request comes written
 function spFurn(){
-  const w = FX.sp, r = crGet(w, w.cur), f = w.f; w.mode = 'furn';
-  if(!w.fe && !f.s && !f.b && r && String(r.s).trim()){ const n = crNeed(w, r.id); if(n > 0){ Object.assign(f, spF0(), {s:String(r.s).trim(), b:String(r.b || '').trim(), q:numStr(n), pre:true}); spFormPrice(); } }
-  spLeft();
+  FX.sp.mode = 'furn'; spFormFor(); spLeft();
 }
 function spFormPrice(){
   const f = FX.sp.f; if(!spPr() || !(f.s || '').trim() || (String(f.p).trim() && !f.pa)) return;
@@ -11302,7 +11333,7 @@ function spConfirm(){
     if(same) same.cant = numStr(r3(num0(same.cant) + q));
     else { const l = edLine(Object.assign({den, seria:s, brand:b, cr}, o)); l.rs = 0; w.linii.push(l); }
   }
-  w.f = spF0(); w.fe = 0;
+  w.f = spF0(); w.fe = 0; w.msg = null;
   spLeft(); spRight(); spReqUpd(); spDraft();
   // said in the form: a message at the bottom would cover "Continuă"
   const y = $('#sp-fy'); if(y){ y.hidden = false; y.textContent = '✓ ' + den + (was ? ' s-a schimbat.' : ' e la „De comandat”.'); }
@@ -11329,17 +11360,18 @@ function spCard(l){
     (pr ? '<div class="sp-v"><span data-hp></span><span>Valoare fără TVA <b data-v></b></span></div>' : '') + '</div>';
 }
 function spRight(){
-  const w = FX.sp, box = $('#sp-sel'), y = box.scrollTop, a = w.linii.filter(l => l.sur.length), b = w.linii.filter(l => !l.sur.length), r = crGet(w, spCur()), need = r ? crNeed(w, r.id) : 0;
+  const w = FX.sp, box = $('#sp-sel'), y = box.scrollTop, V = w.linii.filter(spIn), a = V.filter(l => l.sur.length), b = V.filter(l => !l.sur.length), r = crGet(w, spCur()), need = r ? crNeed(w, r.id) : 0;
   const bar = (t, id, n) => `<div class="sp-bar${n ? '' : ' none'}"><span>${t}</span><span id="${id}"></span></div>`;
-  box.innerHTML = bar('Din stoc', 'sp-n1', a.length) + (a.map(spCard).join('') || '<p class="fl-hint">Încă nimic. Căutați seria și bifați raftul de unde luați rulmentul.</p>') +
-    bar('De comandat', 'sp-n2', b.length) + (b.map(spCard).join('') || `<p class="fl-hint">${need > 0 && a.length ? 'Pentru ce lipsește (' + qf(need) + ' buc), apăsați „Comandă furnizor”.' : 'Nimic de comandat.'}</p>`);
+  const go = w.msg ? `<p class="sp-mv" role="status">${esc(w.msg.t)} <button type="button" data-spr="${esc(w.msg.id)}">Arată-l</button></p>` : '';
+  box.innerHTML = go + bar('Din stoc', 'sp-n1', a.length) + (a.map(spCard).join('') || `<p class="fl-hint">${r ? 'Încă nimic din stoc pentru acest produs solicitat. Bifați raftul de unde luați rulmentul.' : 'Încă nimic. Căutați seria și bifați raftul de unde luați rulmentul.'}</p>`) +
+    bar('De comandat', 'sp-n2', b.length) + (b.map(spCard).join('') || `<p class="fl-hint">${need > 0 && a.length ? 'Pentru ce lipsește (' + qf(need) + ' buc), apăsați „Comandă furnizor”.' : r ? 'Nimic de comandat pentru acest produs solicitat.' : 'Nimic de comandat.'}</p>`);
   box.scrollTop = y; spUpd();
 }
 // the numbers that depend on one another: free pieces, values, totals; nothing is redrawn, so typing is not interrupted
 function spUpd(){
-  const w = FX.sp, e = spCtx(), pr = spPr(), cur = spMon(), n = [0, 0]; let tot = 0;
+  const w = FX.sp, e = spCtx(), pr = spPr(), cur = spMon(), n = [0, 0]; let tot = 0, sum = 0;
   w.linii.forEach((l, li) => {
-    const c = document.querySelector(`#sp-sel .sp-c[data-k="${l.k}"]`), q = num0(l.cant); n[l.sur.length ? 0 : 1] += q; if(!c) return;
+    const c = document.querySelector(`#sp-sel .sp-c[data-k="${l.k}"]`), q = num0(l.cant), v = pr ? r2(q * r2(num0(l.pret) * (1 - num0(l.disc) / 100))) : 0; tot += v; sum += q; if(spIn(l)) n[l.sur.length ? 0 : 1] += q; if(!c) return;
     const over = [];
     l.sur.forEach(x => {
       const inf = srcInfo(x.rid, e, li), fr = inf ? Math.max(0, inf.free) : 0, t = [...c.querySelectorAll('[data-fr]')].find(y => y.dataset.fr === x.rid);
@@ -11350,15 +11382,14 @@ function spUpd(){
     const p = c.querySelector('[data-w]'); if(p){ p.hidden = !over.length; p.textContent = over.length ? cap1(over.join('; ')) + '.' : ''; }
     const tq = c.querySelector('[data-tq]'); if(tq) tq.textContent = qf(q) + ' ' + (UM[l.um] || UM.buc)[0];
     if(!pr) return;
-    const v = r2(q * r2(num0(l.pret) * (1 - num0(l.disc) / 100))); tot += v;
     c.querySelector('[data-v]').textContent = m2(v) + ' ' + cur;
     const h = c.querySelector('[data-hp]'), lp = spLock(l) ? null : lastPrice(l, e);
     const src = lp ? `${lp.own ? 'Ultimul preț pentru client' : 'Ultimul preț, la alt client'}: ` : '', at = lp ? ` (${docRef(lp.d)}, ${roDate(lp.d.data)})` : '';
     h.innerHTML = !lp ? '' : String(l.pret).trim() && num0(l.pret) === num0(lp.pret) ? esc(src.replace(/: $/, '') + at) : `${esc(src)}<b>${m2(lp.pret)} ${esc(cur)}</b>${esc(at)} · <button type="button" data-sp="lp" data-p="${esc(spP(lp.pret))}">Folosește-l</button>`;
   });
   $('#sp-n1').textContent = qf(n[0]) + ' buc'; $('#sp-n2').textContent = qf(n[1]) + ' buc';
-  const N = w.linii.length; $('#sp-tb').textContent = 'Alese' + (N ? ' (' + N + ')' : '');
-  $('#sp-sum').innerHTML = `${N} ${N === 1 ? 'produs' : 'produse'} · ${qf(r3(n[0] + n[1]))} buc` + (pr && tot ? ` · <b>${m2(r2(tot))} ${esc(cur)}</b> fără TVA` : '');
+  const N = w.linii.length, M = w.linii.filter(spIn).length; $('#sp-tb').textContent = 'Alese' + (N ? ` (${M < N ? M + ' din ' : ''}${N})` : '');
+  $('#sp-sum').innerHTML = `Tot bonul: ${N} ${N === 1 ? 'produs' : 'produse'} · ${qf(r3(sum))} buc` + (pr && tot ? ` · <b>${m2(r2(tot))} ${esc(cur)}</b> fără TVA` : '');
   const er = $('#sp-err'); er.hidden = true;
 }
 function spDone(){
@@ -11370,22 +11401,29 @@ function spDone(){
     return;
   }
   spReqClean();
-  const errs = [], pr = spPr();
-  w.cer.forEach(r => { const q = +r.q; if(!(q > 0) || q !== Math.round(q)) errs.push(`Produsul solicitat ${crName(r)}: scrieți bucățile (un număr întreg).`); });
+  const errs = [], pr = spPr(), badR = [], badL = [];
+  w.cer.forEach(r => { const q = +r.q; if(!(q > 0) || q !== Math.round(q)) badR.push(r.id) && errs.push(`Produsul solicitat ${crName(r)}: scrieți bucățile (un număr întreg).`); });
   w.linii.forEach(l => {
     if(spLock(l)) return;
-    if(l.sur.length){ l.sur = l.sur.filter(x => x.q > 0); if(l.sur.length) spCant(l); else l.cant = numStr(l.rs || 0); }
-    const n = spNm(l) + ': ';
+    if(l.sur.length){ const k = l.sur.filter(x => x.q > 0); if(k.length){ l.sur = k; spCant(l); } else if(l.rs > 0){ l.sur = []; l.cant = numStr(l.rs); l.rs = 0; } else l.cant = '0'; }
+    const n = spNm(l) + ': ', e0 = errs.length;
     if(!(numIn(l.cant) > 0)) errs.push(n + 'scrieți câte bucăți sau scoateți-l cu ✕.');
     if(pr){
       const p = String(l.pret == null ? '' : l.pret).trim(), d = String(l.disc == null ? '' : l.disc).trim();
       if(p && !(numIn(p) >= 0)) errs.push(n + 'prețul nu e un număr.');
       if(d && !(numIn(d) >= 0 && numIn(d) < 100)) errs.push(n + 'discountul: între 0 și 99%.');
     }
+    if(errs.length > e0) badL.push(l);
   });
   const x = {linii:w.linii.slice(), cer:w.cer.map(r => ({id:r.id, s:String(r.s).trim(), b:String(r.b || '').trim(), q:+r.q || 0, m:String(r.m || '').trim()}))}; crOrd(x);
   if(!errs.length && !ordKeysNew(e, x.linii)) errs.push('Un produs care era deja pe bon apare a doua oară, la alt produs solicitat. Puneți toate bucățile la același produs solicitat.');
-  if(errs.length){ w.view = 'b'; spRight(); spReqUpd(); spTicks(); spView(); const er = $('#sp-err'); er.hidden = false; er.innerHTML = errs.map(esc).join('<br>'); return; }
+  if(errs.length){
+    w.view = 'b'; w.msg = null; const c0 = spCur();
+    if(badL.some(l => !spIn(l)) || (!badL.length && !badR.length)) w.cur = ''; else if(!badL.length && !badR.includes(c0)){ w.cur = badR[0]; w.rqo = true; }
+    if(spCur() !== c0){ const r = crGet(w, w.cur); if(w.q === w.qa) w.q = w.qa = r ? String(r.s).trim() : ''; spFormFor(); spReq(); spLeft(); }
+    spRight(); spReqUpd(); spTicks(); spView();
+    badL.forEach((l, i) => { const c = document.querySelector(`#sp-sel .sp-c[data-k="${l.k}"]`); if(c){ c.classList.add('er'); if(!i && c.scrollIntoView) c.scrollIntoView({block:'nearest'}); } });
+    const er = $('#sp-err'); er.hidden = false; er.innerHTML = errs.map(esc).join('<br>'); return; }
   x.linii.forEach(l => { delete l.rs; });
   e.linii = x.linii; e.cer = x.cer;
   spClose(); edLines(); edErr(null);
@@ -11419,11 +11457,16 @@ function bindSp(){
   });
   box.addEventListener('change', ev => {
     const t = ev.target, w = FX.sp, d = t.dataset; if(!w) return;
-    if(d.rq === 's'){ spAttach(); return; }
+    if(d.rq){
+      if(d.rq === 's') spAttach();
+      // in place: the box pressed next must stay where it is
+      if(w.mode === 'furn' && d.rq !== 'm'){ spFormFor(); ['s', 'b', 'q', 'p'].forEach(k => { const i = document.querySelector(`#sp-in [data-sf="${k}"]`); if(i) i.value = w.f[k]; }); spFormHint(); }
+      return;
+    }
     if(d.sf === 'um'){ w.f.um = t.value; w.f.pre = false; return; }
     if(d.sf === 's' || d.sf === 'b'){ spFormPrice(); spFormHint(); return; }
     const l = lineOf(t); if(!l) return;
-    if(d.lu != null) l.um = t.value; else if(d.lc != null){ l.cr = t.value; spRight(); } else return;
+    if(d.lu != null) l.um = t.value; else if(d.lc != null){ l.cr = t.value; w.msg = spIn(l) ? null : {t:`${spNm(l)} a trecut la ${l.cr ? '„' + spCrN(l.cr) + '”' : '„fără produs solicitat” și se vede la „Toate”'}.`, id:l.cr || '*'}; spRight(); spTicks(); } else return;
     spUpd(); spReqUpd(); spDraft();
   });
   box.addEventListener('keydown', ev => { if(ev.key === 'Enter' && ev.target.dataset && ev.target.dataset.sf && ev.target.tagName === 'INPUT'){ ev.preventDefault(); ev.target.dispatchEvent(new Event('change', {bubbles:true})); spConfirm(); } });
@@ -11446,7 +11489,7 @@ function bindSp(){
     else if(a === 'stoc'){ w.mode = 'stoc'; w.view = 'a'; spLeft(); spView(); }
     else if(a === 'furn'){ w.view = 'a'; spFurn(); spView(); }
     else if(a === 'rqo'){ w.rqo = !w.rqo; spReqUpd(); b.setAttribute('aria-expanded', String(w.rqo)); const f = $('#sp-rq [data-rq="s"]'); if(w.rqo && f && !f.value) f.focus(); }
-    else if(a === 'rq-x'){ const r = crGet(w, w.cur); if(r) r.s = ''; spReqClean(); w.cur = ''; w.att = ''; spReq(); spRes(); spRight(); spDraft(); }
+    else if(a === 'rq-x'){ const r = crGet(w, w.cur); if(r) r.s = ''; spReqClean(); w.cur = ''; w.att = ''; w.msg = ''; if(w.q === w.qa) w.q = w.qa = ''; spFormFor(); spAll(); spDraft(); }
     else if(a === 'conf') spConfirm();
     else if(a === 'fe-no'){ w.f = spF0(); w.fe = 0; w.view = 'b'; spLeft(); spView(); }
     else if(a === 'fe' && l){ w.fe = l.k; w.mode = 'furn'; w.view = 'a'; w.f = Object.assign(spF0(), {s:l.seria || l.den, b:l.seria ? l.brand : '', um:l.um, q:l.cant, p:l.pret, d:l.disc, o:l.det, pa:!!l.pa, pre:true}); spLeft(); spView(); }
