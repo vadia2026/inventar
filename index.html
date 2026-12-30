@@ -1238,6 +1238,10 @@ body.pb-on>.ow{top:var(--pbh,60px)}
   .sp-g2:not(.np) .sp-ob{grid-column:1 / -2;grid-row:2}
   .sp-g2:not(.np) .sp-x{grid-column:-2 / -1;grid-row:2}
 }
+/* v46: the three forms of "Export PDF" */
+.btn.pdfo{display:block;height:auto;min-height:62px;padding:12px 16px;text-align:left;text-transform:none;border:2px solid var(--line);background:var(--surface);color:var(--ink)}
+.btn.pdfo b{display:block;font:700 22px/1.15 var(--f-display);letter-spacing:.03em}
+.btn.pdfo span{display:block;margin-top:4px;font:400 16px/1.35 var(--f-body);letter-spacing:0;color:var(--muted)}
 /* v45: the filter of "Selecție produse" */
 .sp-chs .sg{flex:none}
 .sp-chs .sg.all{font-weight:700}
@@ -4799,7 +4803,7 @@ async function acOut(){
 
 /* ---------- app version: shown in the account window; a tap checks the site for a newer one and restarts into it ---------- */
 // keep the same number in sw.js (const VERSION); every update goes up by one: 1.0, 2.0, 3.0 ...
-const APP_VER = '45.0', LS_VER = 'app_ver_from';
+const APP_VER = '46.0', LS_VER = 'app_ver_from';
 let verBusy = false;
 const verNum = v => parseFloat(v) || 0;
 function verMsg(msg){ const e = $('#ac-vmsg'); e.hidden = !msg; e.textContent = msg || ''; }
@@ -6264,7 +6268,7 @@ async function docPDFd(d, firma, o, lv){
   pdf.addFileToVFS('n.ttf', PDF_FONTS.n); pdf.addFont('n.ttf', 'Bw', 'normal');
   pdf.addFileToVFS('b.ttf', PDF_FONTS.b); pdf.addFont('b.ttf', 'Bw', 'bold');
   const c = docCalc(d), cur = d.mon || 'RON', W = 210, H = 297, M = 12, CW = W - 2 * M, BOT = H - (C ? 11 : 14);
-  const av = d.tip === 'AV', priced = !(av && !d.cp), T = av && d.motiv === 'T';
+  const av = d.tip === 'AV', noP = !!d.nopr, priced = !(av && !d.cp) && !noP, T = av && d.motiv === 'T';
   const INK = [20, 26, 33], MUT = [96, 104, 112], LINE = [205, 198, 182], GOLD = [184, 150, 78], FILL = [245, 241, 232];
   const font = (b, sz, col) => { pdf.setFont('Bw', b ? 'bold' : 'normal'); pdf.setFontSize(sz); pdf.setTextColor(...(col || INK)); };
   let y = M;
@@ -6346,7 +6350,7 @@ async function docPDFd(d, firma, o, lv){
   const pu = hd('Preț unitar\n(fără TVA)', 'Unit price\n(excl. VAT)'), va = hd('Valoare\n(fără TVA)', 'Amount\n(excl. VAT)');
   const wu = BI ? 18 : 13, wd = BI ? -5 : 0;   // bilingual: the unit column a little wider ("buc/pcs")
   let cols;
-  if(!av) cols = [{t:hd('Nr.', 'No.'), w:9, a:'left'}, {t:hd('Denumire produs / serviciu', 'Product / service'), w:71 + wd, a:'left'}, {t:hd('U.M.', 'Unit'), w:wu, a:'left'},
+  if(!av && !noP) cols = [{t:hd('Nr.', 'No.'), w:9, a:'left'}, {t:hd('Denumire produs / serviciu', 'Product / service'), w:71 + wd, a:'left'}, {t:hd('U.M.', 'Unit'), w:wu, a:'left'},
     {t:hd('Cant.', 'Qty'), w:15, a:'right'}, {t:pu, w:26, a:'right'}, {t:va, w:28, a:'right'}, {t:vatH, w:24, a:'right'}];
   else if(priced) cols = [{t:hd('Nr.', 'No.'), w:9, a:'left'}, {t:hd('Denumirea produsului', 'Product'), w:95 + wd, a:'left'}, {t:hd('U.M.', 'Unit'), w:wu, a:'left'},
     {t:hd('Cant.', 'Qty'), w:15, a:'right'}, {t:pu, w:26, a:'right'}, {t:va, w:28, a:'right'}];
@@ -6392,7 +6396,7 @@ async function docPDFd(d, firma, o, lv){
     }
     room(h);
     let x = M;
-    const cells = !av ? [String(i + 1), null, um, qf(l.cant), l.np ? '—' : m2(l.pn), l.np ? '—' : m2(l.val), l.np ? '—' : lineVat(l.val)]
+    const cells = !av && !noP ? [String(i + 1), null, um, qf(l.cant), l.np ? '—' : m2(l.pn), l.np ? '—' : m2(l.val), l.np ? '—' : lineVat(l.val)]
       : priced ? [String(i + 1), null, um, qf(l.cant), m2(l.pn), m2(l.val)]
       : [String(i + 1), null, um, qf(l.cant)].concat(T ? [null] : []);
     cells.forEach((t, k) => {
@@ -6410,16 +6414,16 @@ async function docPDFd(d, firma, o, lv){
     });
     y += h; pdf.setDrawColor(...LINE); pdf.setLineWidth(0.2); pdf.line(M, y - 1, W - M, y - 1);
   });
-  if(!av && c.ddisc){
+  if(!av && !noP && c.ddisc){
     room(7); font(false, 9.5);
     pdf.text('Discount' + (d.dtip === '%' ? ' ' + qf(+d.dval) + '%' : ''), M + cols[0].w + 1.5, y + 3.5);
     pdf.text(m2(-c.ddisc), M + CW - cols[6].w - 1.5, y + 3.5, {align:'right'});
     pdf.text(d.reg === 'S' ? m2(-r2(c.ddisc * c.cota / 100)) : '0,00', W - M - 1.5, y + 3.5, {align:'right'});
     y += 6; pdf.line(M, y - 1, W - M, y - 1);
   }
-  inTab = false;
+  inTab = false; if(noP) y += 3;
   // totals
-  const lei = !av && c.totLei != null;
+  const lei = !av && !noP && c.totLei != null;
   const vatL = d.reg === 'S' ? L('TVA ' + c.cota + '%', 'VAT ' + c.cota + '%') : L('TVA', 'VAT');
   const tvaRonL = (u) => L3(`TVA în lei (curs BNR ${k4(d.curs)}${d.cursd ? ' din ' + roDate(d.cursd) : ''})`, `VAT in RON (NBR rate ${k4(d.curs)}${d.cursd ? ' of ' + roDate(d.cursd) : ''})`,
     `TVA în lei / VAT in RON (BNR ${k4(d.curs)}${d.cursd ? ' · ' + roDate(d.cursd) : ''})`);
@@ -6445,7 +6449,7 @@ async function docPDFd(d, firma, o, lv){
     y += 11.5 + (C ? 5 : 8);
   }
   let tot;
-  if(lei) tot = [];
+  if(lei || noP) tot = [];
   else if(av) tot = priced ? [[L('TOTAL (fără TVA)', 'TOTAL (excl. VAT)'), m2(c.base) + ' ' + cur, true]] : [[L('CANTITATE TOTALĂ', 'TOTAL QUANTITY'), qf(c.lines.reduce((a, l) => a + l.cant, 0)), true]];
   else {
     tot = [[L('Total fără TVA', 'Total excl. VAT'), m2(c.base) + ' ' + cur, false], [vatL, m2(c.tva) + ' ' + cur, false]];
@@ -6459,15 +6463,15 @@ async function docPDFd(d, firma, o, lv){
   });
   if(tot.length) y += C ? 2.5 : 4;
   // paid in lei: right under the totals, so the client sees what to pay
-  const plt = lei ? S(pleiText(d, c, true), pleiTextEn(d, c, true)) : cvText(d) ? S(cvText(d), cvTextEn(d)) : [];
+  const plt = lei ? S(pleiText(d, c, true), pleiTextEn(d, c, true)) : !noP && cvText(d) ? S(cvText(d), cvTextEn(d)) : [];
   plt.forEach((t, i) => { font(true, i ? 9 : 10, i ? MUT : INK); const parts = pdf.splitTextToSize(t, CW); room(parts.length * 4.8 + 3); pdf.text(parts, M, y + 1); y += parts.length * (i ? 4.2 : 4.8) + (i || plt.length === 1 ? 3 : 0.4); });
   // mentions: [Romanian, English] (no English: printed as written)
   const ment = [];
   if(av && MOTIV[d.motiv] && MOTIV[d.motiv].fin) ment.push([MOTIV[d.motiv].fin, (MOTIV_EN[d.motiv] || {}).fin]);
   if(d.sto){ ment.push([stoText(d), stoTextEn(d)]); if(d.sto.mot) ment.push([stoMot(d), stoMotEn(d)]); }
-  if(!av && REG[d.reg] && REG[d.reg].text) ment.push([REG[d.reg].text, REG_EN[d.reg]]);
+  if(!av && !noP && REG[d.reg] && REG[d.reg].text) ment.push([REG[d.reg].text, REG_EN[d.reg]]);
   if(d.tip === 'PF') ment.push(['Factura proformă nu este document fiscal.', 'This proforma invoice is not a tax document.']);
-  if(d.cc && (d.linii || []).some(l => l.np)) ment.push(['Produsele fără preț („—”) nu sunt incluse în total; prețul lor se stabilește la facturare.']);
+  if(d.cc && !noP && (d.linii || []).some(l => l.np)) ment.push(['Produsele fără preț („—”) nu sunt incluse în total; prețul lor se stabilește la facturare.']);
   const pt = d.sto ? '' : plataText(d);   // a storno asks for no payment
   if(pt) ment.push(['Modalitate de plată: ' + pt + '.', 'Payment terms: ' + plataTextEn(d) + '.']);
   if(d.termen && !d.sto) ment.push([d.termen]);
@@ -6598,14 +6602,14 @@ async function bonPDF(b, P, o){
   const byS = (x, z) => coll.compare(x.seria || x.den || '', z.seria || z.den || '') || coll.compare(x.loc || '', z.loc || '');
   const secOf = k => (P.all || P.pick.concat(P.cmd)).filter(r => r.sec === k).sort(byS);
   const cmd = secOf('cmd'), pend = secOf('pick'), done = secOf('done'), col = secOf('col'), gone = secOf('dl');
-  const tw = (CW - 12) / 4;
-  [['DE COMANDAT', cmd.length], ['DE PREGĂTIT', pend.length], ['PREGĂTITE', done.length], ['COLET', col.length]].forEach(([l, n], i) => {
+  const dep = o.kind === 'd', tw = (CW - 12) / 4;
+  if(!dep) [['DE COMANDAT', cmd.length], ['DE PREGĂTIT', pend.length], ['PREGĂTITE', done.length], ['COLET', col.length]].forEach(([l, n], i) => {
     const x = M + i * (tw + 4);
     pdf.setDrawColor(...INK); pdf.setLineWidth(0.5); pdf.rect(x, y, tw, 11);
     font(true, 8.5, MUT); pdf.text(l, x + 3.5, y + 6.9, {charSpace:0.4});
     font(true, 16); pdf.text(String(n), x + tw - 3.5, y + 8, {align:'right'});
   });
-  y += 14;
+  if(!dep) y += 14;
   // the same columns everywhere: tick, product, pieces, shelf (or the three steps of an order)
   const cA = 9, cB = 60, cC = 16, xB = M + cA, xC = xB + cB, xD = xC + cC, cD = W - M - xD;
   const title = t => {
@@ -6639,7 +6643,8 @@ async function bonPDF(b, P, o){
     font(true, 14); pdf.text(q, xC + cC / 2, top + Math.min(h / 2 + 1, 8.5), {align:'center'});
     font(false, 7.5, MUT); pdf.text(um, xC + cC / 2, top + Math.min(h / 2 + 5, 12.5), {align:'center'});
   };
-  const prod = r => [[r.seria || r.den || '', true, 12], r.brand ? [r.brand, false, 8.5, MUT] : null].filter(Boolean);
+  const rqN = r => { const l = (b.linii || [])[r.li], c = l && l.cr && crList(b).find(x => x.id === l.cr); return c && String(c.s || '').trim() ? crName(c) : ''; };
+  const prod = r => [[r.seria || r.den || '', true, 12], r.brand ? [r.brand, false, 8.5, MUT] : null, rqN(r) ? ['Solicitat: ' + rqN(r), true, 9, [43, 91, 134]] : null].filter(Boolean);
   const where = l => { if(!l) return 'fără locație'; const d = locDepot(l); return d && up(l) !== d ? d + ' · ' + locShort(l) : l; };
   const ofT = r => r.of ? [[bonOfText(r.of), false, 8.5, MUT]] : [];
   const pickCard = r => {
@@ -6688,12 +6693,106 @@ async function bonPDF(b, P, o){
       pdf.setDrawColor(...GRID); pdf.setLineWidth(0.25); pdf.line(xD + cL, top, xD + cL, top + h);
     });
   };
-  if(cmd.length){ title('DE COMANDAT'); cmd.forEach(cmdCard); }
-  if(pend.length){ title('DE PREGĂTIT'); pend.forEach(pickCard); }
-  if(done.length){ title('PREGĂTITE'); done.forEach(pickCard); }
-  if(col.length){ title('COLET'); col.forEach(pickCard); }
-  if(gone.length){ title('FACTURATE / AVIZATE'); gone.forEach(pickCard); }
-  if(!cmd.length && !pend.length && !done.length && !col.length && !gone.length){ font(false, 10, MUT); pdf.text('Bonul nu are produse de pregătit.', M, y + 6); y += 10; }
+  // ---------- v46: "PDF DEPOZIT" (kind 'd'): request by request, in the order and with the numbers of the bon ----------
+  const depBody = () => {
+    const pp = 3, nW = 9, midW = 80, qW = 22, STEEL = [43, 91, 134], bottom = H - M - 10;
+    // the same order and the same numbers as on the bon (and in PDF COMANDĂ): the requests one by one, then the products without a request
+    const reqs = crList(b), rk = new Map(reqs.map((r, i) => [r.id, i])), at = l => l.cr && rk.has(l.cr) ? rk.get(l.cr) : reqs.length;
+    const L = (b.linii || []).map((l, li) => ({l, li})).sort((x, z) => at(x.l) - at(z.l) || x.li - z.li).map((x, i) => Object.assign(x, {n:i + 1})).filter(x => !isServ(x.l));
+    const all = P.all || P.pick.concat(P.cmd);
+    // one product: number and name | the shelf to tick, or the three steps of the order | pieces. gold: a product of its own
+    const block = (x, W0, gold) => {
+      const l = x.l, um = (UM[l.um] || UM.buc)[0], R = all.filter(r => r.li === x.li), g = gold ? pp : 0, pW = W0 - nW - midW - qW - 2 * g;
+      const A = [[l.seria ? [l.seria, l.brand].filter(Boolean).join(' ') : l.den || '', true, 12]].concat(l.det ? [[l.det, false, 8.5, MUT]] : []);
+      const many = R.length > 1, parts = [];
+      const extra = r => (r.was != null ? [['modificat: era ' + qf(r.was) + ', acum ' + qf(r.q), false, 8.5, RED]] : []).concat(ofT(r));
+      const state = r => r.sec === 'dl' ? bonDlText(r.dl) : r.col ? 'în colet' : '';
+      R.filter(r => !r.st).forEach(r => {
+        const D = [[where(r.loc) + (many ? ' · ' + fmt(r.q) + ' buc' : ''), true, 9.5]].concat(r.sub ? [['de pe raft: ' + [r.seria, r.brand].filter(Boolean).join(' '), true, 9, WARN]] : [],
+          [[['din stoc', state(r)].filter(Boolean).join(' · '), false, 8.5, MUT]], extra(r), r.ok && r.by ? [[[r.by.nm, whenStr(r.by.t)].filter(Boolean).join(', '), false, 8.5, MUT]] : []);
+        parts.push({h:Math.max(11.5, cellH(D, midW - 12) + 4), draw:(top, x0) => { box(x0 + 2, top + 6.6, r.ok || r.sec === 'dl'); cell(D, x0 + 8.5, top + 1.2, midW - 12); }});
+      });
+      R.filter(r => r.st).forEach(r => {
+        const D = (many || r.miss || state(r) ? [[['de la furnizor' + (many ? ' · ' + qf(r.q) + ' ' + um : ''), state(r)].filter(Boolean).join(' · '), true, 9.5]] : []).concat(r.miss ? [['lipsă de pe raftul ' + r.miss, false, 8.5, RED, true]] : [], extra(r));
+        const rows = STG.map(([k, t]) => {
+          const c = r.st[k] || {}, on = k === 's3' ? r.ok : !!c.ok, s = [c.m || '', on && c.nm ? c.nm + ', ' + whenStr(c.t) : ''].filter(Boolean).join(' · ');
+          font(false, 8.5); const pr = s ? pdf.splitTextToSize(s, midW - cL - 4) : [];
+          return {t, on, pr, h:Math.max(6.6, pr.length * LH + 2.6)};
+        });
+        const hh = D.length ? cellH(D, midW - 5) + 2.6 : 0;
+        parts.push({h:hh + rows.reduce((a, z) => a + z.h, 0), draw:(top, x0) => {
+          if(hh) cell(D, x0 + 2, top + 0.8, midW - 5);
+          let sy = top + hh; const s0 = sy;
+          rows.forEach((z, i) => {
+            if(i || hh){ pdf.setDrawColor(...GRID); pdf.setLineWidth(0.25); pdf.line(x0, sy, x0 + midW, sy); }
+            box(x0 + 2, sy + z.h / 2 + 2.1, z.on); font(false, 9.5); pdf.text(z.t, x0 + 8.5, sy + z.h / 2 + 1.3);
+            if(z.pr.length){ font(false, 8.5, MUT); pdf.text(z.pr, x0 + cL + 2, sy + 4.2); }
+            sy += z.h;
+          });
+          pdf.setDrawColor(...GRID); pdf.setLineWidth(0.25); pdf.line(x0 + cL, s0, x0 + cL, sy);
+        }});
+      });
+      const tot = parts.reduce((a, z) => a + z.h, 0), h = Math.max(13, cellH(A, pW - 3) + 4.5, tot);
+      return {h, draw:(x0, top) => {
+        const xm = x0 + g + nW + pW, xq = xm + midW;
+        pdf.setDrawColor(...GRID); pdf.setLineWidth(0.25); pdf.line(xm, top, xm, top + h); pdf.line(xq, top, xq, top + h);
+        font(true, 10, MUT); pdf.text(x.n + '.', x0 + g + 2, top + 6);
+        cell(A, x0 + g + nW, top + 1.2, pW - 3);
+        let sy = top;
+        parts.forEach((z, i) => { if(i){ pdf.setDrawColor(...GRID); pdf.setLineWidth(0.25); pdf.line(xm, sy, xq, sy); } z.draw(sy, xm); sy += z.h; });
+        font(true, 14); pdf.text(qf(+l.cant || 0), xq + qW / 2, top + Math.min(h / 2 + 0.4, 8.5), {align:'center'});
+        font(false, 7.5, MUT); pdf.text(um, xq + qW / 2, top + Math.min(h / 2 + 4.2, 12.3), {align:'center'});
+        if(gold){ pdf.setDrawColor(...GOLD); pdf.setLineWidth(0.8); pdf.roundedRect(x0, top, W0, h, 2.4, 2.4); }
+        else { pdf.setDrawColor(...INK); pdf.setLineWidth(0.35); pdf.roundedRect(x0, top, W0, h, 1.6, 1.6); }
+      }};
+    };
+    const newPage = () => { pdf.addPage(); y = M + 2; };
+    y += 1;
+    reqs.forEach(r => {
+      const it = L.filter(x => x.l.cr === r.id), BL = it.map(x => block(x, CW - 2 * pp));
+      const got = r3(it.reduce((a, x) => a + (+x.l.cant || 0), 0)), q = +r.q || 0, miss = r3(q - got);
+      font(false, 8.5); const mt = r.m ? pdf.splitTextToSize('Mențiune: ' + r.m, CW - 8) : [];
+      const head = cont => cont ? 15.5 : 20.5 + mt.length * 4, fits = z => z <= bottom - M - 2;
+      const whole = head(false) + BL.reduce((a, z) => a + z.h + 2, 0) + 1.5;
+      if(y + whole > bottom && fits(whole)) newPage();   // a frame is not cut when it fits on a page
+      let i = 0, cont = false;
+      do {
+        if(BL[i] && y + head(cont) + BL[i].h + 3.5 > bottom && y > M + 3) newPage();
+        const top = y; let h = head(cont), k = i;
+        while(k < BL.length && (k === i || top + h + BL[k].h + 3.5 <= bottom)){ h += BL[k].h + 2; k++; }
+        h += BL.length ? 1.5 : 0;
+        font(true, 7.5, MUT); pdf.text('PRODUS SOLICITAT' + (cont ? ' (CONTINUARE)' : ''), M + 4, top + 5, {charSpace:0.3});
+        const s = String(r.s || ''), br = String(r.b || ''); let f = 15; const wide = () => { font(true, f); const a = pdf.getTextWidth(s); font(true, f * 0.75); return [a, br ? pdf.getTextWidth(br) + 3 : 0]; };
+        let ww = wide(); while(f > 8 && ww[0] + ww[1] > CW - 44){ f -= 0.5; ww = wide(); }   // a long name gets smaller, never over the pieces
+        font(true, f); pdf.text(s, M + 4, top + 11.4);
+        if(br){ font(true, f * 0.75, STEEL); pdf.text(br, M + 4 + ww[0] + 3, top + 11.4); }
+        font(true, 13); pdf.text(qf(q) + ' buc', W - M - 4, top + 11.2, {align:'right'});
+        if(!cont){
+          const full = miss === 0, t = full ? `${qf(got)} din ${qf(q)} buc` : miss > 0 ? `${qf(got)} din ${qf(q)} buc · ${miss === 1 ? 'lipsește' : 'lipsesc'} ${qf(miss)}` : `${qf(got)} buc, cerute ${qf(q)}`;
+          let tx = M + 4;
+          if(full){ pdf.setDrawColor(...OK); pdf.setLineWidth(0.6); pdf.line(tx, top + 15.6, tx + 1, top + 16.7); pdf.line(tx + 1, top + 16.7, tx + 2.8, top + 14.2); tx += 4.4; }
+          font(true, 8.5, full ? OK : WARN); pdf.text(t, tx, top + 16.8);
+          if(mt.length){ font(false, 8.5, MUT); pdf.text(mt, M + 4, top + 21); }
+        }
+        let zy = top + head(cont);
+        for(; i < k; i++){ BL[i].draw(M + pp, zy); zy += BL[i].h + 2; }
+        pdf.setDrawColor(...GOLD); pdf.setLineWidth(0.8); pdf.roundedRect(M, top, CW, h, 2.4, 2.4);
+        y = top + h + 3; cont = true;
+      } while(i < BL.length);
+    });
+    // a product without a request: a golden frame of its own, no title
+    L.filter(x => at(x.l) === reqs.length).map(x => block(x, CW, true)).forEach(z => { if(y + z.h > bottom && y > M + 3) newPage(); z.draw(M, y); y += z.h + 3; });
+    if(!L.length){ font(false, 10, MUT); pdf.text('Bonul nu are produse de pregătit.', M, y + 6); y += 10; }
+  };
+  if(dep) depBody();
+  else {
+    if(cmd.length){ title('DE COMANDAT'); cmd.forEach(cmdCard); }
+    if(pend.length){ title('DE PREGĂTIT'); pend.forEach(pickCard); }
+    if(done.length){ title('PREGĂTITE'); done.forEach(pickCard); }
+    if(col.length){ title('COLET'); col.forEach(pickCard); }
+    if(gone.length){ title('FACTURATE / AVIZATE'); gone.forEach(pickCard); }
+  }
+  if(!dep && !cmd.length && !pend.length && !done.length && !col.length && !gone.length){ font(false, 10, MUT); pdf.text('Bonul nu are produse de pregătit.', M, y + 6); y += 10; }
   // signatures
   if(y + 28 > H - M) { pdf.addPage(); y = M + 4; }
   y = Math.max(y + 8, H - M - 26);
@@ -6707,7 +6806,7 @@ async function bonPDF(b, P, o){
   const pages = pdf.getNumberOfPages();
   for(let pg = 1; pg <= pages; pg++){
     pdf.setPage(pg); font(false, 7.5, MUT);
-    pdf.text('Bon de comandă ' + b.serie + ' ' + b.nr + ' · doar pentru depozit · pagina ' + pg + ' din ' + pages, W - M, H - 6, {align:'right'});
+    pdf.text('Bon de comandă ' + b.serie + ' ' + b.nr + (dep ? ' · doar pentru depozit · pagina ' : ' · uz intern · pagina ') + pg + ' din ' + pages, W - M, H - 6, {align:'right'});
   }
   if(o.mark) pdfMark(pdf, o.mark, [90, 98, 108], W, H, 64);
   if(PROBA) pdfProba(pdf, W, H, !!o.mark);
@@ -7896,17 +7995,17 @@ function cvToggle(on){
 /* v29: a bon with prices (bp), optional, made and seen only by those with "Facturare" (not on a bon made from an offer or
    a proforma: there the prices are theirs). The bon has its own currency, as an offer (lei, euro, euro paid in lei, lei
    with prices in euro) and a price and a discount on each line, as written. The documents made from the bon take them;
-   "PDF cu prețuri" is the bon with its prices, for the client. The bon's screen and its PDF for the depot stay without. */
+   PDF COMANDĂ is the bon with its prices, for the client; PDF DEPOZIT and PDF ETAPIZAT stay without. */
 const bpOn = e => !!e && e.tip === 'BC' && !e.bord && fxCan();
 // a bon with at least one price keeps them; who does not see the prices leaves them as they were
 const bpKeep = e => !e.bord && (bpOn(e) ? e.linii.some(l => !bpNoPrice(l)) : !!e.bp);
-// the bon as an offer: its totals in the window, and "PDF cu prețuri"
+// the bon as an offer: its totals in the window
 const bpDoc = e => edDoc(Object.assign({}, e, {tip:'OF', mode:'new', bp:false}));
 const bpNoPrice = l => String(l.pret == null ? '' : l.pret).trim() === '';
 function bpSec(e){
   if(!bpOn(e)) return '';
   return '<section class="fx-sec"><h3>Moneda și TVA</h3><div id="fe-mt" style="display:flex;flex-direction:column;gap:10px"></div>' +
-    '<p class="fl-hint">Se aleg singure după țara clientului și se pot schimba. Prețurile sunt opționale; angajații și PDF-ul pentru depozit nu le arată.</p></section>';
+    '<p class="fl-hint">Se aleg singure după țara clientului și se pot schimba. Prețurile sunt opționale. Angajații nu le văd; dintre PDF-uri, le are doar PDF COMANDĂ.</p></section>';
 }
 // the bon with prices, for the client: the bon as an offer, with its number and date; a line without a price shows "—"
 function bonPriceDoc(id){
@@ -7917,15 +8016,6 @@ function bonPriceDoc(id){
   if(cl){ d.client = Object.assign({}, cl); delete d.client.sucs; delete d.client.suc; }
   Object.assign(d, {cc:true, serie:b.serie, nr:b.nr, n:b.n, data:b.data, valab:'', stare:'activa', ment:'', intoc:'', plata:null});   // the payment is on the invoice
   return d;
-}
-async function bonPdfP(id){
-  const b = FX.bons[id]; if(!b) return;
-  if(!loadJsPDF()){ toast('Modulul PDF nu s-a încărcat. Redeschide aplicația.', 'err'); return; }
-  const d = bonPriceDoc(id); if(!d) return;
-  const r = d.cv ? d.cv.curs : d.mon !== 'RON' ? d.curs : 1;
-  if(!(r > 0)){ toast('Bonul nu are cursul. Deschideți „Modifică” (cu internet, cursul BNR se ia singur) sau scrieți cursul, salvați, apoi faceți PDF-ul.', 'err'); return; }
-  try{ deliverFile(await docPDF(d, firma()), fileSafe('Bon de comanda cu preturi ' + b.serie + ' ' + b.nr) + '.pdf', 'application/pdf'); }
-  catch(err){ toast('Nu am putut crea PDF-ul.', 'err'); }
 }
 /* v30: "Schimbă ordinea": in the window of a document, the products asked (with all under them) and the lines move up and
    down with ↑ ↓. A line moves within its request; the lines outside the requests (transport, services, others) among
@@ -8352,7 +8442,7 @@ function edMtHtml(){
     (eur && e.reg === 'S' ? '<p class="fl-hint">TVA-ul se trece și în lei, la cursul BNR.</p>' : '') + cvHtml(e);
   // the bon: its currency and VAT, without dates; the BNR rate of the bon's day is only for its totals and its PDF
   if(e.tip === 'BC') return money + f('TVA', segHtml('reg', e.reg, [['S', 'TVA ' + COTA + '%'], ['IC', '0% livrare în UE'], ['EX', '0% export']])) +
-    (eur || cvOn(e) ? '<p class="fl-hint">Pe bon, cursul BNR e cel din ziua bonului (pentru totaluri și „PDF cu prețuri”). Documentele făcute din bon iau cursul BNR al zilei lor; cursul fix rămâne același.</p>' : '');
+    (eur || cvOn(e) ? '<p class="fl-hint">Pe bon, cursul BNR e cel din ziua bonului (pentru totaluri și PDF COMANDĂ). Documentele făcute din bon iau cursul BNR al zilei lor; cursul fix rămâne același.</p>' : '');
   return money +
     f('TVA', segHtml('reg', e.reg, [['S', 'TVA ' + COTA + '%'], ['IC', '0% livrare în UE'], ['EX', '0% export']])) +
     (REG[e.reg].text ? `<p class="fl-hint">Pe document apare: „${esc(REG[e.reg].text)}”${e.tip === 'FC' ? ' Această factură nu se trimite în SPV.' : ''}</p>` : '') +
@@ -8690,8 +8780,8 @@ function edTotals(){
       $('#fe-total').textContent += ' · ' + m2(c2.base) + ' ' + d2.mon + ' fără TVA';
       tb.hidden = false;
       tb.innerHTML = '<h3>Totaluri</h3>' + totHtml(c2, d2) + (np ? `<p class="fl-hint">${np === 1 ? 'O linie nu are' : np + ' linii nu au'} preț: nu intră în total; prețul se completează la factură.</p>` : '');
-      const cx = $('#fe-cvx'); if(cx){ const t = cvText(d2); cx.textContent = t ? 'În „PDF cu prețuri”, sub totaluri: „' + t + '”' : 'Scrieți cursul: prețurile în euro se transformă în lei la el.'; }
-      const px = $('#fe-pltx'); if(px){ const t = pleiText(d2, c2); px.textContent = t ? 'În „PDF cu prețuri”: „' + t + '”' : 'Scrieți cursul ca să vedeți totalul în lei.'; }
+      const cx = $('#fe-cvx'); if(cx){ const t = cvText(d2); cx.textContent = t ? 'În PDF COMANDĂ, sub totaluri: „' + t + '”' : 'Scrieți cursul: prețurile în euro se transformă în lei la el.'; }
+      const px = $('#fe-pltx'); if(px){ const t = pleiText(d2, c2); px.textContent = t ? 'În PDF COMANDĂ: „' + t + '”' : 'Scrieți cursul ca să vedeți totalul în lei.'; }
     } else tb.hidden = true;
     edDraft(); return;
   }
@@ -9460,7 +9550,7 @@ function fcCancelDo(id, back){
   fxRender(); onData();
 }
 // the PDF as it will be, before issuing: the number it would get now, "PREVIZUALIZARE" over each page
-async function fxPreview(){
+async function fxPreview(kind){
   const e = FX.ed; if(!e) return;
   // on a computer the PDF opens in a new tab (opened now, while the tap counts); on a phone it is shared or downloaded
   const desk = !isIOS() && !/Android/i.test(navigator.userAgent);
@@ -9474,8 +9564,12 @@ async function fxPreview(){
     if(e.tip === 'BC'){
       const b = Object.assign({}, own || {bife:{}, cmd:{}, lipsa:{}, stare:'deschis'}, d, own ? {ord:own.ord, etapa:own.etapa, data:own.data, rez:own.rez} : {}, {serie:SERIE.BC, nr});
       if(!own){ b.data = todayS(); b.inm = m.nm; }
-      blob = await bonPDF(b, bonProg(b), {mark:'PREVIZUALIZARE'});
-      name = 'Previzualizare bon de comanda.pdf';
+      if(kind === 'c' && bonPdfCan('c')){
+        const pd = bonCmdDoc(e, b);
+        if(!bonPdfRate(pd, b)){ if(win) win.close(); toast('Scrieți întâi cursul.', 'err'); return; }
+        blob = await docPDF(pd, F, {mark:'PREVIZUALIZARE'});
+      } else blob = await bonPDF(b, bonProg(b), {mark:'PREVIZUALIZARE', kind:kind === 'e' ? 'e' : 'd'});
+      name = fileSafe('Previzualizare ' + BON_PDF[kind === 'c' || kind === 'e' ? kind : 'd'][0].replace('Ă', 'A')) + '.pdf';
     } else {
       Object.assign(d, {serie:SERIE[serK(e.tip, d.client)], nr, inm:own ? own.inm : m.nm, nm:m.nm});
       if(e.tip === 'FC'){ d.mfix = F.mentFC || ''; d.mfixEn = F.mentFCen || ''; }
@@ -9780,8 +9874,7 @@ function bonActs(b){
   const an = isAN(), own = !an || b.iem === me().em, P = bonProg(b), F = fxCan(), open = b.stare === 'deschis' && bonCan(), work = bonWork(b) && bonCan(), ord = b.ord ? FX.docs[b.ord.id] : null, acts = [];
   if(open) acts.push({a:'b-fin', l:'Finalizare', cls:P.done === P.total ? 'primary' : ''});
   if(b.stare === 'pregatit' && work && !an) acts.push({a:'b-reopen', l:'Redeschide bonul'});
-  acts.push({a:'b-pdf', l:'Descarcă PDF', cls:open ? '' : 'primary'});
-  if(fxSee() && b.bp && !b.ord) acts.push({a:'b-pdfp', l:'PDF cu prețuri'});
+  acts.push({a:'b-pdf', l:'Export PDF', cls:open ? '' : 'primary'});
   // the warehouse prints the aviz that goes with the goods, when it carries no prices
   if(an) bonDocsMade(b).concat(b.ord ? [b.ord] : []).forEach(x => { const d = FX.docs[x.id]; if(d && d.tip === 'AV' && !d.cp && d.stare !== 'anulata') acts.push({a:'b-avp-' + x.id, l:'Descarcă avizul ' + esc(d.nr)}); });
   if(work && !b.ord && own && (open || !an)) acts.push({a:'b-edit', l:'Modifică'});
@@ -9800,7 +9893,6 @@ function bonActDo(act, bid){
   else if(act === 'b-sort'){ bSortSet(bSort() === 'serie' ? 'raft' : 'serie'); fxRenderBon(); }
   else if(act === 'b-up'){ const h = bHost(); if(h){ if(h.scrollTo) h.scrollTo({top:0, behavior:'smooth'}); else h.scrollTop = 0; } }
   else if(act === 'b-pdf') bonPdf(bid);
-  else if(act === 'b-pdfp') bonPdfP(bid);
   else if(act.startsWith('b-avp-')) fxPdf(act.slice(6));
   else if(act === 'b-edit') fxEditOpen('bedit', bid);
   else if(act === 'b-cancel') bonCancel(bid);
@@ -10537,11 +10629,66 @@ function bonStageDlg(id){
       bonFromDocIssue(id, qmap);
     }}, {l:'Înapoi'}]);
 }
-async function bonPdf(id){
-  const b = FX.bons[id]; if(!b) return;
+// ---------- v46: "Export PDF" of a bon: one button, three forms ----------
+// PDF DEPOZIT: request by request, in the order of the bon; PDF ETAPIZAT: by stages; PDF COMANDĂ: the table with the letterhead and the prices
+const BON_PDF = {d:['PDF DEPOZIT', 'Pe produse solicitate, în ordinea de pe bon, cu rafturi'], e:['PDF ETAPIZAT', 'Pe etape: de comandat, de pregătit, pregătite, colet'], c:['PDF COMANDĂ', 'Tabel cu antetul firmei, prețuri și total']};
+const bonPdfCan = k => k !== 'c' || fxSee();   // the one with prices: only for who sees them
+function bonPdfAsk(title, sub, go, noPrice){
+  $('#fxq-t').textContent = title; $('#fxq-body').innerHTML = `<p>${esc(sub)}</p>`;
+  const act = $('#fxq-act');
+  act.innerHTML = Object.keys(BON_PDF).filter(bonPdfCan).map(k => `<button type="button" class="btn pdfo" data-pk="${k}"><b>${BON_PDF[k][0]}</b><span>${esc(k === 'c' && noPrice ? 'Tabel cu antetul firmei; bonul nu are prețuri, deci fără prețuri și fără total' : BON_PDF[k][1])}</span></button>`).join('') +
+    '<button type="button" class="btn" data-pk="">Înapoi</button>';
+  act.querySelectorAll('[data-pk]').forEach(x => x.addEventListener('click', () => { $('#fxq').hidden = true; if(x.dataset.pk) go(x.dataset.pk); }));
+  $('#fxq').hidden = false;
+}
+// the bon as the client's table. The prices are its own or, for a bon made from a document, those of the document; none at all = nopr, the
+// table without the price columns and without totals. e: the bon in the window (or opened for this), b: the bon as it is kept
+function bonCmdDoc(e, b){
+  const o = b.ord ? FX.docs[b.ord.id] : null, src = o && !o.sto && (o.tip !== 'AV' || (o.cp && o.motiv !== 'T')) ? o : null, own = !b.ord;
+  const d = edDoc(Object.assign({}, e, {tip:'OF', mode:'new', bp:false}, own ? null : {mon:'RON', reg:'S', cv:false, pl:false, dtip:'%', dval:''}));
+  let ment = '';
+  d.linii.forEach((l, i) => {
+    const x = e.linii[i] || {}, ol = src && x.oi != null ? (src.linii || [])[x.oi] : null;
+    l.det = '';   // the details are for the depot
+    if(own ? bpNoPrice(x) : !(ol && +ol.pret > 0)) l.np = true;
+    else if(ol){ l.pret = +ol.pret; l.disc = +ol.disc || 0; if(ol.pe != null) l.pe = ol.pe; }
+  });
+  if(src){
+    const t = {client:src.client || {}}; autoMR(t); const reg = src.tip === 'AV' ? t.reg : src.reg || 'S';
+    Object.assign(d, {mon:src.mon || 'RON', reg, cota:reg === 'S' ? +src.cota || COTA : 0, curs:src.curs || 0, cursd:src.cursd || '', plei:src.plei || null, cv:src.cv || null, dtip:'%', dval:0});
+    const dv = +src.dval || 0;
+    if(dv && src.dtip === '%') d.dval = dv;
+    else if(dv){   // a discount as a sum is for the whole order
+      const q = {}; e.linii.forEach(l => { if(l.oi != null) q[l.oi] = r3((q[l.oi] || 0) + num0(l.cant)); });
+      if((src.linii || []).every((l, i) => r3(q[i] || 0) === r3(+l.cant || 0)) && !d.linii.some(l => l.np)) Object.assign(d, {dtip:src.dtip, dval:dv});
+      else ment = `Discountul de ${m2(dv)} ${d.mon} este pentru toată comanda și nu este inclus aici.`;
+    }
+    d.client = Object.assign({}, src.client || {});
+  } else if(e.mode === 'edit' || !String((e.client || {}).cui || '').trim()){ const cl = b.cid && FX.clients[b.cid]; if(cl) d.client = Object.assign({}, cl); }
+  delete d.client.sucs; if(!src) delete d.client.suc;
+  if(d.linii.length && d.linii.every(l => l.np)){ d.nopr = true; ment = ''; Object.assign(d, {dtip:'%', dval:0, cv:null, plei:null}); }
+  Object.assign(d, {cc:true, serie:b.serie, nr:b.nr, n:b.n || 0, data:b.data, valab:'', stare:'activa', ment, intoc:'', plata:null});   // the payment is on the invoice
+  return d;
+}
+const bonPdfRate = (d, b) => d.nopr || !!b.ord || (d.cv ? d.cv.curs : d.mon !== 'RON' ? d.curs : 1) > 0;
+const bonPdfName = (b, k) => fileSafe((PROBA ? b.serie.replace(/^PROBĂ /, '') : b.serie) + ' ' + b.nr + ' ' + BON_PDF[k][0].replace('Ă', 'A')) + '.pdf';
+async function bonPdfGo(id, k){
+  const b = FX.bons[id]; if(!b || !bonPdfCan(k)) return;
   if(!loadJsPDF()){ toast('Modulul PDF nu s-a încărcat. Redeschide aplicația.', 'err'); return; }
-  try{ const P = bonProg(b); deliverFile(await bonPDF(b, P), fileSafe('Bon de comanda ' + b.serie + ' ' + b.nr) + '.pdf', 'application/pdf'); }
-  catch(e){ toast('Nu am putut crea PDF-ul.', 'err'); }
+  try{
+    let blob;
+    if(k === 'c'){
+      const d = bonCmdDoc(edFromBonEdit(id), b);
+      if(!bonPdfRate(d, b)){ toast('Bonul nu are cursul. Deschideți „Modifică” (cu internet, cursul BNR se ia singur) sau scrieți cursul, salvați, apoi faceți PDF-ul.', 'err'); return; }
+      blob = await docPDF(d, firma());
+    } else blob = await bonPDF(b, bonProg(b), {kind:k});
+    deliverFile(blob, bonPdfName(b, k), 'application/pdf');
+  }catch(err){ toast('Nu am putut crea PDF-ul.', 'err'); }
+}
+function bonPdf(id){
+  const b = FX.bons[id]; if(!b) return;
+  let no = false; if(fxSee()) try{ no = !!bonCmdDoc(edFromBonEdit(id), b).nopr; }catch(err){}
+  bonPdfAsk('Export PDF', ['Bonul ' + b.serie + ' ' + b.nr, (b.client && b.client.den) || ''].filter(Boolean).join(' · '), k => bonPdfGo(id, k), no);
 }
 
 /* home and PC tab: invoices not yet sent to SPV, sale avize not yet invoiced */
@@ -10690,7 +10837,7 @@ function bindFact(){
     else if(act === 'cancel' && d) fxDocCancel(id);
     else if(act === 'storno') fxStorno(id);
     else if(act === 'fc-cancel') fxFcCancel(id);
-    else if(act === 'ed-prev') fxPreview();
+    else if(act === 'ed-prev'){ if(FX.ed && FX.ed.tip === 'BC') bonPdfAsk('Previzualizare', 'Bonul așa cum va arăta. Nu se creează nimic și nu se folosește niciun număr.', fxPreview, !FX.ed.bord && FX.ed.linii.every(bpNoPrice)); else fxPreview(); }
     else if(act === 'bnr') bnrFill(true);
     else if(act === 'tde'){
       const ed = FX.ed; ed.plata.de = a.dataset.v;

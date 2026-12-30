@@ -1,8 +1,8 @@
 INVENTAR RULMENȚI - stoc comun pentru echipă (Firebase)
-Versiunea 45.0
+Versiunea 46.0
 
 VERSIUNEA APLICAȚIEI
-- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 45.0”.
+- O vezi apăsând butonul cu numele tău: în fereastra contului e butonul „Versiunea 46.0”.
 - Fiecare actualizare primește numărul următor: 2.0, 3.0, 4.0 ...
 - Apasă butonul ca să verifici dacă pe site a apărut o versiune nouă. Dacă da, aplicația
   o instalează și repornește singură. Dacă nu, scrie „Ai ultima versiune.”
@@ -164,7 +164,7 @@ BUCĂȚILE REZERVATE ȘI AVIZATE: PENTRU CINE SUNT (de la versiunea 44.0)
   prețuri); dacă nu există, cu ultimul oferit oricui. Fără discount. Documentele anulate și stornările nu se iau în
   seamă. Prețul se poate schimba sau șterge. Bifa „Cu prețuri” nu mai există.
 - Moneda și TVA-ul bonului se aleg după țara clientului și se pot schimba pe pagina bonului.
-- Observațiile se văd pe bon și pe PDF-ul pentru depozit, nu pe factură.
+- Observațiile se văd pe bon, în PDF DEPOZIT și în PDF ETAPIZAT, nu în PDF COMANDĂ și nici pe factură.
 - Oferta, proforma, factura și avizul făcute direct își păstrează ferestrele de până acum.
 
 DOCUMENTELE FĂCUTE DIN BON: DENUMIRI ȘI CUMULARE (de la versiunea 43.0)
@@ -195,7 +195,7 @@ PROFILURILE COLEGILOR (de la versiunea 43.0; înlocuiesc bifele Import, Inventar
   stocul. Vede Inventariere și Istoric. Fără Import.
 - ANGAJAT: caută și vede stocul, fără să îl modifice. Face bonuri fără prețuri, le pregătește și le finalizează, cu sau
   fără scădere din stoc. Schimbă și anulează doar bonul lui, până la finalizare. Descarcă avizul fără prețuri făcut din
-  bon. Nu are Istoric, Import, Excel și nici lista de clienți. Cu bifa „Numără la inventariere” numără rafturile,
+  bon și, din „Export PDF”, PDF DEPOZIT și PDF ETAPIZAT. Nu are Istoric, Import, Excel și nici lista de clienți. Cu bifa „Numără la inventariere” numără rafturile,
   corectează bucățile, mută și adaugă rulmenții găsiți.
 - Redenumirea rafturilor: doar administratorul.
 - Prețurile sunt ascunse angajatului în aplicație, nu și în baza de date.
@@ -290,8 +290,8 @@ PRODUS SOLICITAT: CE CERE CLIENTUL ȘI CE ÎI DAȚI (de la versiunea 27.0)
   păstrează cererile venite de acolo; ce adăugați nou pe ele stă în afara cererilor.
 - PDF-ul ofertei arată și ce a cerut clientul: deasupra produselor oferite, un rând pe bandă bej
   „SOLICITAT: 6319 · 5 buc · orice brand”, fără număr, preț sau valoare; numerotarea produselor merge mai
-  departe, totalurile rămân aceleași. În aplicație, pagina ofertei arată la fel. PDF-urile proformei, facturii,
-  avizului și bonului de comandă rămân ca până acum.
+  departe, totalurile rămân aceleași. În aplicație, pagina ofertei arată la fel. PDF-urile proformei, facturii
+  și avizului rămân ca până acum; la bon, vezi „Export PDF”.
 - Cererile merg mai departe: din ofertă în proformă, factură, aviz și bonul de comandă; din bon în documentele
   făcute din el (la „Doar coletul” sau „Selectează” vin doar produsele alese, sub cererea lor).
 - Seriile: oferte VAD OF (număr doar pentru evidența internă, nu apare pe oferta trimisă clientului),
@@ -441,7 +441,8 @@ O SINGURĂ PAGINĂ PÂNĂ LA 5 PRODUSE (de la versiunea 34.0)
 PREVIZUALIZARE ȘI NUMĂRUL DOCUMENTULUI (de la versiunea 19.0)
 - „Previzualizează” (jos, în documentul pe care îl completați): PDF-ul exact cum va arăta, cu „PREVIZUALIZARE”
   scris peste pagină. Nu se emite nimic și nu se folosește niciun număr. Pe calculator se deschide într-o filă
-  nouă; pe telefon vine ca fișier PDF.
+  nouă; pe telefon vine ca fișier PDF. La bonul de comandă întreabă întâi ce formă vreți (din 46.0): PDF DEPOZIT,
+  PDF ETAPIZAT sau PDF COMANDĂ.
 - Sub titlu scrie numărul pe care îl va primi documentul, de ex. „Va primi numărul VAD CJ 000007”. Se schimbă
   singur dacă un coleg emite între timp. Numărul nu e rezervat: dacă un coleg emite chiar înaintea voastră,
   documentul primește numărul următor, iar aplicația vă spune.
@@ -552,7 +553,7 @@ BONURI DE COMANDĂ PENTRU DEPOZIT (de la versiunea 17.0)
     „Scoate din colet”. Mutările în colet nu se scriu în Istoric; bucățile rămân în stoc, rezervate.
   - De comandat: după bifa „Ajuns” apare „Pune în pregătite” (și „Înapoi la De comandat” în Pregătite).
     Mutarea se scrie în Istoric cu toate etapele (cine, când, ce mențiuni); marfa nu intră în stocul aplicației.
-  - „Opțiuni” (pe telefon): Finalizare, Descarcă PDF, Modifică, Fă factură / aviz / ofertă / proformă din bon,
+  - „Opțiuni” (pe telefon): Finalizare, Export PDF, Modifică, Fă factură / aviz / ofertă / proformă din bon,
     Redeschide, Anulează. Pe calculator butoanele stau în coloana din dreapta, fixă cât derulați lista.
   - Căutare: seria, brandul sau raftul („22220”, „urb”, „R24”); spațiile și literele mari/mici nu contează.
     ✕ golește căutarea. După ce bifați un rând găsit, căsuța se golește pentru seria următoare.
@@ -611,16 +612,13 @@ BONURI DE COMANDĂ PENTRU DEPOZIT (de la versiunea 17.0)
   „+ Curs valutar”) și TVA-ul (21%, 0% livrare UE, 0% export; se alege singur după țara clientului din listă);
   pe fiecare linie „Preț fără TVA” și „Discount %” (prețul propus: ultimul preț). Prețul nu e obligatoriu: o linie
   fără preț se completează la factură. Jos: totalurile. Fără discount pe tot documentul (se pune la factură).
-  Cursul BNR de pe bon e cel din ziua bonului, doar pentru totaluri și „PDF cu prețuri”.
-- Angajatul lucrează pe bon fără prețuri; dacă îl modifică, prețurile rămân. PDF-ul pentru depozit nu are prețuri.
+  Cursul BNR de pe bon e cel din ziua bonului, doar pentru totaluri și PDF COMANDĂ.
+- Angajatul lucrează pe bon fără prețuri; dacă îl modifică, prețurile rămân. PDF DEPOZIT și PDF ETAPIZAT nu au prețuri.
   Pe ecranul bonului, prețurile apar doar celor care au voie să le vadă.
 - Factura, avizul cu prețuri, oferta și proforma făcute din bon iau prețurile, moneda și felul cursului de pe bon
   (le puteți schimba înainte de emitere); la cursul BNR, cursul zilei noului document; cursul fix rămâne același.
   Dacă pozițiile sunt deja pe o ofertă sau proformă făcută din bon, factura ia prețurile ei. Prețurile schimbate
   pe bon mai târziu se aplică doar documentelor următoare.
-- „Opțiuni” → „PDF cu prețuri” (doar la bonurile cu prețuri, nu și pentru Angajat): „BON DE COMANDĂ”,
-  cu numărul și data bonului, pentru client: firma și clientul, rândurile „SOLICITAT”, prețuri, valori,
-  TVA, totaluri și cursul, unde e cazul; fără rafturi și fără etapele de depozit. O linie fără preț apare cu „—”.
 - „Modifică” și „Anulează bonul” merg până se închide bonul. Se pot adăuga poziții și schimba cele fără factură
   sau aviz; cele care au plecat nu se mai schimbă. Anularea după o livrare parțială anulează doar restul:
   „Livrat parțial · restul anulat”.
@@ -630,22 +628,33 @@ BONURI DE COMANDĂ PENTRU DEPOZIT (de la versiunea 17.0)
   pe denumirea nouă, cu tot cu locul în Pregătite / Colet), „Salvează și șterge etapele” (rândul începe de la zero)
   sau „Înapoi” (nu se salvează). Alegerea se aplică tuturor rândurilor din fereastră. Fără nimic bifat, nu apare.
 - „Detalii (opțional)” de pe liniile bonului sunt pentru depozit (de la versiunea 30.0): se văd în secțiunile bonului
-  (De comandat, De pregătit, Pregătite, Colet; nu pe pagina principală) și pe PDF-ul pentru depozit, dar nu
-  trec pe documentele făcute din bon (aviz, factură, ofertă, proformă) și nu apar pe
-  „PDF cu prețuri”. Acolo rubrica „Detalii pentru client” pornește goală. La un bon făcut dintr-o ofertă sau
+  (De comandat, De pregătit, Pregătite, Colet; nu pe pagina principală) și în PDF DEPOZIT și PDF ETAPIZAT, dar nu
+  trec pe documentele făcute din bon (aviz, factură, ofertă, proformă) și nu apar în
+  PDF COMANDĂ. Acolo rubrica „Detalii pentru client” pornește goală. La un bon făcut dintr-o ofertă sau
   proformă, detaliile scrise pe ea (pentru client) merg mai departe.
 - Livrare în etape: din ofertă sau proformă, „O etapă” → câte bucăți pleacă acum. Fiecare etapă are bonul ei;
   din bonul etapei faceți factura sau avizul doar pentru acea cantitate, cu prețurile din ofertă. Pe ofertă apare
   „Livrat 60 din 100 buc”; rămâne rezervat doar ce n-a plecat. La ultima etapă oferta se închide singură.
   Serviciile (transport, montaj) le adăugați pe documentul etapei, dacă e cazul.
 - Dacă documentul se anulează sau se stornează, bonul lui apare „Anulat”.
-- „Descarcă PDF” pe bon (nou în versiunea 21.0): sus, într-un chenar, titlul, numărul, data, clientul (scris mai
-  mare) și „AFERENT” (documentul, etapa, gata până la) sau nota, dacă există. Dedesubt patru chenare cu totalurile
-  (De comandat, De pregătit, Pregătite, Colet). Apoi secțiunile De comandat, De pregătit, Pregătite, Colet și
-  „Facturate / avizate” (cu documentul fiecăreia), fiecare produs în chenarul lui, cu
-  aceleași coloane: bifa, produsul (seria, brandul, „lipsă de pe raftul …”), bucățile, raftul sau etapele.
-  Rândurile sunt în ordinea seriilor. Unde nu s-a scris nimic în aplicație, căsuța rămâne goală.
-  Jos: „Pregătit de”, „Verificat de”, data și ora.
+- „Export PDF” pe bon (din 46.0; înlocuiește „Descarcă PDF” și „PDF cu prețuri”): un singur buton, care întreabă ce
+  formă vreți. Numele fișierului spune forma, de ex. „VAD BC 000001 PDF DEPOZIT”.
+  - PDF DEPOZIT (fără prețuri): fiecare produs solicitat are chenarul lui auriu, cu bucățile cerute și câte s-au
+    găsit („50 din 50 buc” sau „20 din 25 buc · lipsesc 5”). Dedesubt, produsele alese pentru el, în ordinea și cu
+    numerele de pe bon: raftul cu căsuță de bifat la cele din stoc, De comandat / Comandat / Ajuns la cele de la
+    furnizor. Ce e deja bifat sau scris în aplicație apare completat. Un produs fără produs solicitat are chenarul
+    lui auriu, fără alt titlu. Un chenar nu se rupe între pagini dacă încape pe una; altfel continuă pe pagina
+    următoare cu „(continuare)”.
+  - PDF ETAPIZAT (fără prețuri): pe etape, ca „Descarcă PDF” de până acum: totalurile, apoi De comandat, De pregătit,
+    Pregătite, Colet și „Facturate / avizate”, în ordinea seriilor. Sub fiecare produs scrie „Solicitat: …”, adică ce a
+    cerut clientul, chiar dacă e același produs.
+  - PDF COMANDĂ: tabelul cu antetul firmei, clientul, rândurile „SOLICITAT”, prețuri, TVA și total, ca „PDF cu prețuri”
+    de până acum; fără rafturi și etape. O linie fără preț apare cu „—”. La bonul făcut dintr-o ofertă, proformă sau
+    alt document, prețurile și discounturile sunt ale lui; un discount trecut ca sumă pe toată comanda se scade doar
+    dacă bonul are toată comanda, altfel o spune sub tabel. Dacă bonul nu are niciun preț, tabelul iese fără coloanele
+    de preț și fără total: îl puteți trimite clientului ca listă a comenzii.
+  - Admin, Contabilitate și Supervizor le au pe toate trei; Angajatul are PDF DEPOZIT și PDF ETAPIZAT.
+  - Jos, pe PDF DEPOZIT și PDF ETAPIZAT: „Pregătit de”, „Verificat de”, data și ora.
 
 AVIZE DE ÎNSOȚIRE A MĂRFII (de la versiunea 15.0)
 - „Nou” → „Aviz” → motivul: Vânzare, Transfer între depozite, Prelucrare sau reparație, Retur la furnizor.
@@ -703,7 +712,7 @@ VERSIUNEA PC / TABLETĂ
 ACTUALIZAREA PE GITHUB
 În depozit: „Add file” → „Upload files” → selectezi toate cele 8 fișiere din această arhivă
 (le înlocuiesc pe cele vechi) → „Commit changes”. Așteaptă 1–2 minute.
-La versiunile 44.0 și 45.0 regulile Firebase rămân cele din 43.0: dacă le-ați publicat, nu e nimic de schimbat acolo.
+La versiunile 44.0, 45.0 și 46.0 regulile Firebase rămân cele din 43.0: dacă le-ați publicat, nu e nimic de schimbat acolo.
 La versiunea 43.0: ÎNTÂI copiați în Firebase regulile din REGULI-FIREBASE-v43.txt (Publish), apoi urcați fișierele, apoi
 actualizați toate aparatele și abia după aceea alegeți profilurile colegilor. Regulile v43 le cuprind și pe cele din v39.
 La versiunile 40.0, 41.0 și 42.0 au rămas regulile din 39.0.
